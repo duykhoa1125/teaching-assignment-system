@@ -11,13 +11,35 @@ export function RequiredComponentDialog({
     data: PreparationData;
     editor: RequiredComponentEditor;
 }) {
-    const { applicableApps, formatAppLabel } = data;
+    const {
+        applicableApps,
+        appMap,
+        scopeMap,
+        semesterDemands,
+        formatAppLabel,
+    } = data;
     const {
         componentModal,
         setComponentModal,
         saveComponentMutation,
         handleSaveComponent,
     } = editor;
+
+    const selectedApp = componentModal?.draft.applicability_id
+        ? appMap.get(Number(componentModal.draft.applicability_id))
+        : undefined;
+    const selectedScope = selectedApp
+        ? scopeMap.get(selectedApp.scope_id)
+        : undefined;
+    const matchingDemands =
+        selectedApp && selectedScope && componentModal
+            ? semesterDemands.filter(
+                  (d) =>
+                      d.class_id === selectedApp.class_id &&
+                      d.subject_id === selectedScope.subject_id &&
+                      d.demand_type === componentModal.draft.demand_type,
+              )
+            : [];
 
     return (
         <Dialog
@@ -116,6 +138,27 @@ export function RequiredComponentDialog({
                             })
                         }
                     />
+                    <SelectField
+                        label="Nhu cầu giảng dạy liên kết (tùy chọn)"
+                        className="full"
+                        value={componentModal.draft.demand_id}
+                        onChange={(e) =>
+                            setComponentModal({
+                                ...componentModal,
+                                draft: {
+                                    ...componentModal.draft,
+                                    demand_id: e.target.value,
+                                },
+                            })
+                        }
+                    >
+                        <option value="">Tự liên kết hoặc chưa gắn nhu cầu</option>
+                        {matchingDemands.map((d) => (
+                            <option key={d.id} value={d.id}>
+                                Demand #{d.id} · {d.periods_per_week} tiết/tuần ({d.valid_from} → {d.valid_to})
+                            </option>
+                        ))}
+                    </SelectField>
                     {componentModal.submitError ? (
                         <p className="mvp-error full" role="alert">
                             {componentModal.submitError}

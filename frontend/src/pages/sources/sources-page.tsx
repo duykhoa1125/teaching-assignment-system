@@ -23,15 +23,17 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function SourcesPage() {
     const toast = useToast();
-    const { isMockMode, account } = useSession();
-    const sourcesQuery = useSourcesQuery(isMockMode);
+    const { account } = useSession();
+    const canManageSources = APP_CAPABILITIES.sourcesManagement;
+    const sourcesQuery = useSourcesQuery(canManageSources);
     const saveSourceMutation = useSaveSourceMutation();
     const saveAliasMutation = useSaveAliasMutation();
 
@@ -56,17 +58,18 @@ export function SourcesPage() {
     const [aliasSource, setAliasSource] = useState('');
     const [aliasError, setAliasError] = useState<string | null>(null);
 
-    if (!isMockMode) {
+    if (!canManageSources) {
         return (
             <>
                 <RolePageHeader
                     title="Mỗi dữ liệu, một đường về nguồn."
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
-                <EmptyState title="Nguồn & đối soát chưa nối API thật">
-                    Chức năng ghi nhận bằng chứng nguồn và ánh xạ bí danh hoạt
-                    động trên mock FE-08 (<code>VITE_DATA_SOURCE=mock</code>).
-                </EmptyState>
+                <Stage2Placeholder
+                    title="Nguồn & đối soát thuộc Giai đoạn 2"
+                    actionTo="/demands"
+                    actionLabel="Mở Nhu cầu giảng dạy"
+                />
             </>
         );
     }

@@ -7,7 +7,8 @@ import { useOverviewQuery } from '@/features/overview/queries';
 import type { OverviewTeacherLoad } from '@/features/overview/types';
 import type { WorkspacePreview } from '@/features/workspace/types';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { Icon } from '@/shared/ui/icon';
 import {
     ActionIssuesPanel,
@@ -84,10 +85,10 @@ export function OverviewPage() {
     const contextId = outletContext?.id ?? 'hk1';
     const roundLabel = outletContext?.round ?? 'PC-01';
     const contextTitle = outletContext?.label?.split(' · ')[0] ?? 'Học kỳ I';
-    const isMockMode = import.meta.env.VITE_DATA_SOURCE === 'mock';
+    const canViewOverview = APP_CAPABILITIES.overviewDashboard;
 
     const navigate = useNavigate();
-    const query = useOverviewQuery(contextId, isMockMode);
+    const query = useOverviewQuery(contextId, canViewOverview);
 
     const [selectedTeacherId, setSelectedTeacherId] = useState<number | null>(
         null,
@@ -130,22 +131,15 @@ export function OverviewPage() {
         </div>
     );
 
-    if (!isMockMode) {
+    if (!canViewOverview) {
         return (
             <div className={styles.overviewRoot}>
                 {renderPageHeader()}
-                <EmptyState
-                    title="Tổng quan chưa nối API thật"
-                    action={
-                        <Link to="/teachers" className="button">
-                            Mở Đội ngũ giáo viên
-                        </Link>
-                    }
-                >
-                    Màn hình Tổng quan hiện sử dụng dữ liệu minh họa tạm thời
-                    (`VITE_DATA_SOURCE=mock`) và chưa gọi API backend chính
-                    thức.
-                </EmptyState>
+                <Stage2Placeholder
+                    title="Tổng quan điều hành thuộc Giai đoạn 2"
+                    actionTo="/teachers"
+                    actionLabel="Mở Đội ngũ giáo viên"
+                />
             </div>
         );
     }

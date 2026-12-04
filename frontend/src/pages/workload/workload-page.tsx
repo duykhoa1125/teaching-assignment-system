@@ -52,6 +52,7 @@ export function WorkloadPage() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
     const planQuery = useCurrentPlan(activeRound?.id ?? null);
     const plan = planQuery.data ?? null;

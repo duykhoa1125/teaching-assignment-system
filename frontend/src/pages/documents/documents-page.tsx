@@ -24,15 +24,20 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function DocumentsPage() {
     const toast = useToast();
-    const { isMockMode, contextId, account } = useSession();
-    const govQuery = useGovernanceOverviewQuery(contextId, isMockMode);
+    const { contextId, account } = useSession();
+    const canExportDocuments = APP_CAPABILITIES.documentExport;
+    const govQuery = useGovernanceOverviewQuery(
+        contextId,
+        canExportDocuments,
+    );
     const issueMutation = useIssueDocumentMutation();
 
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -45,17 +50,14 @@ export function DocumentsPage() {
         null,
     );
 
-    if (!isMockMode) {
+    if (!canExportDocuments) {
         return (
             <>
                 <RolePageHeader
                     title="Tài liệu giữ nguyên nguồn đã phát hành."
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
-                <EmptyState title="Xuất tài liệu PDF chưa nối API thật">
-                    Chức năng xem trước và phát hành PDF hoạt động trong mô
-                    phỏng FE-08 (<code>VITE_DATA_SOURCE=mock</code>).
-                </EmptyState>
+                <Stage2Placeholder title="Xuất tài liệu PDF thuộc Giai đoạn 2" />
             </>
         );
     }

@@ -21,34 +21,33 @@ import {
 import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function HistoryPage() {
     const navigate = useNavigate();
     const toast = useToast();
-    const { isMockMode, contextId, account } = useSession();
-    const govQuery = useGovernanceOverviewQuery(contextId, isMockMode);
+    const { contextId, account } = useSession();
+    const canViewHistory = APP_CAPABILITIES.snapshotHistory;
+    const govQuery = useGovernanceOverviewQuery(contextId, canViewHistory);
     const saveMutation = useSaveSnapshotMutation();
     const restoreMutation = useRestoreSnapshotMutation();
 
     const [selectedSnapshot, setSelectedSnapshot] =
         useState<PlanSnapshot | null>(null);
 
-    if (!isMockMode) {
+    if (!canViewHistory) {
         return (
             <>
                 <RolePageHeader
                     title="Một phương án hiện hành. Đầy đủ dấu vết."
                     description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
-                <EmptyState title="Lịch sử snapshot chưa nối API thật">
-                    Chức năng xem bản lưu và khôi phục bản nháp hoạt động trong
-                    chế độ mock FE-08 (<code>VITE_DATA_SOURCE=mock</code>).
-                </EmptyState>
+                <Stage2Placeholder title="Lịch sử snapshot thuộc Giai đoạn 2" />
             </>
         );
     }

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { assignmentApi, readAssignmentRows, readWorkloads } from './api';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import type {
     AssignmentBatchLock,
     AssignmentChange,
@@ -156,7 +157,7 @@ export function useSolverRun(
             if (current.state.error) return false;
             const status = current.state.data?.status;
             if (!status || isSolverRunActiveStatus(status)) {
-                return import.meta.env.VITE_DATA_SOURCE === 'mock' ? 500 : 1200;
+                return APP_CAPABILITIES.isMockMode ? 500 : 1200;
             }
             return false;
         },
@@ -248,8 +249,7 @@ export function usePlanWorkspace(version: number | null) {
     return useQuery({
         queryKey: assignmentKeys.workspace(version ?? 0),
         queryFn: ({ signal }) => assignmentApi.workspace(version!, signal),
-        enabled:
-            version !== null && import.meta.env.VITE_DATA_SOURCE === 'mock',
+        enabled: version !== null && APP_CAPABILITIES.planWorkspaceBundle,
     });
 }
 export type PlanOperation =

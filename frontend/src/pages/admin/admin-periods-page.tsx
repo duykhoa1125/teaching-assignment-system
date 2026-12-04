@@ -9,7 +9,7 @@ import {
     CATALOG_PAGE_SIZE,
     formatCatalogApiError,
     formatAcademicYearLabel,
-    ROUND_STATUS_LABELS,
+    formatRoundStatusLabel,
     sliceCatalogPage,
     toAcademicYearRequest,
     toAssignmentRoundRequest,
@@ -384,7 +384,7 @@ export function AdminPeriodsPage() {
 
     const roundTone = (status: AssignmentRoundStatus) => {
         if (status === 'ACTIVE') return '';
-        if (status === 'DRAFT') return 'amber';
+        if (status === 'DRAFT' || status === 'PREPARING') return 'amber';
         return 'gray';
     };
 
@@ -426,7 +426,7 @@ export function AdminPeriodsPage() {
                 <PillBadge
                     tone={roundTone(row.status)}
                     dot
-                    label={ROUND_STATUS_LABELS[row.status]}
+                    label={formatRoundStatusLabel(row.status)}
                 />
             ),
         },
@@ -729,6 +729,9 @@ export function AdminPeriodsPage() {
                         }}
                     >
                         <option value="">Tất cả trạng thái</option>
+                        <option value="PREPARING">
+                            Đang chuẩn bị (PREPARING)
+                        </option>
                         <option value="DRAFT">Bản nháp (DRAFT)</option>
                         <option value="ACTIVE">Đang mở (ACTIVE)</option>
                         <option value="CLOSED">Đã đóng (CLOSED)</option>
@@ -969,6 +972,9 @@ export function AdminPeriodsPage() {
                                 })
                             }
                         >
+                            <option value="PREPARING">
+                                Đang chuẩn bị (PREPARING)
+                            </option>
                             <option value="DRAFT">Bản nháp (DRAFT)</option>
                             <option value="ACTIVE">Đang mở (ACTIVE)</option>
                             <option value="CLOSED">Đã đóng (CLOSED)</option>

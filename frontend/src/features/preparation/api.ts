@@ -3,6 +3,7 @@ import type {
     ClassSubjectApplicability,
     ClassSubjectApplicabilityFilters,
     ClassSubjectApplicabilityRequest,
+    OptimizationConfigOptionDto,
     ReadinessQueryParams,
     RequiredDemandComponent,
     RequiredDemandComponentFilters,
@@ -11,6 +12,7 @@ import type {
     RoundSubjectScope,
     RoundSubjectScopeFilters,
     RoundSubjectScopeRequest,
+    RuleSetVersionOptionDto,
     TeachingDemand,
     TeachingDemandFilters,
     TeachingDemandRequest,
@@ -158,4 +160,17 @@ export const preparationApi = {
             `/assignment-rounds/${roundId}/readiness`,
             { query, signal },
         ),
+    listOptimizationConfigs: (confirmedOnly = true, signal?: AbortSignal) =>
+        apiRequest<OptimizationConfigOptionDto[]>('/optimization-configs', {
+            query: { confirmed_only: confirmedOnly },
+            signal,
+        }),
+    listRuleSetVersions: (
+        query: { confirmed_only?: boolean; institution_type?: string } = {},
+        signal?: AbortSignal,
+    ) =>
+        apiRequest<RuleSetVersionOptionDto[]>('/rule-set-versions', {
+            query: { confirmed_only: true, ...query },
+            signal,
+        }),
 };

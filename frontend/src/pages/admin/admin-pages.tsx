@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { AdminAccountsScreen } from '@/features/admin-accounts/admin-accounts-screen';
 import { useAdminOverviewQuery } from '@/features/session/queries';
 import {
@@ -13,9 +13,10 @@ import {
 } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import type { AuthRole } from '@/features/session/types';
-import { EmptyState } from '@/shared/ui/empty-state';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Icon } from '@/shared/ui/icon';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 
 function AdminKpiCard({
     label,
@@ -88,27 +89,22 @@ function formatAuditTime(iso: string): string {
 
 export function AdminHomePage() {
     const navigate = useNavigate();
-    const { isMockMode, contextId } = useSession();
-    const query = useAdminOverviewQuery(contextId, isMockMode);
+    const { contextId } = useSession();
+    const canViewAdmin = APP_CAPABILITIES.adminOverview;
+    const query = useAdminOverviewQuery(contextId, canViewAdmin);
 
-    if (!isMockMode) {
+    if (!canViewAdmin) {
         return (
             <>
                 <RolePageHeader
                     title="Nền tảng rõ ràng. Học kỳ sẵn sàng."
                     description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
                 />
-                <EmptyState
-                    title="Không gian quản trị chưa nối API thật"
-                    action={
-                        <Link to="/teachers" className="button">
-                            Mở Đội ngũ giáo viên
-                        </Link>
-                    }
-                >
-                    Dữ liệu quản trị mô phỏng chỉ khả dụng trong chế độ
-                    `VITE_DATA_SOURCE=mock`.
-                </EmptyState>
+                <Stage2Placeholder
+                    title="Không gian quản trị tổng hợp thuộc Giai đoạn 2"
+                    actionTo="/teachers"
+                    actionLabel="Mở Đội ngũ giáo viên"
+                />
             </>
         );
     }

@@ -27,6 +27,15 @@ export const preparationKeys = {
         ['preparation', 'demands', filters] as const,
     readiness: (roundId: number | null, query: ReadinessQueryParams = {}) =>
         ['preparation', 'readiness', roundId, query] as const,
+    optimizationConfigs: (confirmedOnly = true) =>
+        ['preparation', 'optimization-configs', confirmedOnly] as const,
+    ruleSetVersions: (confirmedOnly = true, institutionType?: string) =>
+        [
+            'preparation',
+            'rule-set-versions',
+            confirmedOnly,
+            institutionType ?? '',
+        ] as const,
 };
 
 export function useScopesQuery(
@@ -109,6 +118,37 @@ export function useRoundReadinessQuery(
         queryFn: ({ signal }) =>
             preparationApi.readRoundReadiness(roundId!, query, signal),
         enabled: enabled && roundId !== null && roundId > 0,
+    });
+}
+
+export function useOptimizationConfigsQuery(
+    confirmedOnly = true,
+    enabled = true,
+) {
+    return useQuery({
+        queryKey: preparationKeys.optimizationConfigs(confirmedOnly),
+        queryFn: ({ signal }) =>
+            preparationApi.listOptimizationConfigs(confirmedOnly, signal),
+        enabled,
+    });
+}
+
+export function useRuleSetVersionsQuery(
+    confirmedOnly = true,
+    institutionType?: string,
+    enabled = true,
+) {
+    return useQuery({
+        queryKey: preparationKeys.ruleSetVersions(
+            confirmedOnly,
+            institutionType,
+        ),
+        queryFn: ({ signal }) =>
+            preparationApi.listRuleSetVersions(
+                { confirmed_only: confirmedOnly, institution_type: institutionType },
+                signal,
+            ),
+        enabled,
     });
 }
 

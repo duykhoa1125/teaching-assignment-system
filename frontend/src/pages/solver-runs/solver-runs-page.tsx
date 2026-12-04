@@ -1,7 +1,7 @@
 import { StateIllustration } from '@/shared/ui/state-illustration';
 import { Select } from '@/shared/ui/select';
 import { roundPath } from '@/features/preparation/round-navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,10 +17,14 @@ import type { SolverRunDto } from '@/features/assignment/types';
 import { useAssignmentRoundsQuery } from '@/features/catalogs/queries';
 import {
     DEMAND_TYPE_LABELS,
-    OPTIMIZATION_CONFIG_OPTIONS,
-    RULE_SET_VERSION_OPTIONS,
     formatPeriods,
+    toOptimizationConfigOptions,
+    toRuleSetVersionOptions,
 } from '@/features/preparation/model';
+import {
+    useOptimizationConfigsQuery,
+    useRuleSetVersionsQuery,
+} from '@/features/preparation/queries';
 import { useRoundSelection } from '@/features/preparation/round-context';
 import {
     SOLVER_STAGE_META,
@@ -32,6 +36,7 @@ import {
 import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError, parseSolverRunLocation } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
@@ -53,7 +58,7 @@ function readSolverErrorMessage(error: unknown): string {
 export function SolverRunsPage() {
     const client = useQueryClient();
     const toast = useToast();
-    const isMockMode = import.meta.env.VITE_DATA_SOURCE === 'mock';
+    const canUseWorkspaceBundle = APP_CAPABILITIES.planWorkspaceBundle;
     const { contextId, activeContext } = useSession();
     const [params, setParams] = useSearchParams();
     const roundsQuery = useAssignmentRoundsQuery({ limit: 100, offset: 0 });
@@ -62,6 +67,18 @@ export function SolverRunsPage() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
+    );
+
+    const configsQuery = useOptimizationConfigsQuery();
+    const rulesQuery = useRuleSetVersionsQuery();
+    const configOptions = useMemo(
+        () => toOptimizationConfigOptions(configsQuery.data ?? []),
+        [configsQuery.data],
+    );
+    const ruleOptions = useMemo(
+        () => toRuleSetVersionOptions(rulesQuery.data ?? []),
+        [rulesQuery.data],
     );
 
     const planQuery = useCurrentPlan(activeRound?.id ?? null);
@@ -80,9 +97,23 @@ export function SolverRunsPage() {
         message: string;
     } | null>(null);
 
+    const preferredRuleId =
+        contextId === 'thcs-demo'
+            ? rulesQuery.data?.find((item) =>
+                  item.institution_type.toUpperCase().includes('THCS'),
+              )?.id
+            : undefined;
     const selectedConfigId =
-        overrideConfigId ?? plan?.optimization_config_id ?? 1;
-    const selectedRuleId = overrideRuleId ?? plan?.rule_set_version_id ?? 1;
+        overrideConfigId ??
+        plan?.optimization_config_id ??
+        configOptions[0]?.id ??
+        null;
+    const selectedRuleId =
+        overrideRuleId ??
+        plan?.rule_set_version_id ??
+        preferredRuleId ??
+        ruleOptions[0]?.id ??
+        null;
 
     const urlRunId = positiveRunId(params.get('run_id'));
     const latestOptRunId = optimizationQuery.data?.latest_run_id ?? null;
@@ -128,12 +159,15 @@ export function SolverRunsPage() {
         plan.is_current &&
         plan.status === 'DRAFT' &&
         plan.snapshot_fresh &&
+        selectedConfigId !== null &&
+        selectedRuleId !== null &&
         !(currentRun && isSolverRunActive(currentRun.status)) &&
         !startMutation.isPending,
     );
 
     async function handleStartSolver() {
-        if (!plan) return;
+        if (!plan || selectedConfigId === null || selectedRuleId === null)
+            return;
         setSubmitAlert(null);
         try {
             const accepted = await startMutation.mutateAsync({
@@ -276,7 +310,7 @@ export function SolverRunsPage() {
     ) as Record<string, unknown>;
 
     const historyRuns: SolverRunDto[] = (() => {
-        const list = isMockMode
+        const list = canUseWorkspaceBundle
             ? [...(workspaceQuery.data?.solver_runs ?? [])]
             : [];
         if (currentRun && !list.some((r) => r.id === currentRun.id)) {
@@ -294,7 +328,7 @@ export function SolverRunsPage() {
               (currentRun?.id === inspectedRunId ? currentRun : null))
             : null;
     const inspectedDiff =
-        inspectedRun && isMockMode
+        inspectedRun && canUseWorkspaceBundle
             ? (workspaceQuery.data?.solver_diffs?.[inspectedRun.id] ?? [])
             : [];
 
@@ -388,16 +422,25 @@ export function SolverRunsPage() {
                             id="solver-config-select"
                             name="optimization_config_id"
                             aria-label="Chọn cấu hình tối ưu để chạy"
-                            value={selectedConfigId}
+                            value={selectedConfigId ?? ''}
+                            disabled={configOptions.length === 0}
                             onChange={(e) =>
-                                setOverrideConfigId(Number(e.target.value))
+                                setOverrideConfigId(
+                                    e.target.value
+                                        ? Number(e.target.value)
+                                        : null,
+                                )
                             }
                         >
-                            {OPTIMIZATION_CONFIG_OPTIONS.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.code} · {item.name}
-                                </option>
-                            ))}
+                            {configOptions.length === 0 ? (
+                                <option value="">Chưa có cấu hình tối ưu</option>
+                            ) : (
+                                configOptions.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.code} · {item.name}
+                                    </option>
+                                ))
+                            )}
                         </Select>
                     </label>
                     <label>
@@ -406,16 +449,25 @@ export function SolverRunsPage() {
                             id="solver-rule-select"
                             name="rule_set_version_id"
                             aria-label="Chọn bộ quy tắc để chạy"
-                            value={selectedRuleId}
+                            value={selectedRuleId ?? ''}
+                            disabled={ruleOptions.length === 0}
                             onChange={(e) =>
-                                setOverrideRuleId(Number(e.target.value))
+                                setOverrideRuleId(
+                                    e.target.value
+                                        ? Number(e.target.value)
+                                        : null,
+                                )
                             }
                         >
-                            {RULE_SET_VERSION_OPTIONS.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.code} · {item.name}
-                                </option>
-                            ))}
+                            {ruleOptions.length === 0 ? (
+                                <option value="">Chưa có bộ quy tắc</option>
+                            ) : (
+                                ruleOptions.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.code} · {item.name}
+                                    </option>
+                                ))
+                            )}
                         </Select>
                     </label>
                 </div>

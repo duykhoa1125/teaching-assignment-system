@@ -72,6 +72,7 @@ export type RequiredDemandComponentRequest = {
     demand_type: DemandType;
     valid_from: string;
     valid_to: string;
+    demand_id?: number | null;
     confirmed_by: number | null;
     confirmed_at: string | null;
 };
@@ -176,4 +177,25 @@ export type ConfigOption = {
     code: string;
     name: string;
     detail: string;
+};
+
+export type OptimizationConfigOptionDto = {
+    id: number;
+    config_code: string;
+    version_no: number;
+    time_limit_seconds: number;
+    confirmed: boolean;
+    confirmed_at: string | null;
+};
+
+export type RuleSetVersionOptionDto = {
+    id: number;
+    rule_set_code: string;
+    version_no: number;
+    institution_type: string;
+    status: string;
+    valid_from: string;
+    valid_to: string | null;
+    confirmed: boolean;
+    confirmed_at: string | null;
 };

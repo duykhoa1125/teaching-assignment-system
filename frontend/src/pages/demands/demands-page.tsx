@@ -84,7 +84,7 @@ export function DemandsPage() {
     const toast = useToast();
     const queryClient = useQueryClient();
     const { account, contextId, activeContext } = useSession();
-    const actorId = account?.user_id ?? 1;
+    const actorId = account?.user_id ?? null;
 
     const roundsQuery = useAssignmentRoundsQuery({ limit: 100, offset: 0 });
     const semestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
