@@ -87,11 +87,7 @@ try {
         'smoke' { Invoke-Smoke }
         'backup' { New-Item -ItemType Directory -Force -Path '.runtime/docker-backups' | Out-Null; Invoke-Compose -Arguments @('--profile','tools','run','--rm','backup') }
         'migrate' {
-            New-Item -ItemType Directory -Force -Path '.runtime/docker-backups' | Out-Null
-            Invoke-Compose -Arguments @('--profile','tools','run','--rm','backup')
-            Invoke-Compose -Arguments @('stop','frontend','backend')
-            Invoke-Compose -Arguments @('--profile','tools','run','--rm','migrate')
-            Write-Host 'Migration finished; inspect logs, then run docker-dev.ps1 up to restart the application.'
+            Write-Host 'Database migrations are managed automatically by Flyway (backend/src/main/resources/db/migration/) when the backend starts. Run docker-dev.ps1 backup before upgrading, then docker-dev.ps1 up.'
         }
         'test' {
             New-Item -ItemType Directory -Force -Path '.runtime/docker-test-reports' | Out-Null

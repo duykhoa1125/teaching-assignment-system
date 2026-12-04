@@ -12,6 +12,7 @@ import vn.edu.tass.backend.mapper.RequiredDemandComponentMapper;
 import vn.edu.tass.backend.payload.dto.RequiredDemandComponentDto;
 import vn.edu.tass.backend.payload.request.RequiredDemandComponentRequest;
 import vn.edu.tass.backend.repository.RequiredDemandComponentRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.RequiredDemandComponentService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -32,6 +33,11 @@ public class RequiredDemandComponentServiceImpl implements RequiredDemandCompone
     @Transactional(readOnly = true)
     public List<RequiredDemandComponentDto> retrieveAllRequiredDemandComponent(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byApplicabilitySchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
     }
 
@@ -43,7 +49,8 @@ public class RequiredDemandComponentServiceImpl implements RequiredDemandCompone
         Specification<RequiredDemandComponent> filters = Specification.allOf(
             InputSpecifications.equal("applicabilityId", applicabilityId),
             InputSpecifications.equal("demandType", InputSpecifications.optionalText(demandType, "demand_type")),
-            InputSpecifications.activeOn("validFrom", "validTo", asOf));
+            InputSpecifications.activeOn("validFrom", "validTo", asOf),
+            InputSpecifications.byApplicabilitySchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -57,16 +64,21 @@ public class RequiredDemandComponentServiceImpl implements RequiredDemandCompone
     @Override
     @Transactional
     public RequiredDemandComponentDto createRequiredDemandComponent(RequiredDemandComponentRequest request) {
-        validate(request);
-        return mapper.toDto(repository.saveAndFlush(mapper.toEntity(request)));
+        Long confirmedBy = SecurityContextScope.resolveOptionalActor(request.getConfirmedBy(), request.getConfirmedAt());
+        validate(request, confirmedBy);
+        RequiredDemandComponent entity = mapper.toEntity(request);
+        entity.setConfirmedBy(confirmedBy);
+        return mapper.toDto(repository.saveAndFlush(entity));
     }
 
     @Override
     @Transactional
     public RequiredDemandComponentDto updateRequiredDemandComponent(long id, RequiredDemandComponentRequest request) {
-        validate(request);
+        Long confirmedBy = SecurityContextScope.resolveOptionalActor(request.getConfirmedBy(), request.getConfirmedAt());
+        validate(request, confirmedBy);
         RequiredDemandComponent entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setConfirmedBy(confirmedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 
@@ -83,7 +95,7 @@ public class RequiredDemandComponentServiceImpl implements RequiredDemandCompone
             .orElseThrow(() -> new NotFoundException("required_demand_component id=" + id + " does not exist"));
     }
 
-    private static void validate(RequiredDemandComponentRequest request) {
+    private static void validate(RequiredDemandComponentRequest request, Long confirmedBy) {
         if (request.getDemandType() == null
                 || !List.of("STANDARD", "SPECIALIZED_TOPIC", "ENRICHMENT").contains(request.getDemandType())) {
             throw new BadRequestException("demand_type is invalid");
@@ -92,7 +104,7 @@ public class RequiredDemandComponentServiceImpl implements RequiredDemandCompone
                 || request.getValidTo().isBefore(request.getValidFrom())) {
             throw new BadRequestException("valid_to must be on or after valid_from");
         }
-        if ((request.getConfirmedBy() == null) != (request.getConfirmedAt() == null)) {
+        if ((confirmedBy == null) != (request.getConfirmedAt() == null)) {
             throw new BadRequestException("confirmation actor and timestamp must be supplied together");
         }
     }

@@ -2,6 +2,12 @@ package vn.edu.tass.backend.utils;
 
 import java.time.LocalDate;
 import org.springframework.data.jpa.domain.Specification;
+import vn.edu.tass.backend.entity.AcademicYear;
+import vn.edu.tass.backend.entity.AssignmentRound;
+import vn.edu.tass.backend.entity.ClassSubjectApplicability;
+import vn.edu.tass.backend.entity.RoundSubjectScope;
+import vn.edu.tass.backend.entity.Semester;
+import vn.edu.tass.backend.entity.Teacher;
 import vn.edu.tass.backend.exception.BadRequestException;
 
 public final class InputSpecifications {
@@ -36,5 +42,105 @@ public final class InputSpecifications {
         return (root, query, cb) -> cb.and(
             cb.lessThanOrEqualTo(root.get(from), date),
             cb.or(cb.isNull(root.get(to)), cb.greaterThanOrEqualTo(root.get(to), date)));
+    }
+
+    public static <T> Specification<T> byAcademicYearSchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var ay = query.subquery(Long.class);
+            var ayRoot = ay.from(AcademicYear.class);
+            ay.select(ayRoot.get("id")).where(cb.equal(ayRoot.get("schoolId"), schoolId));
+            return root.get("academicYearId").in(ay);
+        };
+    }
+
+    public static <T> Specification<T> byTeacherSchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var teacher = query.subquery(Long.class);
+            var teacherRoot = teacher.from(Teacher.class);
+            teacher.select(teacherRoot.get("id")).where(cb.equal(teacherRoot.get("schoolId"), schoolId));
+            return root.get("teacherId").in(teacher);
+        };
+    }
+
+    public static <T> Specification<T> bySemesterSchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var ay = query.subquery(Long.class);
+            var ayRoot = ay.from(AcademicYear.class);
+            ay.select(ayRoot.get("id")).where(cb.equal(ayRoot.get("schoolId"), schoolId));
+
+            var sem = query.subquery(Long.class);
+            var semRoot = sem.from(Semester.class);
+            sem.select(semRoot.get("id")).where(semRoot.get("academicYearId").in(ay));
+            return root.get("semesterId").in(sem);
+        };
+    }
+
+    public static <T> Specification<T> byRoundSchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var ay = query.subquery(Long.class);
+            var ayRoot = ay.from(AcademicYear.class);
+            ay.select(ayRoot.get("id")).where(cb.equal(ayRoot.get("schoolId"), schoolId));
+
+            var sem = query.subquery(Long.class);
+            var semRoot = sem.from(Semester.class);
+            sem.select(semRoot.get("id")).where(semRoot.get("academicYearId").in(ay));
+
+            var round = query.subquery(Long.class);
+            var roundRoot = round.from(AssignmentRound.class);
+            round.select(roundRoot.get("id")).where(roundRoot.get("semesterId").in(sem));
+            return root.get("roundId").in(round);
+        };
+    }
+
+    public static <T> Specification<T> byScopeSchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var ay = query.subquery(Long.class);
+            var ayRoot = ay.from(AcademicYear.class);
+            ay.select(ayRoot.get("id")).where(cb.equal(ayRoot.get("schoolId"), schoolId));
+
+            var sem = query.subquery(Long.class);
+            var semRoot = sem.from(Semester.class);
+            sem.select(semRoot.get("id")).where(semRoot.get("academicYearId").in(ay));
+
+            var round = query.subquery(Long.class);
+            var roundRoot = round.from(AssignmentRound.class);
+            round.select(roundRoot.get("id")).where(roundRoot.get("semesterId").in(sem));
+
+            var scope = query.subquery(Long.class);
+            var scopeRoot = scope.from(RoundSubjectScope.class);
+            scope.select(scopeRoot.get("id")).where(scopeRoot.get("roundId").in(round));
+            return root.get("scopeId").in(scope);
+        };
+    }
+
+    public static <T> Specification<T> byApplicabilitySchool(Long schoolId) {
+        if (schoolId == null) return null;
+        return (root, query, cb) -> {
+            var ay = query.subquery(Long.class);
+            var ayRoot = ay.from(AcademicYear.class);
+            ay.select(ayRoot.get("id")).where(cb.equal(ayRoot.get("schoolId"), schoolId));
+
+            var sem = query.subquery(Long.class);
+            var semRoot = sem.from(Semester.class);
+            sem.select(semRoot.get("id")).where(semRoot.get("academicYearId").in(ay));
+
+            var round = query.subquery(Long.class);
+            var roundRoot = round.from(AssignmentRound.class);
+            round.select(roundRoot.get("id")).where(roundRoot.get("semesterId").in(sem));
+
+            var scope = query.subquery(Long.class);
+            var scopeRoot = scope.from(RoundSubjectScope.class);
+            scope.select(scopeRoot.get("id")).where(scopeRoot.get("roundId").in(round));
+
+            var app = query.subquery(Long.class);
+            var appRoot = app.from(ClassSubjectApplicability.class);
+            app.select(appRoot.get("id")).where(appRoot.get("scopeId").in(scope));
+            return root.get("applicabilityId").in(app);
+        };
     }
 }

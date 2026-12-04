@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.security.Principal;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.tass.backend.payload.dto.PlanVersionDto;
 import vn.edu.tass.backend.payload.request.CreatePlanRequest;
@@ -12,6 +13,7 @@ import vn.edu.tass.backend.service.AssignmentPlanService;
 
 @RestController
 @RequestMapping("/api")
+@PreAuthorize("@accessPolicy.canAccessPlan()")
 public class AssignmentPlanController {
     private final AssignmentPlanService plans;
 

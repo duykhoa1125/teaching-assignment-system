@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class TeacherWorkloadBasisController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<TeacherWorkloadBasisDto> retrieveAllTeacherWorkloadBasis(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "teacher_id", required = false) Long teacherId,
@@ -40,22 +42,26 @@ public class TeacherWorkloadBasisController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadTeacherWorkloadBasis(#id)")
     public TeacherWorkloadBasisDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteTeacherWorkloadBasisRequest(#request)")
     public ResponseEntity<TeacherWorkloadBasisDto> createTeacherWorkloadBasis(@Valid @RequestBody TeacherWorkloadBasisRequest request) {
         TeacherWorkloadBasisDto created = service.createTeacherWorkloadBasis(request);
         return ResponseEntity.created(URI.create("/api/teacher-workload-bases/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacherWorkloadBasis(#id) and @accessPolicy.canWriteTeacherWorkloadBasisRequest(#request)")
     public TeacherWorkloadBasisDto updateTeacherWorkloadBasis(@PathVariable long id, @Valid @RequestBody TeacherWorkloadBasisRequest request) {
         return service.updateTeacherWorkloadBasis(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacherWorkloadBasis(#id)")
     public ResponseEntity<Void> deleteTeacherWorkloadBasis(@PathVariable long id) {
         service.deleteTeacherWorkloadBasis(id);
         return ResponseEntity.noContent().build();

@@ -65,7 +65,6 @@ public class TeachingHistoryRequest {
 
     private OffsetDateTime verifiedAt;
 
-    @NotNull
     @Positive
     private Long recordedBy;
 }

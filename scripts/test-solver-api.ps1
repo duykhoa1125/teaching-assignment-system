@@ -36,11 +36,7 @@ try {
         Start-Sleep -Milliseconds 100
     }
     if (!$ready) { throw "Temporary PostgreSQL did not become ready; see $runRoot" }
-    foreach ($source in @('01_schema.sql','02_seed.sql')) {
-        & (Join-Path $PostgresBin 'psql.exe') @connection -f (Join-Path $projectRoot "backend/sql/$source") *> (Join-Path $runRoot "$source.log")
-        if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $source; see $runRoot" }
-    }
-    $common = @('-B',"-Dplan.test.url=jdbc:postgresql://127.0.0.1:$port/postgres","-Dplan.test.user=$dbUser")
+    $common = @('-B',"-Dplan.test.url=jdbc:postgresql://127.0.0.1:$port/postgres","-Dplan.test.user=$dbUser",'-Dspring.flyway.locations=classpath:db/migration,classpath:db/seed')
     if ($Offline) { $common += '-o' }
     if ($MavenRepository) { $common += "-Dmaven.repo.local=$MavenRepository" }
     & mvn @common verify '-Dplan.integration=true' "-Dsolver.e2e.artifact=$checkpoint" 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'verify.log')
@@ -55,11 +51,6 @@ try {
     $crudDatabase = 'crud_verify_' + [guid]::NewGuid().ToString('N')
     & (Join-Path $PostgresBin 'psql.exe') @connection -qAtc "CREATE DATABASE $crudDatabase" *> (Join-Path $runRoot 'crud-create.log')
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create separate CRUD test database.' }
-    $crudConnection = @('-X','-h','127.0.0.1','-p',"$port",'-U',$dbUser,'-d',$crudDatabase,'-v','ON_ERROR_STOP=1')
-    foreach ($source in @('01_schema.sql','02_seed.sql')) {
-        & (Join-Path $PostgresBin 'psql.exe') @crudConnection -f (Join-Path $projectRoot "backend/sql/$source") *> (Join-Path $runRoot "crud-$source.log")
-        if ($LASTEXITCODE -ne 0) { throw "CRUD schema/seed failed: $source" }
-    }
     & mvn @common -pl backend -am verify '-Dtest=PostgresCrudIntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Ddb.integration=true' "-Dspring.datasource.url=jdbc:postgresql://127.0.0.1:$port/$crudDatabase" "-Dspring.datasource.username=$dbUser" '-Dspring.datasource.password=' 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'crud-verify.log')
     if ($LASTEXITCODE -ne 0) { throw "PostgreSQL CRUD tests failed; see $runRoot/crud-verify.log" }
     Write-Host "Solver API and restart reads passed. Logs: $runRoot"

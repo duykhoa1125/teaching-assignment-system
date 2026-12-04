@@ -9,7 +9,6 @@
 -- gioi han tai co can cu, normalization C/R/F, solver/postcheck va PDF trong
 -- giao dich. Khong tin actor_id/teacher_id hay custom GUC tu client.
 -- Cac ham/view kiem tra cau truc KHONG thay validator phap ly day du.
-BEGIN;
 SET LOCAL TIME ZONE 'Asia/Ho_Chi_Minh';
 
 
@@ -1840,10 +1839,8 @@ ALTER TABLE solver_run ADD COLUMN apply_ms BIGINT;
 CREATE UNIQUE INDEX uq_solver_run_active_version ON solver_run(plan_version_id)
  WHERE queued_at IS NOT NULL AND status IN ('QUEUED','RUNNING','CANCEL_REQUESTED');
 
-COMMIT;
 
 -- SOL-08: append-only reports, captured workloads and exact report/result consistency.
-BEGIN;
 ALTER TABLE validation_run ADD COLUMN IF NOT EXISTS validator_version TEXT;
 ALTER TABLE validation_run ADD COLUMN IF NOT EXISTS workloads_json JSONB;
 ALTER TABLE validation_run ADD COLUMN IF NOT EXISTS summary_json JSONB;
@@ -1886,4 +1883,3 @@ CREATE CONSTRAINT TRIGGER z_validation_report_complete AFTER INSERT ON validatio
 DROP TRIGGER IF EXISTS z_validation_results_complete ON validation_result;
 CREATE CONSTRAINT TRIGGER z_validation_results_complete AFTER INSERT ON validation_result DEFERRABLE INITIALLY DEFERRED
  FOR EACH ROW EXECUTE FUNCTION tass_validation_report_complete();
-COMMIT;

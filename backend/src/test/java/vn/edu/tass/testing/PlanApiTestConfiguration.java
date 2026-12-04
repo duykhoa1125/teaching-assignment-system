@@ -10,6 +10,9 @@ import vn.edu.tass.backend.controller.RoundReadinessController;
 import vn.edu.tass.backend.exception.ApiExceptionHandler;
 import vn.edu.tass.backend.repository.AssignmentPlanRepository;
 import vn.edu.tass.backend.repository.RoundReadinessRepository;
+import vn.edu.tass.backend.repository.UserAccountRepository;
+import vn.edu.tass.backend.security.AccessPolicyService;
+import vn.edu.tass.backend.security.SecurityConfig;
 import vn.edu.tass.backend.service.impl.AssignmentPlanServiceImpl;
 import vn.edu.tass.backend.service.impl.PrincipalPlanActorResolver;
 import vn.edu.tass.backend.service.impl.RoundReadinessServiceImpl;
@@ -22,8 +25,12 @@ import vn.edu.tass.backend.config.SolverConfiguration;
 
 /** Outside the application's component-scan package so full backend tests keep their JPA setup. */
 @Configuration(proxyBeanMethods=false)
-@EnableAutoConfiguration(exclude={HibernateJpaAutoConfiguration.class,JpaRepositoriesAutoConfiguration.class})
-@Import({AssignmentPlanController.class,RoundReadinessController.class,ApiExceptionHandler.class,
+@EnableAutoConfiguration(exclude={
+    HibernateJpaAutoConfiguration.class,
+    JpaRepositoriesAutoConfiguration.class
+})
+@Import({SecurityConfig.class,AccessPolicyService.class,UserAccountRepository.class,
+    AssignmentPlanController.class,RoundReadinessController.class,ApiExceptionHandler.class,
     AssignmentPlanRepository.class,RoundReadinessRepository.class,AssignmentPlanServiceImpl.class,
     PrincipalPlanActorResolver.class,RoundReadinessServiceImpl.class,WorkloadSourceRepository.class,DbWorkloadPreparer.class,
     SolverSnapshotMapper.class,SolverInputPreparation.class,SolverInputRepository.class,SolverConfiguration.class})

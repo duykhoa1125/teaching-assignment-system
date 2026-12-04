@@ -52,7 +52,7 @@ Root project dùng volume `tass-dev_postgres_data` theo project name mặc đị
 
 ## Healthcheck và runtime
 
-- PostgreSQL: kiểm tra TCP, đăng nhập đúng user/password/database và các cột schema cần cho SOL-04–08. Schema/credential không khớp khiến DB unhealthy, backend chưa khởi động.
+- PostgreSQL: kiểm tra TCP và xác thực `SELECT 1` trên database. Schema và dữ liệu nền được backend khởi tạo/nâng cấp tự động qua Flyway (`backend/src/main/resources/db/migration/`). Schema/credential không khớp khiến backend chưa khởi động.
 - Backend: `/internal/health` kiểm tra Boot readiness, kết nối DB và quyền sở hữu coordinator. Bean OR-Tools phải load native thành công trước khi coordinator sẵn sàng. Response chỉ UP/DOWN, không có credentials hoặc dữ liệu; endpoint được ẩn khỏi OpenAPI nghiệp vụ.
 - Frontend: `/healthz` xác nhận Nginx chạy. Nó không xác nhận việc nối business API/auth trong bộ khung React.
 - Startup theo DB healthy → backend healthy → frontend. Healthy là trạng thái hạ tầng; khác readiness nghiệp vụ của từng round/dataset.
@@ -60,19 +60,16 @@ Root project dùng volume `tass-dev_postgres_data` theo project name mặc đị
 
 ## Dữ liệu, backup và migration
 
-Volume mới nhận `01_schema.sql` và `02_seed.sql`, đã chứa schema 48 bảng và thay đổi 03–09. Seed là dữ liệu giả: tài khoản DISABLED, không có đăng nhập thật, có nhu cầu nhiều giai đoạn nên không phải dataset chạy solver đồng nhất. Docker startup không biến dữ liệu đó thành dữ liệu sẵn sàng solve.
+PostgreSQL container khởi động rỗng; **Flyway** trong backend tự động chạy `backend/src/main/resources/db/migration/` (`V1`, `V2`, ...) và (khi `FLYWAY_LOCATIONS` chứa `classpath:db/seed`) nạp `backend/src/main/resources/db/seed/R__demo_seed.sql`. Seed là dữ liệu giả: tài khoản DISABLED, không có đăng nhập thật, có nhu cầu nhiều giai đoạn nên không phải dataset chạy solver đồng nhất.
 
 Với volume đã khởi tạo, đổi POSTGRES_PASSWORD trong `.env` không tự đổi mật khẩu trong DB. Root stack dùng một biến chung cho backend/DB để tránh gõ hai cấu hình khác nhau, nhưng operator vẫn phải khớp credentials của volume đang dùng.
 
 ```powershell
 .\scripts\docker-dev.ps1 backup
-.\scripts\docker-dev.ps1 migrate
 .\scripts\docker-dev.ps1 up
 ```
 
-Backup ghi file pg_dump dạng custom tại `.runtime/docker-backups/` bằng công cụ trong container, không pipe binary qua PowerShell. Helper `migrate` backup trước, dừng frontend/backend, rồi chạy tuần tự 03–09 bằng psql/ON_ERROR_STOP; mỗi SQL file có transaction riêng. Không reseed DB và không tự restart khi migration lỗi. Volume mới đã đủ schema nên không cần chạy migrate lại. Migration 09 hỗ trợ mở khóa thuần metadata khi source stale cho API sửa/khóa/mở khóa; xem [hợp đồng backend](../backend/docs/ASSIGNMENT_MUTATION_API.md).
-
-Migration có thể làm đổi source token; đọc lại/refresh current DRAFT khi nghiệp vụ yêu cầu. Import dữ liệu từ DB Windows/volume cũ và chuẩn hóa dữ liệu không nằm trong lệnh khởi động; team cần chốt nguồn dữ liệu, version PostgreSQL và quy trình restore trước.
+Backup ghi file pg_dump dạng custom tại `.runtime/docker-backups/` bằng công cụ trong container, không pipe binary qua PowerShell. Khi nâng cấp schema mới, chạy `backup` trước rồi `up` để Flyway tự áp các migration chưa chạy (`baseline-on-migrate=true` ở `V1`). Không reseed DB khi đã có dữ liệu. Migration mới có thể làm đổi hoặc yêu cầu kiểm tra lại hợp đồng dữ liệu; đọc lại/refresh current DRAFT khi nghiệp vụ yêu cầu. Import dữ liệu từ DB Windows/volume cũ và chuẩn hóa dữ liệu không nằm trong lệnh khởi động; team cần chốt nguồn dữ liệu, version PostgreSQL và quy trình restore trước.
 
 ## Kiểm thử trong Docker
 

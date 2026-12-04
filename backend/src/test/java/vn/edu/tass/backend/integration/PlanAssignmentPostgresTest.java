@@ -1,6 +1,7 @@
 package vn.edu.tass.backend.integration;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import java.util.*;
@@ -67,10 +68,10 @@ class PlanAssignmentPostgresTest {
     String base(PlanVersionDto v) { return "/api/plan-versions/"+v.versionId()+"/assignments"; }
     ResultActions patchRow(PlanVersionDto v,long row,Long teacher) throws Exception {
         String body="{\"expected_revision\":"+v.revisionNo()+",\"teacher_id\":"+teacher+",\"change_reason\":\"Reviewed manual decision\""+(teacher==null?",\"unassigned_reason_code\":\"MANUAL_UNASSIGNED\",\"unassigned_reason_text\":\"Await manager decision\"":"")+"}";
-        return mvc.perform(patch(base(v)+"/"+row).principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mvc.perform(patch(base(v)+"/"+row).with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(body));
     }
     ResultActions lockRow(PlanVersionDto v,long row,boolean lock) throws Exception {
-        return mvc.perform(post(base(v)+"/"+row+(lock?"/lock":"/unlock")).principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        return mvc.perform(post(base(v)+"/"+row+(lock?"/lock":"/unlock")).with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content("{\"expected_revision\":"+v.revisionNo()+",\"reason\":\"Confirmed component decision\"}"));
     }
     String group(PlanVersionDto v) {
@@ -99,31 +100,31 @@ class PlanAssignmentPostgresTest {
     }
     @Test void wholeGroupLocksDifferentTeachersAndUnlocksPerChangedRow() throws Exception {
         var v=draft();assignBoth(v);v=current();long before=v.revisionNo();
-        mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(v)))
+        mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(v)))
             .andExpect(status().isOk()).andExpect(jsonPath("matched_count").value(2)).andExpect(jsonPath("changed_count").value(2)).andExpect(jsonPath("version.revision_no").value(before+2));
         assertEquals(2,current().lockedCount());assertEquals(2,jdbc.queryForObject("SELECT count(DISTINCT teacher_id) FROM plan_demand WHERE plan_version_id=?",Long.class,v.versionId()));
         var locked=current();var original=jdbc.queryForList("SELECT locked_by,locked_at,lock_reason FROM plan_demand WHERE plan_version_id=? ORDER BY id",v.versionId());
-        mvc.perform(post(base(locked)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(locked))).andExpect(status().isOk()).andExpect(jsonPath("changed_count").value(0));
+        mvc.perform(post(base(locked)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(locked))).andExpect(status().isOk()).andExpect(jsonPath("changed_count").value(0));
         assertEquals(original,jdbc.queryForList("SELECT locked_by,locked_at,lock_reason FROM plan_demand WHERE plan_version_id=? ORDER BY id",v.versionId()));assertEquals(locked.revisionNo(),current().revisionNo());
-        mvc.perform(post(base(locked)+"/unlocks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(locked))).andExpect(status().isOk()).andExpect(jsonPath("version.revision_no").value(before+4));
+        mvc.perform(post(base(locked)+"/unlocks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(locked))).andExpect(status().isOk()).andExpect(jsonPath("version.revision_no").value(before+4));
         assertEquals(0,current().lockedCount());
     }
     @Test void groupLockRejectsUnassignedWithoutPartialChanges() throws Exception {
         var v=draft();patchRow(v,row(v.versionId(),f.demand),f.teacher).andExpect(status().isOk());v=current();long count=audits(v.versionId());
-        mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(v)))
+        mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(v)))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("ASSIGNMENT_NOT_ASSIGNED"));
         assertEquals(v.revisionNo(),current().revisionNo());assertEquals(0,current().lockedCount());assertEquals(count,audits(v.versionId()));
     }
     @Test void selectionIdsAreRowIdsScopedToVersionAndValidated() throws Exception {
         var v=draft();assignBoth(v);v=current();long id=row(v.versionId(),f.demand);
         for(String selector:List.of("\"assignment_ids\":["+id+","+id+"]","\"assignment_ids\":[]","\"class_id\":1","\"assignment_ids\":["+id+"],\"subject_id\":1")) {
-            mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+            mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"expected_revision\":"+v.revisionNo()+",\"reason\":\"review\","+selector+"}")).andExpect(status().isBadRequest());
         }
-        mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content("{\"expected_revision\":"+v.revisionNo()+",\"reason\":\"review\",\"assignment_ids\":["+id+",9223372036854775806]}" )).andExpect(status().isNotFound());
         assertEquals(0,current().lockedCount());
-        mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content("{\"expected_revision\":"+v.revisionNo()+",\"reason\":\"review\",\"assignment_ids\":["+id+"]}")).andExpect(status().isOk()).andExpect(jsonPath("changed_count").value(1));
     }
     @Test void lockedEditAndOldRevisionAreRejected() throws Exception {
@@ -144,7 +145,7 @@ class PlanAssignmentPostgresTest {
     @Test void explicitNullReasonsAndUnknownFieldsAreValidated() throws Exception {
         var v=draft();long id=row(v.versionId(),f.demand);
         for(String tail:List.of("",",\"teacher_id\":null",",\"teacher_id\":-1",",\"teacher_id\":"+f.teacher+",\"actor_id\":1",",\"teacher_id\":"+f.teacher+",\"periods_per_week\":99",",\"teacher_id\":"+f.teacher+",\"unassigned_reason_code\":\"NO\"")) {
-            mvc.perform(patch(base(v)+"/"+id).principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+            mvc.perform(patch(base(v)+"/"+id).with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"expected_revision\":"+v.revisionNo()+",\"change_reason\":\"review\""+tail+"}")).andExpect(status().isBadRequest());
         }
         assertEquals(v.revisionNo(),current().revisionNo());
@@ -179,10 +180,10 @@ class PlanAssignmentPostgresTest {
     }
     @Test void authScopeAndForeignRowCannotWrite() throws Exception {
         var v=draft();long id=row(v.versionId(),f.demand);String body="{\"expected_revision\":"+v.revisionNo()+",\"reason\":\"review\"}";
-        mvc.perform(post(base(v)+"/"+id+"/unlock").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
-        mvc.perform(post(base(v)+"/"+id+"/unlock").principal(()->"does-not-exist").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(post(base(v)+"/"+id+"/unlock").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+        mvc.perform(post(base(v)+"/"+id+"/unlock").with(TestSecuritySupport.withManagerCsrf(999_999_999L,f.school,"does-not-exist")).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
         var other=new RoundReadinessPostgresTest();other.jdbc=jdbc;other.fixture();
-        mvc.perform(post(base(v)+"/"+id+"/unlock").principal(other.principal).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(post(base(v)+"/"+id+"/unlock").with(TestSecuritySupport.withAuthCsrf(other.principal)).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
         var foreign=plans.create(other.round,new CreatePlanRequest(1L,1L),other.principal);
         lockRow(v,row(foreign.versionId(),other.demand),false).andExpect(status().isNotFound());
     }
@@ -198,7 +199,7 @@ class PlanAssignmentPostgresTest {
         jdbc.execute("CREATE FUNCTION test_manual_lock_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.id="+failing+" AND NEW.is_locked THEN RAISE EXCEPTION 'controlled failure' USING ERRCODE='23514'; END IF; RETURN NEW; END $$");
         jdbc.execute("CREATE TRIGGER a_test_manual_lock_failure BEFORE UPDATE ON plan_demand FOR EACH ROW EXECUTE FUNCTION test_manual_lock_failure()");
         try {
-            mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(v))).andExpect(status().isUnprocessableEntity());
+            mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(v))).andExpect(status().isUnprocessableEntity());
             assertEquals(0,current().lockedCount());assertEquals(v.revisionNo(),current().revisionNo());assertEquals(count,audits(v.versionId()));
         } finally { jdbc.execute("DROP TRIGGER a_test_manual_lock_failure ON plan_demand");jdbc.execute("DROP FUNCTION test_manual_lock_failure()"); }
     }
@@ -227,7 +228,7 @@ class PlanAssignmentPostgresTest {
         } finally { gate.release.countDown(); }
     }
     @Test void httpLocksSurviveSubsequentNativeSolveAndApply() throws Exception {
-        var v=draft();assignBoth(v);v=current();mvc.perform(post(base(v)+"/locks").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(group(v))).andExpect(status().isOk());v=current();
+        var v=draft();assignBoth(v);v=current();mvc.perform(post(base(v)+"/locks").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(group(v))).andExpect(status().isOk());v=current();
         var before=jdbc.queryForList("SELECT * FROM plan_demand WHERE plan_version_id=? ORDER BY id",v.versionId());
         var run=coordinator.submit(v.versionId(),new StartSolverRunRequest(v.revisionNo(),1L,1L),f.principal);assertEquals("APPLIED",terminal(run.id()).summary().path("apply_outcome").asText());
         assertEquals(before,jdbc.queryForList("SELECT * FROM plan_demand WHERE plan_version_id=? ORDER BY id",v.versionId()));assertEquals(v.revisionNo(),current().revisionNo());

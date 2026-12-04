@@ -10,6 +10,7 @@ import vn.edu.tass.backend.mapper.TeacherEmploymentMapper;
 import vn.edu.tass.backend.payload.dto.TeacherEmploymentDto;
 import vn.edu.tass.backend.payload.request.TeacherEmploymentRequest;
 import vn.edu.tass.backend.repository.TeacherEmploymentRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.TeacherEmploymentService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -30,6 +31,11 @@ public class TeacherEmploymentServiceImpl implements TeacherEmploymentService {
     @Transactional(readOnly = true)
     public List<TeacherEmploymentDto> retrieveAllTeacherEmployment(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byTeacherSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -48,7 +54,8 @@ public class TeacherEmploymentServiceImpl implements TeacherEmploymentService {
             InputSpecifications.equal("departmentId", departmentId),
             InputSpecifications.equal("semesterId", semesterId),
             InputSpecifications.equal("employmentStatus", statusFilter),
-            InputSpecifications.activeOn("validFrom", "validTo", asOf));
+            InputSpecifications.activeOn("validFrom", "validTo", asOf),
+            InputSpecifications.byTeacherSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }

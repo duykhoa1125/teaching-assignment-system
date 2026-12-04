@@ -1,6 +1,6 @@
-# TASS Backend API — dữ liệu đầu vào và hồ sơ giáo viên
+# TASS Backend API — dữ liệu đầu vào, xác thực và hồ sơ giáo viên
 
-Tài liệu này mô tả **các API đã triển khai**: 20 tài nguyên CRUD (40 URL, 100 tổ hợp method/URL), hồ sơ tổng hợp giáo viên, 4 thao tác plan/version trên 3 URL, GET readiness, 3 thao tác async solver run/poll/cancel, 5 thao tác đọc kết quả/validation và 5 thao tác sửa/khóa/mở khóa phân công. Tổng cộng 57 URL, 119 tổ hợp method/URL. Worker có hậu kiểm/apply nghiệm nguyên tử, audit, revision thực và chặn stale. Đăng nhập và workflow phản hồi/tăng nhu cầu chưa triển khai. Xem [PLAN_API.md](PLAN_API.md), [READINESS_API.md](READINESS_API.md), [SOLVER_RUN_API.md](SOLVER_RUN_API.md), [SOLVER_APPLY.md](SOLVER_APPLY.md), [PLAN_RESULTS_API.md](PLAN_RESULTS_API.md) và [ASSIGNMENT_MUTATION_API.md](ASSIGNMENT_MUTATION_API.md).
+Tài liệu này mô tả **các API đã triển khai (71 URL)**: xác thực/phiên và quản trị tài khoản ([AUTH_API.md](AUTH_API.md)), 20 tài nguyên CRUD đầu vào (40 URL, 100 tổ hợp method/URL) kèm RBAC 3 vai trò và cô lập theo `school_id`, hồ sơ tổng hợp giáo viên, 4 thao tác plan/version trên 3 URL, GET readiness, 3 thao tác async solver run/poll/cancel, 5 thao tác đọc kết quả/validation và 5 thao tác sửa/khóa/mở khóa phân công. Worker có hậu kiểm/apply nghiệm nguyên tử, audit, revision thực và chặn stale; workflow phản hồi/tăng nhu cầu và OTP qua SMTP đang ở backlog. Xem [AUTH_API.md](AUTH_API.md), [PLAN_API.md](PLAN_API.md), [READINESS_API.md](READINESS_API.md), [SOLVER_RUN_API.md](SOLVER_RUN_API.md), [SOLVER_APPLY.md](SOLVER_APPLY.md), [PLAN_RESULTS_API.md](PLAN_RESULTS_API.md) và [ASSIGNMENT_MUTATION_API.md](ASSIGNMENT_MUTATION_API.md).
 
 ## Xem trực tiếp
 
@@ -44,11 +44,11 @@ $spec.info
 $spec.paths.PSObject.Properties.Count
 ```
 
-Checkout hiện có 57 URL trong đặc tả. CRUD đầu vào và hồ sơ giáo viên có thể thử trực tiếp; API plan/solver/kết quả/sửa phân công yêu cầu Principal tin cậy, nên sẽ trả 401 khi chưa nối auth của nhóm. Không truyền actor hoặc tự tạo header user để bỏ qua kiểm tra này.
+Checkout hiện có **71 URL** trong đặc tả OpenAPI. Toàn bộ endpoint `/api/**` (trừ `GET /api/auth/csrf` và `POST /api/auth/login`) yêu cầu phiên đăng nhập hợp lệ (`TASS_SESSION`) và kiểm tra RBAC 3 vai trò + `school_id`; mọi request ghi (`POST`, `PUT`, `PATCH`, `DELETE`) yêu cầu thêm header `X-XSRF-TOKEN`. Xem hướng dẫn đăng nhập và dùng Swagger tại [AUTH_API.md](AUTH_API.md).
 
 Nếu gặp hàng loạt `cannot find symbol` cho getter/setter (`getId`, `getConfirmedBy`, ...), kiểm tra `mvn -version` trước. Đã tái hiện lỗi này khi Maven dùng JDK 23 với cấu hình Lombok hiện tại. `<java.version>17</java.version>` chọn Java release đầu ra, không tự đổi JDK mà Maven đang chạy. JDK 23 yêu cầu bật annotation processing tường minh ([Oracle release notes](https://www.oracle.com/java/technologies/javase/23-relnote-issues.html)); dự án dùng JDK 17 theo chuẩn nhóm. Sau khi sửa JAVA_HOME/PATH, mở terminal mới hoặc dot-source script trên rồi `mvn clean compile`.
 
-Compose chỉ nạp schema/seed khi tạo volume mới. Với DB/volume được tạo từ code cũ, cần kiểm tra và áp migration 04–09 theo thứ tự trước khi chạy luồng solver/validation/sửa phân công; `docker compose up -d` không tự cập nhật schema. Không cần xóa volume để giải quyết lỗi Java/Lombok.
+Schema, nâng cấp và seed dev/test do **Flyway** tự quản lý khi backend khởi động (`src/main/resources/db/migration/V1__initial_tass_schema.sql` trở đi và `src/main/resources/db/seed/R__demo_seed.sql`). Không dùng script SQL rời thủ công và không xóa volume chỉ để đổi migration đang phát triển khi giữ lịch sử Flyway nhất quán.
 
 ## Hồ sơ giáo viên theo học kỳ
 
@@ -121,8 +121,10 @@ Bộ lọc chỉ áp dụng cho `GET /api/{resource}`. Có thể kết hợp nhi
 
 | Mã | Khi nào |
 | --- | --- |
-| `400 Bad Request` | JSON sai/thiếu trường bắt buộc, định dạng ngày sai, ID/limit/offset sai hoặc validation service không đạt |
-| `404 Not Found` | URL `/{id}` không có bản ghi |
+| `400 Bad Request` | JSON sai/thiếu trường bắt buộc/chứa trường lạ, định dạng ngày sai, ID/limit/offset sai hoặc validation service không đạt |
+| `401 Unauthorized` | Chưa đăng nhập hoặc phiên `TASS_SESSION` đã hết hạn/bị thu hồi (`AUTHENTICATION_REQUIRED`, `SESSION_EXPIRED`) |
+| `403 Forbidden` | Thiếu/sai `X-XSRF-TOKEN` (`CSRF_INVALID`), không đủ quyền vai trò hoặc truy cập ngoài `school_id`/`manager_scope` (`ACCESS_DENIED`) |
+| `404 Not Found` | URL `/{id}` không có bản ghi (hoặc nằm ngoài phạm vi truy cập) |
 | `409 Conflict` | Trùng khóa `UNIQUE`, khóa ngoại không tồn tại, bản ghi đang được tham chiếu hoặc khoảng hiệu lực chồng lấn |
 | `422 Unprocessable Entity` | Vi phạm ràng buộc/trigger PostgreSQL khác, gồm ngữ cảnh trường, học kỳ và hiệu lực |
 
@@ -132,7 +134,8 @@ Body lỗi có dạng:
 {"error":"Bad Request","code":"INVALID_REQUEST","message":"valid_to must be on or after valid_from"}
 ```
 
-`code` là mã ổn định để client xử lý: `INVALID_REQUEST` (400), `RESOURCE_NOT_FOUND` (404), `DUPLICATE_RESOURCE`, `REFERENCE_CONFLICT`, `OVERLAPPING_PERIOD` (409) và `DATA_CONSTRAINT` (422). Thông điệp `message` phụ thuộc lỗi thực tế. Lỗi `400` do JSON/Bean Validation có thể trả thông điệp chung. Các trường `updated_by`, `recorded_by`, `verified_by`, `confirmed_by` hiện là ID do client gửi; **chưa có xác thực/phân quyền**, nên chúng chưa chứng minh danh tính người gọi.
+`code` là mã ổn định để client xử lý (chi tiết mã lỗi Auth/Admin tại [AUTH_API.md](AUTH_API.md)): `INVALID_REQUEST` (400), `AUTHENTICATION_REQUIRED` / `SESSION_EXPIRED` (401), `CSRF_INVALID` / `ACCESS_DENIED` (403), `RESOURCE_NOT_FOUND` (404), `DUPLICATE_RESOURCE`, `REFERENCE_CONFLICT`, `OVERLAPPING_PERIOD` (409) và `DATA_CONSTRAINT` (422). Thông điệp `message` phụ thuộc lỗi thực tế. Lỗi `400` do JSON/Bean Validation có thể trả thông điệp chung.
+**Quy tắc actor (`DTO-01`):** Mọi trường actor (`updated_by`, `recorded_by`, `verified_by`, `confirmed_by`, `scope_confirmed_by`, `components_confirmed_by`) đều được server gán tự động từ `currentUser.userId` trong phiên đã xác thực; `updated_by`/`recorded_by` là tùy chọn trong request và giá trị từ client sẽ bị ghi đè.
 
 ## Danh mục 20 tài nguyên
 
@@ -148,17 +151,17 @@ Mỗi dòng dưới đây có đủ 5 method CRUD ở phần “Quy ước chung
 | `classes` | `school_class` | `academic_year_id`, `grade_id`, `class_code`, `status` | — |
 | `subjects` | `subject` | `subject_code`, `name`, `valid_from` | `valid_to` |
 | `teachers` | `teacher` | `school_id`, `teacher_code`, `full_name` | — |
-| `teaching-demands` | `teaching_demand` | `semester_id`, `class_id`, `subject_id`, `periods_per_week`, `status`, `updated_by`, `demand_type`, `valid_from`, `valid_to`, `unit` | — |
+| `teaching-demands` | `teaching_demand` | `semester_id`, `class_id`, `subject_id`, `periods_per_week`, `status`, `demand_type`, `valid_from`, `valid_to`, `unit` | `updated_by` *(server tự gán từ phiên)* |
 | `departments` | `department` | `school_id`, `department_code`, `name`, `valid_from` | `valid_to` |
 | `teacher-employments` | `teacher_employment` | `teacher_id`, `department_id`, `semester_id`, `employment_status`, `position_code`, `valid_from` | `valid_to` |
 | `teaching-qualifications` | `teaching_qualification` | `teacher_id`, `subject_id`, `education_level_id`, `verification_status`, `valid_from` | `verified_by`, `verified_at`, `evidence_ref`, `valid_to` |
-| `teaching-experiences` | `teaching_experience` | `teacher_id`, `subject_id`, `grade_id`, `experience_status`, `as_of_date`, `recorded_by` | `years_of_experience`, `evidence_ref`, `source_import_id`, `verified_by`, `verified_at` |
+| `teaching-experiences` | `teaching_experience` | `teacher_id`, `subject_id`, `grade_id`, `experience_status`, `as_of_date` | `recorded_by` *(server tự gán)*, `years_of_experience`, `evidence_ref`, `source_import_id`, `verified_by`, `verified_at` |
 | `assignment-rounds` | `assignment_round` | `semester_id`, `round_code`, `status` | `scope_confirmed_by`, `scope_confirmed_at`, `opens_at`, `closes_at` |
 | `round-subject-scopes` | `round_subject_scope` | `round_id`, `grade_id`, `subject_id` | `confirmed_by`, `confirmed_at` |
-| `class-subject-applicabilities` | `class_subject_applicability` | `scope_id`, `class_id`, `status`, `updated_by` | `reason`, `confirmed_by`, `confirmed_at`, `components_confirmed_by`, `components_confirmed_at` |
+| `class-subject-applicabilities` | `class_subject_applicability` | `scope_id`, `class_id`, `status` | `updated_by` *(server tự gán)*, `reason`, `confirmed_by`, `confirmed_at`, `components_confirmed_by`, `components_confirmed_at` |
 | `required-demand-components` | `required_demand_component` | `applicability_id`, `demand_type`, `valid_from`, `valid_to` | `demand_id`, `confirmed_by`, `confirmed_at` |
 | `teacher-workload-bases` | `teacher_workload_basis` | `teacher_id`, `semester_id`, `education_level_id`, `position_code`, `base_periods_per_week`, `unit`, `valid_from`, `valid_to`, `profile_ref`, `verification_status` | `rule_definition_id`, `source_import_id`, `verified_by`, `verified_at` |
-| `teaching-histories` | `teaching_history` | `teacher_id`, `academic_year_id`, `semester_id`, `class_id`, `subject_id`, `taught_from`, `taught_to`, `source_kind`, `evidence_ref`, `verification_status`, `recorded_by` | `source_import_id`, `source_plan_demand_id`, `verified_by`, `verified_at` |
+| `teaching-histories` | `teaching_history` | `teacher_id`, `academic_year_id`, `semester_id`, `class_id`, `subject_id`, `taught_from`, `taught_to`, `source_kind`, `evidence_ref`, `verification_status` | `recorded_by` *(server tự gán)*, `source_import_id`, `source_plan_demand_id`, `verified_by`, `verified_at` |
 | `teacher-duties` | `teacher_duty` | `teacher_id`, `semester_id`, `rule_definition_id`, `duty_type`, `scope_description`, `valid_from`, `verification_status`, `payment_status` | `class_id`, `valid_to`, `reduction_value`, `evidence_ref`, `verified_by` |
 
 ## Ví dụ request cho từng tài nguyên
@@ -501,7 +504,7 @@ GET /api/teacher-workload-bases?teacher_id=1&semester_id=1&verification_status=V
 - `teaching_demand.status`: `ACTIVE`, `INACTIVE`.
 - `teacher_employment.employment_status`: `TEACHING`, `ON_LEAVE`, `INACTIVE`. `ON_LEAVE` là tạm nghỉ; để ngừng hiệu lực công tác, kết thúc khoảng `TEACHING` cũ rồi ghi khoảng `INACTIVE` không chồng lấn. Bảng `teacher` chưa có cột trạng thái riêng.
 - `teaching_qualification.verification_status`: `PENDING`, `VERIFIED`, `INACTIVE`. Khi ngừng hiệu lực chuyên môn, cần kết thúc khoảng `VERIFIED` cũ hoặc cập nhật bản ghi cũ; thêm một bản ghi `INACTIVE` chồng lấn không vô hiệu hóa bản `VERIFIED` còn hiệu lực. Các bảng khác có `verification_status` giữ tập giá trị riêng.
-- Database đã tồn tại cần kiểm tra dữ liệu cũ rồi chạy `sql/03_status_contract_migration.sql`. Script đổi `MATERNITY_LEAVE` thành `ON_LEAVE` và thêm ba CHECK constraint; trạng thái ngoài tập được duyệt sẽ khiến transaction thất bại để xử lý thủ công.
+- Schema lịch sử đã được Flyway hợp nhất từ `V1__initial_tass_schema.sql` đến các migration `V2`, `V3` (chuẩn hóa trạng thái `ON_LEAVE`, ràng buộc email/tài khoản); mọi giá trị ngoài tập hợp lệ bị PostgreSQL/Flyway từ chối.
 - `school.status`, `school_class.status`, `assignment_round.status` và `teacher_duty.payment_status` vẫn chỉ yêu cầu chuỗi không rỗng theo schema.
 - `class_subject_applicability.status`: `APPLICABLE`, `NOT_APPLICABLE`, `UNDETERMINED`. Khi gửi `confirmed_by` cần gửi cả `confirmed_at`; `components_confirmed_by` và `components_confirmed_at` cũng phải đi cùng nhau. `required_demand_component.confirmed_by` và `confirmed_at` áp dụng quy tắc tương tự.
 - `assignment_round.scope_confirmed_by` đi cùng `scope_confirmed_at`; `round_subject_scope.confirmed_by` đi cùng `confirmed_at`; `teaching_qualification.verified_by` đi cùng `verified_at`. `assignment_round.closes_at` không được trước `opens_at`.
@@ -516,16 +519,18 @@ GET /api/teacher-workload-bases?teacher_id=1&semester_id=1&verification_status=V
 ## Chạy và kiểm thử
 
 ```powershell
-# Tại thư mục gốc DACN-code, chuẩn bị dependency solver cho backend:
-mvn -pl algorithm/tass-cpsat -am install -DskipTests
-cd backend
-docker compose up -d
-mvn spring-boot:run
+# Chạy toàn bộ bộ kiểm thử Docker JDK 17 + PostgreSQL 16 (Flyway tự migrate DB test):
+.\scripts\docker-dev.ps1 up
+# Hoặc chạy trực tiếp profile test (giữ cache Maven):
+docker compose --env-file .env --profile test up -d --wait postgres-test
+docker compose --env-file .env --profile test run --rm verify
+docker compose --env-file .env --profile test stop postgres-test
+docker compose --env-file .env --profile test rm -f postgres-test
 ```
 
-Mở Swagger UI ở `http://127.0.0.1:8080/swagger-ui.html`. Nếu cần kiểm thử trên PostgreSQL đã nạp schema và seed, chạy `mvn test "-Ddb.integration=true"`. Dữ liệu demo trong `sql/02_seed.sql` không phải dữ liệu pháp lý thực tế.
+Mở Swagger UI ở `http://127.0.0.1:8080/swagger-ui.html` (đăng nhập qua `GET /api/auth/csrf` -> `POST /api/auth/login`, xem [AUTH_API.md](AUTH_API.md)). Dữ liệu demo trong [R__demo_seed.sql](../src/main/resources/db/seed/R__demo_seed.sql) chỉ dùng cho dữ liệu danh mục tham khảo và không kích hoạt tài khoản đăng nhập thực tế.
 
-Build và kiểm thử solver + backend từ source mới bằng `mvn verify` tại thư mục gốc. Chi tiết: [SOLVER_INTEGRATION.md](SOLVER_INTEGRATION.md).
+Build và kiểm thử solver + backend từ source mới bằng `mvn verify` trong container/JDK 17. Chi tiết: [SOLVER_INTEGRATION.md](SOLVER_INTEGRATION.md).
 
 ## Sửa/khóa/mở khóa phân công
 

@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +28,7 @@ public class TeacherController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalogWithSchool(#schoolId)")
     public List<TeacherDto> retrieveAllTeacher(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "school_id", required = false) Long schoolId,
@@ -37,22 +39,26 @@ public class TeacherController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadTeacher(#id)")
     public TeacherDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteTeacherRequest(#request)")
     public ResponseEntity<TeacherDto> createTeacher(@Valid @RequestBody TeacherRequest request) {
         TeacherDto created = service.createTeacher(request);
         return ResponseEntity.created(URI.create("/api/teachers/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacher(#id) and @accessPolicy.canWriteTeacherRequest(#request)")
     public TeacherDto updateTeacher(@PathVariable long id, @Valid @RequestBody TeacherRequest request) {
         return service.updateTeacher(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacher(#id)")
     public ResponseEntity<Void> deleteTeacher(@PathVariable long id) {
         service.deleteTeacher(id);
         return ResponseEntity.noContent().build();

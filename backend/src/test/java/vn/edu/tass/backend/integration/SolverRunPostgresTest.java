@@ -1,6 +1,7 @@
 package vn.edu.tass.backend.integration;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import java.util.*;
@@ -56,7 +57,7 @@ class SolverRunPostgresTest {
     StartSolverRunRequest request(PlanVersionDto v) { return new StartSolverRunRequest(v.revisionNo(),1L,1L); }
     String body(PlanVersionDto v) { return "{\"expected_revision\":"+v.revisionNo()+",\"optimization_config_id\":1,\"rule_set_version_id\":1}"; }
     long postRun(PlanVersionDto v) throws Exception {
-        var response=mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").principal(f.principal)
+        var response=mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(f.principal))
             .contentType(MediaType.APPLICATION_JSON).content(body(v))).andExpect(status().isAccepted()).andReturn().getResponse();
         long id=Json.MAPPER.readTree(response.getContentAsString()).path("id").asLong();
         assertEquals("/api/solver-runs/"+id,response.getHeader("Location")); return id;
@@ -72,10 +73,10 @@ class SolverRunPostgresTest {
     }
     void entered(ControlledSolverEngine.Gate gate) throws Exception { assertTrue(gate.entered.await(5,TimeUnit.SECONDS)); }
     JsonNode readView(long version,String suffix) throws Exception {
-        return Json.MAPPER.readTree(mvc.perform(get("/api/plan-versions/"+version+"/"+suffix).principal(f.principal)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        return Json.MAPPER.readTree(mvc.perform(get("/api/plan-versions/"+version+"/"+suffix).with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
     JsonNode validateView(PlanVersionDto v) throws Exception {
-        var response=mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        var response=mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content("{\"expected_revision\":"+v.revisionNo()+"}")).andExpect(status().isCreated()).andReturn().getResponse();
         var value=Json.MAPPER.readTree(response.getContentAsString());
         assertEquals("/api/plan-versions/"+v.versionId()+"/validation?validation_run_id="+value.path("id").asLong(),response.getHeader("Location")); return value;
@@ -114,7 +115,7 @@ class SolverRunPostgresTest {
     @Test void httpRunReturnsBeforeSolveAndAtomicallyAppliesValidatedCandidate() throws Exception {
         var v=draft(); var gate=engine.block(v.versionId(),false); long id=postRun(v); entered(gate);
         assertFalse(gate.inTransaction);
-        mvc.perform(get("/api/solver-runs/"+id).principal(f.principal)).andExpect(status().isOk()).andExpect(jsonPath("status").value("RUNNING"));
+        mvc.perform(get("/api/solver-runs/"+id).with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isOk()).andExpect(jsonPath("status").value("RUNNING"));
         gate.release.countDown(); var run=terminal(id);
         assertEquals("SUCCEEDED",run.status()); assertEquals("OPTIMAL",run.summary().path("cp_sat_status").asText());
         assertEquals("APPLIED",run.summary().path("apply_outcome").asText());
@@ -133,7 +134,7 @@ class SolverRunPostgresTest {
     @Test void duplicateActiveRunReturns409AndDoesNotCreateAnotherArchive() throws Exception {
         var v=draft(); var gate=engine.block(v.versionId(),false); long id=postRun(v); entered(gate);
         long before=jdbc.queryForObject("SELECT count(*) FROM solver_run",Long.class);
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(body(v)))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(body(v)))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("SOLVER_RUN_ACTIVE"))
             .andExpect(header().string("Location","/api/solver-runs/"+id));
         assertEquals(before,jdbc.queryForObject("SELECT count(*) FROM solver_run",Long.class));
@@ -145,7 +146,7 @@ class SolverRunPostgresTest {
         var original=f; f=new RoundReadinessPostgresTest(); f.jdbc=jdbc; f.fixture(); var second=draft(); long two=postRun(second);
         assertEquals("QUEUED",coordinator.get(two,f.principal).status());
         var secondActor=f; f=new RoundReadinessPostgresTest(); f.jdbc=jdbc; f.fixture(); var third=draft();
-        mvc.perform(post("/api/plan-versions/"+third.versionId()+"/solver-runs").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content(body(third)))
+        mvc.perform(post("/api/plan-versions/"+third.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content(body(third)))
             .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("code").value("SOLVER_QUEUE_FULL"));
         assertEquals("CANCELLED",coordinator.cancel(two,secondActor.principal).status());
         assertNull(runs.read(two).orElseThrow().executionStartedAt());
@@ -154,7 +155,7 @@ class SolverRunPostgresTest {
     }
     @Test void runningCancellationIsPendingUntilWorkerStopsAndHasFiveNotRunStages() throws Exception {
         var v=draft(); var gate=engine.block(v.versionId(),false); long id=postRun(v); entered(gate);
-        mvc.perform(post("/api/solver-runs/"+id+"/cancel").principal(f.principal)).andExpect(status().isOk()).andExpect(jsonPath("status").value("CANCEL_REQUESTED"));
+        mvc.perform(post("/api/solver-runs/"+id+"/cancel").with(TestSecuritySupport.withAuthCsrf(f.principal))).andExpect(status().isOk()).andExpect(jsonPath("status").value("CANCEL_REQUESTED"));
         assertEquals("CANCEL_REQUESTED",coordinator.cancel(id,f.principal).status());
         gate.release.countDown(); var ended=terminal(id); assertEquals("CANCELLED",ended.status());
         assertEquals(5,ended.summary().path("stages").size());
@@ -190,18 +191,18 @@ class SolverRunPostgresTest {
     @Test void endpointsRequireTrustedActorAndScope() throws Exception {
         var v=draft(); long id=postRun(v); terminal(id);
         mvc.perform(get("/api/solver-runs/"+id)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/solver-runs/"+id+"/cancel")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").contentType(MediaType.APPLICATION_JSON).content(body(v))).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/solver-runs/"+id+"/cancel").with(csrf())).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(v))).andExpect(status().isUnauthorized());
         var other=new RoundReadinessPostgresTest(); other.jdbc=jdbc; other.fixture();
-        mvc.perform(get("/api/solver-runs/"+id).principal(other.principal)).andExpect(status().isForbidden());
-        mvc.perform(post("/api/solver-runs/"+id+"/cancel").principal(other.principal)).andExpect(status().isForbidden());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").principal(other.principal).contentType(MediaType.APPLICATION_JSON).content(body(v))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/solver-runs/"+id).with(TestSecuritySupport.withAuth(other.principal))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/solver-runs/"+id+"/cancel").with(TestSecuritySupport.withAuthCsrf(other.principal))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(other.principal)).contentType(MediaType.APPLICATION_JSON).content(body(v))).andExpect(status().isForbidden());
     }
     @Test void invalidRequestAndStaleRevisionDoNotQueueRuns() throws Exception {
         var v=draft();
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/solver-runs").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content(body(v).replace("\"expected_revision\":"+v.revisionNo(),"\"expected_revision\":"+(v.revisionNo()+1))))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("REVISION_CONFLICT"));
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM solver_run WHERE plan_version_id=?",Integer.class,v.versionId()));
@@ -393,9 +394,9 @@ class SolverRunPostgresTest {
     @Test void fullHttpFlowMatchesUniformFixtureOracleAndFreshValidationReadiness() throws Exception {
         JsonNode oracle;
         try(var resource=getClass().getResourceAsStream("/solver-fixtures/db-uniform-expected.json")) { assertNotNull(resource); oracle=Json.MAPPER.readTree(resource).path("expected"); }
-        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").param("optimization_config_id","1").param("rule_set_version_id","1").principal(f.principal))
+        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").param("optimization_config_id","1").param("rule_set_version_id","1").with(TestSecuritySupport.withAuth(f.principal)))
             .andExpect(status().isOk()).andExpect(jsonPath("can_run_solver").value(true));
-        var created=mvc.perform(post("/api/assignment-rounds/"+f.round+"/plan").principal(f.principal).contentType(MediaType.APPLICATION_JSON)
+        var created=mvc.perform(post("/api/assignment-rounds/"+f.round+"/plan").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON)
             .content("{\"optimization_config_id\":1,\"rule_set_version_id\":1}")).andExpect(status().isCreated()).andReturn();
         var v=plans.current(f.round,f.principal); long id=postRun(v); assertEquals("APPLIED",terminal(id).summary().path("apply_outcome").asText());
         var assignments=readView(v.versionId(),"assignments"); assertEquals(1,assignments.path("total").asInt());
@@ -409,19 +410,19 @@ class SolverRunPostgresTest {
         assertEquals(oracle.path("validation_status"),report.path("overall_status")); assertTrue(report.path("fresh").asBoolean());
         assertEquals(report,readView(v.versionId(),"validation"));
         assertEquals(current.revisionNo(),plans.current(f.round,f.principal).revisionNo());
-        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").principal(f.principal)).andExpect(status().isOk())
+        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isOk())
             .andExpect(jsonPath("can_open_feedback").value(true)).andExpect(jsonPath("can_export").value(false));
     }
     @Test void assignmentFiltersHaveStablePaginationAndFilteredTotals() throws Exception {
         secondDemand(); var initial=draft(); lockFirst(initial); var v=plans.current(f.round,f.principal); terminal(postRun(v));
         long classroom=jdbc.queryForObject("SELECT class_id FROM teaching_demand WHERE id=?",Long.class,f.demand);
         var path="/api/plan-versions/"+v.versionId()+"/assignments";
-        mvc.perform(get(path).principal(f.principal).param("teacher_id",Long.toString(f.teacher)).param("class_id",Long.toString(classroom)).param("limit","1").param("offset","1"))
+        mvc.perform(get(path).with(TestSecuritySupport.withAuth(f.principal)).param("teacher_id",Long.toString(f.teacher)).param("class_id",Long.toString(classroom)).param("limit","1").param("offset","1"))
             .andExpect(status().isOk()).andExpect(jsonPath("total").value(2)).andExpect(jsonPath("items.length()").value(1)).andExpect(jsonPath("items[0].demand_type").value("SPECIALIZED_TOPIC"));
-        mvc.perform(get(path).principal(f.principal).param("is_locked","true").param("demand_type","STANDARD").param("valid_on","2026-08-01"))
+        mvc.perform(get(path).with(TestSecuritySupport.withAuth(f.principal)).param("is_locked","true").param("demand_type","STANDARD").param("valid_on","2026-08-01"))
             .andExpect(status().isOk()).andExpect(jsonPath("total").value(1)).andExpect(jsonPath("items[0].lock_reason").value("Keep this confirmed assignment"));
-        mvc.perform(get(path).principal(f.principal).param("unassigned","true")).andExpect(status().isOk()).andExpect(jsonPath("total").value(0));
-        mvc.perform(get(path).principal(f.principal).param("valid_on","2027-01-01")).andExpect(status().isOk()).andExpect(jsonPath("total").value(0));
+        mvc.perform(get(path).with(TestSecuritySupport.withAuth(f.principal)).param("unassigned","true")).andExpect(status().isOk()).andExpect(jsonPath("total").value(0));
+        mvc.perform(get(path).with(TestSecuritySupport.withAuth(f.principal)).param("valid_on","2027-01-01")).andExpect(status().isOk()).andExpect(jsonPath("total").value(0));
     }
     @Test void snapshotLabelsAndWorkloadsDoNotMixChangedLiveTeacherData() throws Exception {
         var v=draft(); terminal(postRun(v)); var current=plans.current(f.round,f.principal); var report=validateView(current);
@@ -430,7 +431,7 @@ class SolverRunPostgresTest {
         assertEquals("Readiness teacher",assignments.path("items").get(0).path("teacher_name").asText());
         var workloads=readView(v.versionId(),"workloads"); assertEquals("Readiness teacher",workloads.path("items").get(0).path("teacher_name").asText());
         assertFalse(readView(v.versionId(),"validation").path("fresh").asBoolean()); assertFalse(readView(v.versionId(),"optimization").path("matches_version").asBoolean());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+current.revisionNo()+"}"))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+current.revisionNo()+"}"))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("STALE_INPUT"));
     }
     @Test void historicalVersionReadsStayAvailableWithOriginalValidation() throws Exception {
@@ -441,7 +442,7 @@ class SolverRunPostgresTest {
         assertFalse(readView(v.versionId(),"workloads").path("version").path("current_version").asBoolean());
         var historical=readView(v.versionId(),"validation?validation_run_id="+report.path("id").asLong()); assertFalse(historical.path("fresh").asBoolean());
         assertEquals(report.path("workloads"),historical.path("workloads"));
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+current.revisionNo()+"}"))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+current.revisionNo()+"}"))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("CURRENT_VERSION_REQUIRED"));
     }
     @Test void validationOfPartialDraftReportsCoverageViolationWithoutEditingIt() throws Exception {
@@ -449,7 +450,7 @@ class SolverRunPostgresTest {
         assertEquals("VIOLATION",report.path("overall_status").asText()); assertTrue(report.path("fresh").asBoolean());
         assertEquals(0,report.path("workloads").get(0).path("a").asInt()); assertEquals(v.revisionNo(),plans.current(f.round,f.principal).revisionNo());
         assertEquals("NOT_ASSIGNED",readView(v.versionId(),"assignments").path("items").get(0).path("unassigned_reason_code").asText());
-        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").principal(f.principal)).andExpect(status().isOk()).andExpect(jsonPath("can_open_feedback").value(false));
+        mvc.perform(get("/api/assignment-rounds/"+f.round+"/readiness").with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isOk()).andExpect(jsonPath("can_open_feedback").value(false));
     }
     @Test void validationReportsWeeklyOverloadAndKeepsAnnualUnknownAsNull() throws Exception {
         jdbc.update("UPDATE teaching_demand SET periods_per_week=50 WHERE id=?",f.demand); var v=draft();
@@ -470,8 +471,8 @@ class SolverRunPostgresTest {
     }
     @Test void missingSourceInventoryFailsWorkloadAndValidationWithoutFakeReport() throws Exception {
         jdbc.update("UPDATE teacher_period_workload SET input_confirmation_json=NULL,input_confirmed_by=NULL,input_confirmed_at=NULL WHERE teacher_id=?",f.teacher); var v=draft();
-        mvc.perform(get("/api/plan-versions/"+v.versionId()+"/workloads").principal(f.principal)).andExpect(status().isUnprocessableEntity());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+v.revisionNo()+"}"))
+        mvc.perform(get("/api/plan-versions/"+v.versionId()+"/workloads").with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isUnprocessableEntity());
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+v.revisionNo()+"}"))
             .andExpect(status().isUnprocessableEntity());
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM validation_run WHERE plan_version_id=?",Integer.class,v.versionId()));
         assertEquals(1,readView(v.versionId(),"assignments").path("total").asInt());
@@ -480,13 +481,13 @@ class SolverRunPostgresTest {
         var v=draft(); var other=new RoundReadinessPostgresTest(); other.jdbc=jdbc; other.fixture();
         for(String suffix:List.of("assignments","workloads","optimization","validation")) {
             mvc.perform(get("/api/plan-versions/"+v.versionId()+"/"+suffix)).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/plan-versions/"+v.versionId()+"/"+suffix).principal(other.principal)).andExpect(status().isForbidden());
+            mvc.perform(get("/api/plan-versions/"+v.versionId()+"/"+suffix).with(TestSecuritySupport.withAuth(other.principal))).andExpect(status().isForbidden());
         }
         for(String param:List.of("limit=0","offset=-1","teacher_id=0","demand_type=UNKNOWN","valid_on=bad")) {
-            mvc.perform(get("/api/plan-versions/"+v.versionId()+"/assignments?"+param).principal(f.principal)).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/plan-versions/"+v.versionId()+"/assignments?"+param).with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isBadRequest());
         }
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":1}")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":1,\"checked_by\":1}"))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":1}")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":1,\"checked_by\":1}"))
             .andExpect(status().isBadRequest());
     }
     @Test void resultReadsDoNotExposeCanonicalInputOrTeacherProfiles() throws Exception {
@@ -512,7 +513,7 @@ class SolverRunPostgresTest {
         jdbc.execute("CREATE FUNCTION "+name+"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.subject_ref='"+f.teacher+"' AND NEW.br_code='BR-09' THEN RAISE EXCEPTION 'Controlled validation failure' USING ERRCODE='23514'; END IF; RETURN NEW; END $$");
         jdbc.execute("CREATE TRIGGER "+name+" BEFORE INSERT ON validation_result FOR EACH ROW EXECUTE FUNCTION "+name+"()");
         try {
-            mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+v.revisionNo()+"}"))
+            mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+v.revisionNo()+"}"))
                 .andExpect(status().isUnprocessableEntity());
             assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM validation_run WHERE plan_version_id=?",Integer.class,v.versionId()));
             assertEquals(v.revisionNo(),plans.current(f.round,f.principal).revisionNo());
@@ -527,15 +528,15 @@ class SolverRunPostgresTest {
     }
     @Test void staleRevisionAndCrossVersionReportIdsAreRejected() throws Exception {
         var v=draft(); var report=validateView(v);
-        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").principal(f.principal).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+(v.revisionNo()+1)+"}"))
+        mvc.perform(post("/api/plan-versions/"+v.versionId()+"/validation").with(TestSecuritySupport.withAuthCsrf(f.principal)).contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":"+(v.revisionNo()+1)+"}"))
             .andExpect(status().isConflict()).andExpect(jsonPath("code").value("REVISION_CONFLICT"));
         var original=f; f=new RoundReadinessPostgresTest(); f.jdbc=jdbc; f.fixture(); var other=draft();
-        mvc.perform(get("/api/plan-versions/"+other.versionId()+"/validation").param("validation_run_id",report.path("id").asText()).principal(f.principal)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/plan-versions/"+other.versionId()+"/validation").param("validation_run_id",report.path("id").asText()).with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isNotFound());
         f=original;
     }
     @Test void unsupportedMultipleIntervalsAreReportedWithoutExtendingSolverScope() throws Exception {
         secondDemandUntil("2026-11-30");
-        var v=draft(); mvc.perform(get("/api/plan-versions/"+v.versionId()+"/workloads").principal(f.principal)).andExpect(status().isUnprocessableEntity());
+        var v=draft(); mvc.perform(get("/api/plan-versions/"+v.versionId()+"/workloads").with(TestSecuritySupport.withAuth(f.principal))).andExpect(status().isUnprocessableEntity());
         assertEquals(2,readView(v.versionId(),"assignments").path("total").asInt());
     }
 }

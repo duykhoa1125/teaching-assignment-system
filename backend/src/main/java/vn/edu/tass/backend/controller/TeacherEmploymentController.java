@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class TeacherEmploymentController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<TeacherEmploymentDto> retrieveAllTeacherEmployment(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "teacher_id", required = false) Long teacherId,
@@ -40,22 +42,26 @@ public class TeacherEmploymentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadTeacherEmployment(#id)")
     public TeacherEmploymentDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteTeacherEmploymentRequest(#request)")
     public ResponseEntity<TeacherEmploymentDto> createTeacherEmployment(@Valid @RequestBody TeacherEmploymentRequest request) {
         TeacherEmploymentDto created = service.createTeacherEmployment(request);
         return ResponseEntity.created(URI.create("/api/teacher-employments/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacherEmployment(#id) and @accessPolicy.canWriteTeacherEmploymentRequest(#request)")
     public TeacherEmploymentDto updateTeacherEmployment(@PathVariable long id, @Valid @RequestBody TeacherEmploymentRequest request) {
         return service.updateTeacherEmployment(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeacherEmployment(#id)")
     public ResponseEntity<Void> deleteTeacherEmployment(@PathVariable long id) {
         service.deleteTeacherEmployment(id);
         return ResponseEntity.noContent().build();

@@ -49,7 +49,6 @@ public class TeachingExperienceRequest {
 
     private OffsetDateTime verifiedAt;
 
-    @NotNull
     @Positive
     private Long recordedBy;
 }

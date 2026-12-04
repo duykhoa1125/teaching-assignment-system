@@ -1,12 +1,14 @@
 package vn.edu.tass.backend.controller;
 
 import java.security.Principal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.tass.backend.payload.dto.RoundReadinessDto;
 import vn.edu.tass.backend.service.RoundReadinessService;
 
 @RestController
 @RequestMapping("/api/assignment-rounds")
+@PreAuthorize("@accessPolicy.canAccessPlan()")
 public class RoundReadinessController {
     private final RoundReadinessService readiness;
 

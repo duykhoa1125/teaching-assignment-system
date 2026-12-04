@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -18,6 +17,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,6 +29,7 @@ import vn.edu.tass.backend.payload.request.CreatePlanRequest;
 import vn.edu.tass.backend.payload.request.RefreshPlanSnapshotRequest;
 import vn.edu.tass.backend.service.AssignmentPlanService;
 import vn.edu.tass.testing.PlanApiTestConfiguration;
+import vn.edu.tass.testing.TestSecuritySupport;
 
 /** Opt-in: use a disposable PostgreSQL database loaded with 01_schema.sql and 02_seed.sql.
  * These tests commit data to exercise independent concurrent transactions. */
@@ -53,16 +54,17 @@ class AssignmentPlanPostgresTest {
     @Autowired AssignmentPlanService plans;
     @Autowired PlatformTransactionManager transactions;
     long actorId, roundId, classId, teacherId, firstDemand, secondDemand;
-    Principal manager;
+    Authentication manager;
 
     @BeforeEach
     void fixture() {
         String key = UUID.randomUUID().toString();
-        manager = () -> "plan-test-" + key;
+        String loginName = "plan-test-" + key;
         actorId = jdbc.queryForObject("""
             INSERT INTO user_account(school_id,login_name,credential_hash,status)
             VALUES(1,?,'!TEST_NO_PASSWORD!','ACTIVE') RETURNING id
-            """, Long.class, manager.getName());
+            """, Long.class, loginName);
+        manager = TestSecuritySupport.managerAuth(actorId, 1L, loginName);
         jdbc.update("INSERT INTO user_role(user_id,role_id) VALUES(?,1)", actorId);
         jdbc.update("""
             INSERT INTO manager_scope(user_id,grade_id,academic_year_id,valid_from,valid_to)
@@ -111,7 +113,7 @@ class AssignmentPlanPostgresTest {
 
     @Test
     void createsCurrentDraftWithSnapshotAssignmentsRevisionAndAudit() throws Exception {
-        var response = mvc.perform(post("/api/assignment-rounds/{id}/plan", roundId).principal(manager)
+        var response = mvc.perform(post("/api/assignment-rounds/{id}/plan", roundId).with(TestSecuritySupport.withAuthCsrf(manager))
             .contentType(MediaType.APPLICATION_JSON).content("{\"optimization_config_id\":1,\"rule_set_version_id\":1}"))
             .andExpect(status().isCreated()).andReturn().getResponse();
         JsonNode body = json.readTree(response.getContentAsString());
@@ -128,9 +130,9 @@ class AssignmentPlanPostgresTest {
         assertEquals("false", jdbc.queryForObject("SELECT payload_json->>'solver_input_ready' FROM input_snapshot WHERE id=?", String.class, body.path("input_snapshot_id").asLong()));
         assertEquals(2L, jdbc.queryForObject("SELECT count(*) FROM plan_demand WHERE plan_version_id=? AND teacher_id IS NULL AND unassigned_reason_code='NOT_ASSIGNED'", Long.class, version));
         assertEquals(2L, jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE actor_id=? AND action='ASSIGNMENT_INSERT'", Long.class, actorId));
-        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).principal(manager))
+        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).with(TestSecuritySupport.withAuth(manager)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.version_id").value(version));
-        mvc.perform(get("/api/plan-versions/{id}", version).principal(manager))
+        mvc.perform(get("/api/plan-versions/{id}", version).with(TestSecuritySupport.withAuth(manager)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.revision_no").value(2));
     }
 
@@ -200,7 +202,7 @@ class AssignmentPlanPostgresTest {
     @Test
     void staleRevisionAndHistoricalVersionCannotBeRefreshed() throws Exception {
         var v = create();
-        mvc.perform(post("/api/plan-versions/{id}/refresh-snapshot", v.versionId()).principal(manager)
+        mvc.perform(post("/api/plan-versions/{id}/refresh-snapshot", v.versionId()).with(TestSecuritySupport.withAuthCsrf(manager))
             .contentType(MediaType.APPLICATION_JSON).content("{\"expected_revision\":0,\"optimization_config_id\":1,\"rule_set_version_id\":1}"))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("REVISION_CONFLICT"));
         assertFalse(plans.version(1, manager).isCurrent());
@@ -211,12 +213,13 @@ class AssignmentPlanPostgresTest {
     @Test
     void rejectsUnauthenticatedDisabledAndOutOfScopeAccountsAndClientActor() throws Exception {
         mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).principal(() -> "demo.manager"))
+        long disabledDemoId = jdbc.queryForObject("SELECT id FROM user_account WHERE login_name='demo.manager'", Long.class);
+        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).with(TestSecuritySupport.withAuth(TestSecuritySupport.managerAuth(disabledDemoId, 1L, "demo.manager"))))
             .andExpect(status().isForbidden());
         jdbc.update("DELETE FROM manager_scope WHERE user_id=?", actorId);
-        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).principal(manager))
+        mvc.perform(get("/api/assignment-rounds/{id}/plan", roundId).with(TestSecuritySupport.withAuth(manager)))
             .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("PLAN_ACCESS_DENIED"));
-        mvc.perform(post("/api/assignment-rounds/{id}/plan", roundId).principal(manager)
+        mvc.perform(post("/api/assignment-rounds/{id}/plan", roundId).with(TestSecuritySupport.withAuthCsrf(manager))
             .contentType(MediaType.APPLICATION_JSON).content("{\"optimization_config_id\":1,\"rule_set_version_id\":1,\"created_by\":1}"))
             .andExpect(status().isBadRequest());
     }

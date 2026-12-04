@@ -1,26 +1,19 @@
--- TASS - SEED DONG BO ERD 48 BANG / report 7.1-7.2
--- PostgreSQL 15+. Chay sau 01_schema.sql tren database demo TRONG.
--- Tat ca ten/nguon/quy tac la GIA LAP; khong phai tham dinh phap ly.
--- Accounts DISABLED, khong co mat khau dang nhap. Seed la fixture cua DB owner,
--- khong phai luong API xac thuc. Khong tat trigger de nap seed.
--- 5 GV (D nghi toan ky), 6 lop hien tai + 2 lop lich su, 3 mon.
--- 10 nhu cau: STANDARD/SPECIALIZED_TOPIC/ENRICHMENT, KHTN nguyen mon,
--- Toan 10A2 tach 2 giai doan 5 -> 4 tiet/tuan, tang tiet 10A1 tu thang 11.
--- V1 -> feedback -> V2 DRAFT hien hanh; giu V1 va snapshot bat bien.
--- SolverRun la NOT_RUN demo: KHONG gia lap bang chung da chay 5 buoc.
--- Khong tao ExportRecord/PDF gia. Du lieu nam thieu, giu canh bao BR-09.
-BEGIN;
-SET LOCAL TIME ZONE 'Asia/Ho_Chi_Minh';
-SET LOCAL tass.actor_id='1';
-DO $$
-DECLARE t TEXT; populated BOOLEAN;
+-- Flyway repeatable demo seed (enabled only when FLYWAY_LOCATIONS includes classpath:db/seed).
+-- All accounts remain DISABLED with no usable password.
+DO $demo_seed$
+DECLARE
+ seed_table TEXT;
+ populated BOOLEAN;
+ seq TEXT;
+ max_id BIGINT;
 BEGIN
- FOREACH t IN ARRAY ARRAY['school','department','academic_year','semester','education_level','grade','school_class','subject','teacher','user_account','role','user_role','teacher_employment','teaching_qualification','teaching_experience','manager_scope','assignment_round','round_subject_scope','class_subject_applicability','teaching_demand','optimization_config','rule_set_version','rule_definition','input_snapshot','assignment_plan','plan_version','plan_demand','feedback','validation_run','validation_result','solver_run','export_record','audit_log','calculation_period','teacher_duty','teacher_reduction','converted_activity','school_context','school_fund','fund_allocation','teacher_period_workload','teaching_history','teacher_workload_basis','required_demand_component','source_import','teacher_alias','class_alias','subject_alias'] LOOP
-  EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I LIMIT 1)',t) INTO populated;
-  IF populated THEN RAISE EXCEPTION 'Seed requires empty tables: % already has data',t; END IF;
+ IF EXISTS (SELECT 1 FROM school) THEN RETURN; END IF;
+ PERFORM set_config('timezone', 'Asia/Ho_Chi_Minh', true);
+ PERFORM set_config('tass.actor_id', '1', true);
+ FOREACH seed_table IN ARRAY ARRAY['school','department','academic_year','semester','education_level','grade','school_class','subject','teacher','user_account','user_role','teacher_employment','teaching_qualification','teaching_experience','manager_scope','assignment_round','round_subject_scope','class_subject_applicability','teaching_demand','optimization_config','rule_set_version','rule_definition','input_snapshot','assignment_plan','plan_version','plan_demand','feedback','validation_run','validation_result','solver_run','export_record','audit_log','calculation_period','teacher_duty','teacher_reduction','converted_activity','school_context','school_fund','fund_allocation','teacher_period_workload','teaching_history','teacher_workload_basis','required_demand_component','source_import','teacher_alias','class_alias','subject_alias'] LOOP
+  EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I LIMIT 1)',seed_table) INTO populated;
+  IF populated THEN RAISE EXCEPTION 'Seed requires empty tables: % already has data',seed_table; END IF;
  END LOOP;
-END;
-$$;
 
 INSERT INTO school (id, school_code, name, status) VALUES
 (1, 'DEMO_LIEN_CAP', 'Trường liên cấp Minh Họa (demo)', 'ACTIVE');
@@ -80,7 +73,9 @@ INSERT INTO user_account (id, school_id, teacher_id, login_name, credential_hash
 
 INSERT INTO role (id, role_code, name) VALUES
 (1, 'ACADEMIC_MANAGER', 'Quản lý chuyên môn'),
-(2, 'TEACHER', 'Giáo viên');
+(2, 'TEACHER', 'Giáo viên'),
+(3, 'ADMINISTRATOR', 'Quản trị viên')
+ON CONFLICT (role_code) DO NOTHING;
 
 INSERT INTO user_role (id, user_id, role_id) VALUES
 (1, 1, 1),
@@ -262,7 +257,7 @@ UPDATE teacher_period_workload w SET input_confirmed_by=1,input_confirmed_at=clo
  'conversion_items',coalesce((SELECT jsonb_agg(jsonb_build_object('source_table','converted_activity','source_id',c.id,'item_key',c.evidence_ref) ORDER BY c.id)
    FROM converted_activity c WHERE c.teacher_id=w.teacher_id AND c.calculation_period_id=w.calculation_period_id AND c.include_in_workload),'[]'::jsonb))
  WHERE w.record_type='OUTSIDE_SCOPE_WEEKLY';
-SELECT tass_capture_snapshot(1,1,1,'[{"demand_id":1,"teacher_id":1,"reason":"Giữ phân công thủ công đã chốt (demo)"}]'::jsonb);
+PERFORM tass_capture_snapshot(1,1,1,'[{"demand_id":1,"teacher_id":1,"reason":"Giữ phân công thủ công đã chốt (demo)"}]'::jsonb);
 INSERT INTO assignment_plan(id,round_id,plan_code,created_by) VALUES(1,1,'DEMO_PLAN_HK1',1);
 INSERT INTO plan_version(id,plan_id,version_no,status,input_snapshot_id,created_by)
  VALUES(1,1,1,'DRAFT',(SELECT max(id) FROM input_snapshot),1);
@@ -290,13 +285,11 @@ INSERT INTO validation_result(id,validation_run_id,br_code,subject_type,subject_
 UPDATE plan_demand SET teacher_id=2,unassigned_reason_code=NULL,unassigned_reason_text=NULL WHERE id=2;
 
 -- Validation 2: bao phu + tai tuan demo du, du lieu NAM van thieu.
-DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM v_tass_preparation_issues WHERE round_id=1)
  OR EXISTS(SELECT 1 FROM v_tass_required_coverage WHERE round_id=1 AND coverage_status<>'ASSIGNED')
  OR EXISTS(SELECT 1 FROM tass_snapshot_weekly_load(1,DATE '2026-10-15') WHERE NOT weekly_complete OR t>25)
  OR EXISTS(SELECT 1 FROM tass_snapshot_weekly_load(1,DATE '2026-11-15') WHERE NOT weekly_complete OR t>25)
  THEN RAISE EXCEPTION 'Seed weekly/coverage fixture is inconsistent'; END IF;
-END; $$;
 INSERT INTO validation_run(id,plan_version_id,input_snapshot_id,revision_no,source_revision_token,checked_by,overall_status)
  SELECT 2,id,input_snapshot_id,revision_no,(SELECT source_revision_token FROM input_snapshot WHERE id=input_snapshot_id),1,'INSUFFICIENT_DATA'
  FROM plan_version WHERE id=1;
@@ -325,19 +318,16 @@ INSERT INTO plan_demand(id,plan_version_id,demand_id,periods_per_week_snapshot,t
 INSERT INTO solver_run(id,plan_version_id,input_snapshot_id,source_revision_token,base_revision_no,requested_by,status,result_summary_json)
 SELECT 1,id,input_snapshot_id,(SELECT source_revision_token FROM input_snapshot WHERE id=input_snapshot_id),revision_no,1,'DEMO_NOT_RUN','{"contract_version": 1, "demo_only": true, "ortools_version": "NOT_EXECUTED", "random_seed": 1, "num_workers": 1, "total_budget_seconds": 60, "stages": [{"name": "Z", "status": "NOT_RUN", "objective": null, "best_bound": null, "elapsed_ms": 0, "stop_reason": "DEMO_NOT_EXECUTED", "exactOptimalityProven": false, "gap_tolerance": 0}, {"name": "L1", "status": "NOT_RUN", "objective": null, "best_bound": null, "elapsed_ms": 0, "stop_reason": "DEMO_NOT_EXECUTED", "exactOptimalityProven": false, "gap_tolerance": 0}, {"name": "M", "status": "NOT_RUN", "objective": null, "best_bound": null, "elapsed_ms": 0, "stop_reason": "DEMO_NOT_EXECUTED", "exactOptimalityProven": false, "gap_tolerance": 0}, {"name": "experience", "status": "NOT_RUN", "objective": null, "best_bound": null, "elapsed_ms": 0, "stop_reason": "DEMO_NOT_EXECUTED", "exactOptimalityProven": false, "gap_tolerance": 0}, {"name": "change", "status": "NOT_RUN", "objective": null, "best_bound": null, "elapsed_ms": 0, "stop_reason": "DEMO_NOT_EXECUTED", "exactOptimalityProven": false, "gap_tolerance": 0}], "cp_sat_status": "NOT_RUN", "termination_reason": "DEMO_NOT_EXECUTED", "apply_outcome": "NOT_APPLIED", "config_code": "DEMO_FIVE_STAGE", "config_version": 1, "config_hash": "CALCULATED_BY_POSTGRES", "coverage": {"basis": "EXISTING_DRAFT_NOT_SOLVER_RESULT", "required_phase_components": 10, "assigned": 10, "unassigned": 0}}'::jsonb || jsonb_build_object('config_hash',(SELECT md5(criteria_weights_json::TEXT) FROM optimization_config WHERE id=1)) FROM plan_version WHERE id=2;
 -- V2 chua co validation moi; khong sao chep ket qua V1 sang V2.
-DO $$
-DECLARE t TEXT; seq TEXT; max_id BIGINT;
-BEGIN
- FOR t IN SELECT table_name FROM information_schema.columns WHERE table_schema=current_schema()
+ FOR seed_table IN SELECT table_name FROM information_schema.columns WHERE table_schema=current_schema()
   AND column_name='id' AND is_identity='YES' LOOP
-  seq:=pg_get_serial_sequence(format('%I.%I',current_schema(),t),'id');
-  EXECUTE format('SELECT max(id) FROM %I.%I',current_schema(),t) INTO max_id;
+  seq:=pg_get_serial_sequence(format('%I.%I',current_schema(),seed_table),'id');
+  EXECUTE format('SELECT max(id) FROM %I.%I',current_schema(),seed_table) INTO max_id;
   IF max_id IS NOT NULL THEN PERFORM setval(seq::regclass,max_id,TRUE); END IF;
  END LOOP;
-END; $$;
-COMMIT;
 -- Mong doi: 48 bang; 5 GV; 8 lop (6 hien tai + 2 lich su); 10 demands;
 -- 14 required components (10 main + 4 preparation); 2 versions, 20 plan rows;
 -- 2 feedback RESOLVED; 2 history rows cung khoang thoi gian KHONG tinh gap doi;
 -- V2: 2026-10-15 A=2 B=3 C=14 D=0 E=8, tong 27 tiet/tuan;
 --     2026-11-15 A=2 B=3 C=13.5 D=0 E=8, tong 26.5 tiet/tuan.
+
+END $demo_seed$;

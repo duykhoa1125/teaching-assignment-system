@@ -1,6 +1,7 @@
 package vn.edu.tass.backend.service.impl;
 
 import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.tass.backend.entity.School;
@@ -8,8 +9,10 @@ import vn.edu.tass.backend.mapper.SchoolMapper;
 import vn.edu.tass.backend.payload.dto.SchoolDto;
 import vn.edu.tass.backend.payload.request.SchoolRequest;
 import vn.edu.tass.backend.repository.SchoolRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.SchoolService;
 import vn.edu.tass.backend.utils.CrudParameters;
+import vn.edu.tass.backend.utils.InputSpecifications;
 import vn.edu.tass.backend.utils.OffsetLimitPageable;
 
 @Service
@@ -26,6 +29,12 @@ public class SchoolServiceImpl implements SchoolService {
     @Transactional(readOnly = true)
     public List<SchoolDto> retrieveAllSchool(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            Specification<School> scope = Specification.allOf(InputSpecifications.equal("id", schoolId));
+            return repository.findAll(scope, new OffsetLimitPageable(limit, offset)).stream()
+                .map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class RequiredDemandComponentController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadRoundPrep()")
     public List<RequiredDemandComponentDto> retrieveAllRequiredDemandComponent(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "applicability_id", required = false) Long applicabilityId,
@@ -38,11 +40,13 @@ public class RequiredDemandComponentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadRequiredDemandComponent(#id)")
     public RequiredDemandComponentDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteRequiredDemandComponentRequest(#request)")
     public ResponseEntity<RequiredDemandComponentDto> createRequiredDemandComponent(
             @Valid @RequestBody RequiredDemandComponentRequest request) {
         RequiredDemandComponentDto created = service.createRequiredDemandComponent(request);
@@ -50,12 +54,14 @@ public class RequiredDemandComponentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteRequiredDemandComponent(#id) and @accessPolicy.canWriteRequiredDemandComponentRequest(#request)")
     public RequiredDemandComponentDto updateRequiredDemandComponent(@PathVariable long id,
             @Valid @RequestBody RequiredDemandComponentRequest request) {
         return service.updateRequiredDemandComponent(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteRequiredDemandComponent(#id)")
     public ResponseEntity<Void> deleteRequiredDemandComponent(@PathVariable long id) {
         service.deleteRequiredDemandComponent(id);
         return ResponseEntity.noContent().build();

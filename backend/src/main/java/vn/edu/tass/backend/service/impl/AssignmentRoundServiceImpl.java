@@ -10,6 +10,7 @@ import vn.edu.tass.backend.mapper.AssignmentRoundMapper;
 import vn.edu.tass.backend.payload.dto.AssignmentRoundDto;
 import vn.edu.tass.backend.payload.request.AssignmentRoundRequest;
 import vn.edu.tass.backend.repository.AssignmentRoundRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.AssignmentRoundService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -33,6 +34,11 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
     @Transactional(readOnly = true)
     public List<AssignmentRoundDto> retrieveAllAssignmentRound(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.bySemesterSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -44,7 +50,8 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
         InputSpecifications.requirePositive(semesterId, "semester_id");
         Specification<AssignmentRound> filters = Specification.allOf(
             InputSpecifications.equal("semesterId", semesterId),
-            InputSpecifications.equal("status", InputSpecifications.optionalText(status, "status")));
+            InputSpecifications.equal("status", InputSpecifications.optionalText(status, "status")),
+            InputSpecifications.bySemesterSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -58,8 +65,11 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
     @Override
     @Transactional
     public AssignmentRoundDto createAssignmentRound(AssignmentRoundRequest request) {
-        validate(request);
+        Long scopeConfirmedBy = SecurityContextScope.resolveOptionalActor(
+            request.getScopeConfirmedBy(), request.getScopeConfirmedAt());
+        validate(request, scopeConfirmedBy);
         AssignmentRound entity = mapper.toEntity(request);
+        entity.setScopeConfirmedBy(scopeConfirmedBy);
         AssignmentRound saved = repository.saveAndFlush(entity);
         entityManager.refresh(saved);
         return mapper.toDto(saved);
@@ -68,9 +78,12 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
     @Override
     @Transactional
     public AssignmentRoundDto updateAssignmentRound(long id, AssignmentRoundRequest request) {
-        validate(request);
+        Long scopeConfirmedBy = SecurityContextScope.resolveOptionalActor(
+            request.getScopeConfirmedBy(), request.getScopeConfirmedAt());
+        validate(request, scopeConfirmedBy);
         AssignmentRound entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setScopeConfirmedBy(scopeConfirmedBy);
         AssignmentRound saved = repository.saveAndFlush(entity);
         entityManager.refresh(saved);
         return mapper.toDto(saved);
@@ -89,8 +102,8 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
             .orElseThrow(() -> new vn.edu.tass.backend.exception.NotFoundException("assignment_round id=" + id + " does not exist"));
     }
 
-    private static void validate(AssignmentRoundRequest request) {
-        InputRecordRules.confirmation(request.getScopeConfirmedBy(), request.getScopeConfirmedAt(), "scope confirmation");
+    private static void validate(AssignmentRoundRequest request, Long scopeConfirmedBy) {
+        InputRecordRules.confirmation(scopeConfirmedBy, request.getScopeConfirmedAt(), "scope confirmation");
         InputRecordRules.orderedTimes(request.getOpensAt(), request.getClosesAt(), "opens_at", "closes_at");
     }
 }
