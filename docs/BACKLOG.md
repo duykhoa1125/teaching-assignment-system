@@ -4,7 +4,7 @@ Danh sách này giữ các việc chưa làm khi lưu trữ kế hoạch cũ. Ng
 
 | Ưu tiên | Phần còn lại | Hợp đồng/phụ thuộc |
 | --- | --- | --- |
-| P0 | Auth/login, cấp tài khoản/đổi mật khẩu, RBAC thống nhất | Principal hiện tra login_name của user ACTIVE; chốt principal chứa user/school/roles; không dùng actor từ client để bỏ qua quyền |
+| P0 | Auth/login, cấp tài khoản/đổi mật khẩu, RBAC thống nhất | Principal hiện tra login_name của user ACTIVE; chốt principal chứa user/school/roles; không dùng actor từ client để bỏ qua quyền. Xem [lộ trình triển khai Auth](AUTH_ROADMAP.md) |
 | P0 | API hồ sơ giáo viên tổng hợp theo học kỳ | Tái dùng công tác/chuyên môn/kinh nghiệm/lịch sử/định mức/nhiệm vụ; phân biệt dữ liệu thiếu, lịch sử và trạng thái xác minh |
 | P0 | API chuẩn bị và xác nhận nguồn tải/cấu hình | calculation_period, tải ngoài phạm vi, inventory, giảm trừ, quy đổi, optimization config và rule set; dữ liệu hiện được adapter đọc từ DB |
 | P0 | Chuẩn hóa ngày dữ liệu theo học kỳ | Code hiện buộc các demand cùng khoảng, chưa buộc khoảng đó bằng toàn học kỳ; bổ sung guard/test theo phạm vi đã chốt |
