@@ -23,7 +23,7 @@ Các tài liệu SOL giữ phần ghi nhận theo mốc triển khai. Những đ
 - [Java 17 và môi trường dự án](../../docs/DEVELOPMENT.md).
 - [Build/tích hợp thư viện](SOLVER_INTEGRATION.md).
 - [Hồ sơ kiểm chứng API](SOLVER_API_VERIFICATION.md), [summary175 test](verification/20261114/summary.json).
-- [Schema và migrations](../sql/01_schema.sql): DB cũ cần migration03_status đến09 phù hợp trạng thái hiện có; không xóa volume để thay migration.
+- [Schema và Flyway migrations](../src/main/resources/db/migration/V1__initial_tass_schema.sql): Flyway tự quản lý khởi tạo (`V1`), nâng cấp (`V2`, ...) và seed mẫu dev/test ([R__demo_seed.sql](../src/main/resources/db/seed/R__demo_seed.sql)); không xóa volume để thay migration.
 - [Backlog hiện hành](../../docs/BACKLOG.md); [kế hoạch/review lịch sử](../../docs/history/README.md).
 
 ## Phạm vi đã chốt

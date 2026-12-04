@@ -20,7 +20,6 @@ FROM build AS test-runner
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
     && rm -rf /var/lib/apt/lists/*
-COPY backend/sql ./backend/sql
 COPY --chmod=0555 infra/docker/run-tests.sh /opt/tass/run-tests.sh
 ENTRYPOINT ["sh", "/opt/tass/run-tests.sh"]
 

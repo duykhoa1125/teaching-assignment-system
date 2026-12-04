@@ -34,7 +34,7 @@ Docker dùng Java trong image, không thay JAVA_HOME của Windows. Plain mvn d�
 | infra/ | Cấu hình dev, Nginx proxy, scripts kiểm thử/migration/backup |
 | docs/ | Báo cáo chính, hướng dẫn, backlog và lịch sử được gắn mốc |
 
-Root reactor build CP-SAT+backend; reactor comparison build toàn bộ module thuật toán. Backend vẫn48 bảng, có migration cho DB cũ. Không xóa migration hoặc module đối chứng khi làm gọn repo.
+Root reactor build CP-SAT+backend; reactor comparison build toàn bộ module thuật toán. Backend dùng Flyway (`backend/src/main/resources/db/migration/`) quản lý schema 48 bảng cho cả DB mới và DB nâng cấp. Không xóa module đối chứng khi làm gọn repo.
 
 ## Tài liệu hiện hành
 
@@ -42,7 +42,7 @@ Root reactor build CP-SAT+backend; reactor comparison build toàn bộ module th
 - [Backend/API — mục lục và giới hạn](backend/docs/README.md):56 URL/118 operations; hồ sơ API14/11 có175/175 test qua JUnit trực tiếp. Maven verify/CI vẫn cần xác nhận với cache/mạng đủ.
 - [Mô hình solver](algorithm/tass-cpsat/docs/CURRENT_MODEL.md), [hợp đồng](algorithm/tass-cpsat/docs/CONTRACT.md).
 - [So sánh thuật toán](algorithm/tass-comparison/README.md), [benchmark09/11](algorithm/tass-comparison/reports/20261109/README.md).
-- [Schema chuẩn](backend/sql/01_schema.sql), [mô tả đề tài](docs/project.md), [quy trình Git](docs/git-flow.md).
+- [Schema chuẩn (Flyway V1)](backend/src/main/resources/db/migration/V1__initial_tass_schema.sql), [mô tả đề tài](docs/project.md), [quy trình Git](docs/git-flow.md).
 - [Báo cáo PDF](docs/report.pdf), [nguồn LaTeX](docs/report.tex), [hướng dẫn build báo cáo](docs/README.md).
 - [Backlog và phân công tiếp](docs/BACKLOG.md), [hồ sơ lịch sử](docs/history/README.md), [biên bản chuẩn hóa](docs/CLEANUP.md).
 

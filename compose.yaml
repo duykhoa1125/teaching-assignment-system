@@ -106,19 +106,6 @@ services:
       postgres-test:
         condition: service_healthy
 
-  migrate:
-    profiles: [tools]
-    image: postgres:16-bookworm
-    environment: *database-tools-env
-    entrypoint: [sh, /opt/tass/migrate.sh]
-    volumes:
-      - ./backend/sql:/migrations:ro
-      - ./infra/docker/migrate.sh:/opt/tass/migrate.sh:ro
-      - ./infra/docker/wait-for-db.sh:/opt/tass/wait-for-db.sh:ro
-    depends_on:
-      postgres:
-        condition: service_started
-
   backup:
     profiles: [tools]
     image: postgres:16-bookworm

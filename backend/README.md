@@ -1,6 +1,6 @@
 # TASS backend: CRUD dữ liệu đầu vào, hồ sơ giáo viên và API phương án
 
-Backend cung cấp REST API cho 20 bảng dữ liệu đầu vào trong `sql/01_schema.sql` và `GET /api/teachers/{id}/profile?semester_id=...` để xem hồ sơ tổng hợp theo học kỳ. Schema có 48 bảng; các bảng snapshot, lượt chạy, kiểm tra và nhật ký được quản lý qua luồng nghiệp vụ, không có CRUD trực tiếp.
+Backend cung cấp REST API cho 20 bảng dữ liệu đầu vào trong `src/main/resources/db/migration/V1__initial_tass_schema.sql` và `GET /api/teachers/{id}/profile?semester_id=...` để xem hồ sơ tổng hợp theo học kỳ. Schema có 48 bảng; các bảng snapshot, lượt chạy, kiểm tra và nhật ký được quản lý qua luồng nghiệp vụ, không có CRUD trực tiếp.
 
 Backend đã nối thư viện CP-SAT và validator vào Spring (SOL-01). Xem [tích hợp solver](docs/SOLVER_INTEGRATION.md) về build, native runtime và kiểm chứng fixture.
 
@@ -8,7 +8,7 @@ SOL-02 bổ sung API tạo/đọc plan và version, refresh snapshot của curre
 
 SOL-03 bổ sung [readiness theo đợt](docs/READINESS_API.md): kiểm tra nguồn dữ liệu, khoảng hiệu lực được hỗ trợ, cảnh báo thiếu ứng viên và điều kiện mở phản hồi/xuất tách riêng. Đây là tiền kiểm nguồn; SOL-04/05 tiếp tục tính tải và chuẩn hóa DTO solver.
 
-SOL-04 có [bộ chuẩn bị tải/kinh nghiệm](docs/WORKLOAD_PREPARATION.md) dùng snapshot DB, BigDecimal và inventory nguồn xác nhận. Nhóm chốt trần minh họa theo T=A+F+C+R. DB cũ cần áp `sql/04_workload_input_confirmation.sql` và xác nhận nguồn trước khi refresh DRAFT; chưa có endpoint chạy solver trong bước này.
+SOL-04 có [bộ chuẩn bị tải/kinh nghiệm](docs/WORKLOAD_PREPARATION.md) dùng snapshot DB, BigDecimal và inventory nguồn xác nhận. Nhóm chốt trần minh họa theo T=A+F+C+R. DB nâng cấp được Flyway migrate tự động khi khởi động backend; chưa có endpoint chạy solver trong bước này.
 
 SOL-05 đã nối snapshot DB sang [DTO tass-solver/2 và archive SHA-256](docs/SOLVER_SNAPSHOT.md), qua InputValidator trước khi lưu solver_run PREPARED. DB cũ cần migration 05. Bước này chưa có API async/poll/cancel hoặc áp dụng nghiệm.
 
@@ -60,9 +60,9 @@ mvn clean compile
 mvn spring-boot:run
 ```
 
-Compose nạp `backend/sql/01_schema.sql` và `backend/sql/02_seed.sql` khi volume mới được tạo. Mặc định API kết nối `jdbc:postgresql://localhost:5432/tass`, user `tass`, mật khẩu demo `tass_dev`. Có thể đặt `DB_URL`, `DB_USER`, `DB_PASSWORD` để dùng database khác. API lắng nghe trên `127.0.0.1` và hiện chưa có đăng nhập/phân quyền.
+Flyway tự động chạy migration trong `src/main/resources/db/migration/` khi backend khởi động (thêm `FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed` nếu muốn nạp seed mẫu `src/main/resources/db/seed/R__demo_seed.sql`). Mặc định API kết nối `jdbc:postgresql://localhost:5432/tass`, user `tass`, mật khẩu demo `tass_dev`. Có thể đặt `DB_URL`, `DB_USER`, `DB_PASSWORD` để dùng database khác. API lắng nghe trên `127.0.0.1` và hiện chưa có đăng nhập/phân quyền.
 
-Chờ log ứng dụng đã khởi động rồi mở Swagger UI tại `http://127.0.0.1:8080/swagger-ui.html` hoặc OpenAPI JSON tại `http://127.0.0.1:8080/v3/api-docs`. Lệnh chạy app, kiểm tra đặc tả và xử lý lỗi getter/setter do dùng nhầm JDK được ghi tại [API.md](docs/API.md#xem-trực-tiếp). API nghiệp vụ plan/solver/kết quả/sửa phân công có kiểm tra Principal/phạm vi; chưa nối login thì các endpoint đó trả 401. DB/volume cũ cần migration 04–09; compose không tự chạy migration khi volume đã tồn tại.
+Chờ log ứng dụng đã khởi động rồi mở Swagger UI tại `http://127.0.0.1:8080/swagger-ui.html` hoặc OpenAPI JSON tại `http://127.0.0.1:8080/v3/api-docs`. Lệnh chạy app, kiểm tra đặc tả và xử lý lỗi getter/setter do dùng nhầm JDK được ghi tại [API.md](docs/API.md#xem-trực-tiếp). API nghiệp vụ plan/solver/kết quả/sửa phân công có kiểm tra Principal/phạm vi; chưa nối login thì các endpoint đó trả 401. DB/volume cũ được Flyway baseline tại `V1` và chạy tiếp các migration mới hơn tự động.
 
 ## Endpoint
 
