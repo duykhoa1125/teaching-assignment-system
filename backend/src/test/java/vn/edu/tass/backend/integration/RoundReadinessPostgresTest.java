@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.security.Principal;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +24,7 @@ import vn.edu.tass.backend.payload.request.CreatePlanRequest;
 import vn.edu.tass.backend.service.AssignmentPlanService;
 import vn.edu.tass.backend.service.RoundReadinessService;
 import vn.edu.tass.testing.PlanApiTestConfiguration;
+import vn.edu.tass.testing.TestSecuritySupport;
 
 /** Isolated school per case; opt-in on the same disposable seeded DB as the plan tests. */
 @EnabledIfSystemProperty(named="plan.integration",matches="true")
@@ -40,7 +41,7 @@ class RoundReadinessPostgresTest {
     @Autowired AssignmentPlanService plans;
     @Autowired PlatformTransactionManager transactions;
     long school,year,semester,actor,teacher,round,scope,applicability,demand,period;
-    Principal principal;
+    Authentication principal;
 
     @BeforeEach
     void fixture() {
@@ -50,7 +51,7 @@ class RoundReadinessPostgresTest {
         semester=jdbc.queryForObject("INSERT INTO semester(academic_year_id,semester_no,starts_on,ends_on) VALUES(?,1,'2026-08-01','2026-12-31') RETURNING id",Long.class,year);
         String loginName = key.toLowerCase(java.util.Locale.ROOT);
         actor=jdbc.queryForObject("INSERT INTO user_account(school_id,login_name,credential_hash,status) VALUES(?,?,'!TEST_NO_PASSWORD!','ACTIVE') RETURNING id",Long.class,school,loginName);
-        principal=()->loginName;
+        principal=TestSecuritySupport.managerAuth(actor,school,loginName);
         jdbc.update("INSERT INTO user_role(user_id,role_id) VALUES(?,1)",actor);
         jdbc.update("INSERT INTO manager_scope(user_id,grade_id,academic_year_id,valid_from,valid_to) VALUES(?,1,?,'2026-08-01','2027-07-31')",actor,year);
         long department=jdbc.queryForObject("INSERT INTO department(school_id,department_code,name,valid_from) VALUES(?,'RD','Readiness department','2026-08-01') RETURNING id",Long.class,school);
@@ -98,7 +99,7 @@ class RoundReadinessPostgresTest {
         assertTrue(has(result,"ANNUAL_WORKLOAD_NOT_VALIDATED"));
         assertFalse(has(result,"EXPERIENCE_UNKNOWN"));
         assertEquals(1,result.coverage().missingPlanRow());
-        var body=mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).principal(principal)
+        var body=mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).with(TestSecuritySupport.withAuth(principal))
             .param("optimization_config_id","1").param("rule_set_version_id","1"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.can_run_solver").value(true))
             .andExpect(jsonPath("$.scope_summaries[0].applicable_count").value(1))
@@ -257,11 +258,11 @@ class RoundReadinessPostgresTest {
     @Test
     void rejectsAnonymousOutOfScopeBadSelectionAndMissingRound() throws Exception {
         mvc.perform(get("/api/assignment-rounds/{id}/readiness",round)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).principal(principal).param("optimization_config_id","1"))
+        mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).with(TestSecuritySupport.withAuth(principal)).param("optimization_config_id","1"))
             .andExpect(status().isBadRequest());
-        mvc.perform(get("/api/assignment-rounds/{id}/readiness",Long.MAX_VALUE).principal(principal)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/assignment-rounds/{id}/readiness",Long.MAX_VALUE).with(TestSecuritySupport.withAuth(principal))).andExpect(status().isNotFound());
         jdbc.update("DELETE FROM manager_scope WHERE user_id=?",actor);
-        mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).principal(principal))
+        mvc.perform(get("/api/assignment-rounds/{id}/readiness",round).with(TestSecuritySupport.withAuth(principal)))
             .andExpect(status().isForbidden());
     }
 }

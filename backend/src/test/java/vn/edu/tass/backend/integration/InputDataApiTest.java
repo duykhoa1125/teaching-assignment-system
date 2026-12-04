@@ -46,9 +46,20 @@ class InputDataApiTest {
         assertEquals("TASS Backend API", spec.path("info").path("title").asText());
         assertEquals(71, spec.path("paths").size());
         assertTrue(spec.path("paths").path("/api/auth/login").has("post"));
+        assertEquals("Xác thực & Phiên", spec.path("paths").path("/api/auth/login").path("post").path("tags").get(0).asText());
+        assertTrue(spec.path("paths").path("/api/auth/logout").path("post").path("responses").has("204"));
+        assertTrue(spec.path("paths").path("/api/auth/change-password").path("post").path("responses").has("422"));
+        assertTrue(spec.path("paths").path("/api/auth/link-email").path("post").path("responses").has("409"));
+        assertTrue(spec.path("paths").path("/api/auth/change-username").path("post").path("responses").has("409"));
         assertTrue(spec.path("paths").path("/api/admin/accounts").has("get"));
         assertTrue(spec.path("paths").path("/api/admin/accounts").has("post"));
+        assertEquals("Quản trị tài khoản", spec.path("paths").path("/api/admin/accounts").path("post").path("tags").get(0).asText());
+        assertTrue(spec.path("paths").path("/api/admin/accounts").path("post").path("responses").has("201"));
+        assertTrue(spec.path("paths").path("/api/admin/accounts").path("post").path("responses").has("403"));
+        assertFalse(spec.path("paths").path("/api/admin/accounts").path("post")
+            .path("requestBody").path("content").path("application/json").path("example").has("email"));
         assertTrue(spec.path("paths").path("/api/teachers/{id}/profile").has("get"));
+        assertTrue(spec.path("paths").path("/api/teachers/{id}/profile").path("get").path("responses").has("403"));
         for(String suffix:java.util.List.of("/{assignmentId}","/{assignmentId}/lock","/{assignmentId}/unlock","/locks","/unlocks")) {
             var operation=spec.path("paths").path("/api/plan-versions/{id}/assignments"+suffix).path(suffix.equals("/{assignmentId}")?"patch":"post");
             for(String code:java.util.List.of("200","400","401","403","404","409","422")) assertTrue(operation.path("responses").has(code),suffix+" response "+code);
@@ -75,6 +86,8 @@ class InputDataApiTest {
             assertTrue(collection.has("get") && collection.has("post"), resource);
             assertTrue(item.has("get") && item.has("put") && item.has("delete"), resource);
             assertTrue(collection.path("post").path("responses").has("201"), resource);
+            assertTrue(collection.path("get").path("responses").has("401"), resource);
+            assertTrue(collection.path("post").path("responses").has("403"), resource);
             assertTrue(item.path("delete").path("responses").has("204"), resource);
             assertTrue(item.path("get").path("responses").has("404"), resource);
             assertTrue(collection.path("post").path("requestBody").path("content")

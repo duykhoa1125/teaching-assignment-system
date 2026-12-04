@@ -52,4 +52,38 @@ public final class TestSecuritySupport {
             return request;
         };
     }
+
+    public static Authentication managerAuth(long userId, long schoolId, String loginName) {
+        TassUserPrincipal principal = new TassUserPrincipal(
+            userId,
+            schoolId,
+            null,
+            loginName,
+            null,
+            false,
+            false,
+            "Test Manager",
+            List.of("ACADEMIC_MANAGER"),
+            "ACADEMIC_MANAGER",
+            "ACTIVE",
+            false
+        );
+        return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
+    }
+
+    public static RequestPostProcessor withAuth(Authentication auth) {
+        return SecurityMockMvcRequestPostProcessors.authentication(auth);
+    }
+
+    public static RequestPostProcessor withAuthCsrf(Authentication auth) {
+        return request -> {
+            SecurityMockMvcRequestPostProcessors.authentication(auth).postProcessRequest(request);
+            SecurityMockMvcRequestPostProcessors.csrf().postProcessRequest(request);
+            return request;
+        };
+    }
+
+    public static RequestPostProcessor withManagerCsrf(long userId, long schoolId, String loginName) {
+        return withAuthCsrf(managerAuth(userId, schoolId, loginName));
+    }
 }

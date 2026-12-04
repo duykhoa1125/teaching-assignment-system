@@ -380,7 +380,7 @@ class AuthFlowPostgresTest {
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
 
-        // 10. PrincipalPlanActorResolver supports Authentication(TassUserPrincipal)
+        // 10. PrincipalPlanActorResolver accepts Authentication(TassUserPrincipal) and rejects raw Principal
         jdbc.update("UPDATE user_account SET status = 'ACTIVE' WHERE id = ?", userId);
         TassUserPrincipal principal = new TassUserPrincipal(
             userId, 1L, null, renamedUsername, linkedEmailLower, true, true,
@@ -388,6 +388,23 @@ class AuthFlowPostgresTest {
         );
         Principal authPrincipal = UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
         assertEquals(userId, actorResolver.requireActor(authPrincipal));
+        var untrustedEx = assertThrows(
+            vn.edu.tass.backend.exception.PlanOperationException.class,
+            () -> actorResolver.requireActor(() -> renamedUsername)
+        );
+        assertEquals("AUTHENTICATION_REQUIRED", untrustedEx.getCode());
+
+        // 10b. DB trigger USER_EMAIL_IMMUTABLE blocks altering or clearing a linked email
+        var updateEmailEx = assertThrows(
+            org.springframework.dao.DataIntegrityViolationException.class,
+            () -> jdbc.update("UPDATE user_account SET email = ? WHERE id = ?", "tamper." + suffix + "@gmail.com", userId)
+        );
+        assertTrue(String.valueOf(updateEmailEx.getMostSpecificCause()).contains("USER_EMAIL_IMMUTABLE"));
+        var clearEmailEx = assertThrows(
+            org.springframework.dao.DataIntegrityViolationException.class,
+            () -> jdbc.update("UPDATE user_account SET email = NULL WHERE id = ?", userId)
+        );
+        assertTrue(String.valueOf(clearEmailEx.getMostSpecificCause()).contains("USER_EMAIL_IMMUTABLE"));
 
         // 11. Audit trail recorded without leaking passwords
         List<String> actions = jdbc.queryForList("""

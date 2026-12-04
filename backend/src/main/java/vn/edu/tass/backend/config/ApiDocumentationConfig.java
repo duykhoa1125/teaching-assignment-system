@@ -53,9 +53,11 @@ public class ApiDocumentationConfig {
         return new OpenAPI().info(new Info()
             .title("TASS Backend API")
             .version("0.1.0")
-            .description("20 nhóm CRUD dữ liệu đầu vào, hồ sơ tổng hợp giáo viên theo học kỳ và API plan/current DRAFT/refresh snapshot/readiness, sửa/khóa/mở khóa phân công theo dòng hoặc nhóm, đọc tải/metadata và lưu validation. JSON dùng snake_case; ngày YYYY-MM-DD; "
-                + "thời điểm ISO 8601 có múi giờ. API plan/solver yêu cầu principal tin cậy; có async run/poll/cancel và apply nghiệm có hậu kiểm/transaction; chưa có login. "
-                + "Xem backend/docs/API.md để biết quy tắc, bộ lọc và ví dụ."));
+            .description("Hệ thống Phân công Giảng dạy TASS: xác thực phiên cookie HttpOnly (TASS_SESSION) kèm CSRF token (XSRF-TOKEN / X-XSRF-TOKEN), "
+                + "quản trị tài khoản (/api/admin/accounts), phân quyền RBAC 3 vai trò theo school_id và manager_scope, "
+                + "20 nhóm CRUD dữ liệu đầu vào, hồ sơ tổng hợp giáo viên theo học kỳ và API plan/current DRAFT/refresh snapshot/readiness, sửa/khóa/mở khóa phân công theo dòng hoặc nhóm, đọc tải/metadata và lưu validation. "
+                + "JSON dùng snake_case; ngày YYYY-MM-DD; thời điểm ISO 8601 có múi giờ. "
+                + "Xem backend/docs/AUTH_API.md và backend/docs/API.md để biết hợp đồng, mã lỗi và ví dụ."));
     }
 
     @Bean
@@ -73,12 +75,139 @@ public class ApiDocumentationConfig {
                 .addProperty("code", new StringSchema().example("INVALID_REQUEST"))
                 .addProperty("message", new StringSchema().example("JSON hoặc tham số không hợp lệ")));
             openApi.getPaths().forEach((path, item) -> documentPath(path, item, examples));
+            documentAuthOperations(openApi);
+            documentAdminAccountOperations(openApi);
+            documentTeacherProfile(openApi);
             documentPlanOperations(openApi);
             documentReadiness(openApi);
             documentSolverRuns(openApi);
             documentPlanResults(openApi);
             documentAssignmentMutations(openApi);
         };
+    }
+
+    private static void documentAuthOperations(OpenAPI api) {
+        Map<String, Map<String, Object>> authExamples = Map.of(
+            "/api/auth/login", Map.of("login", "gv.nguyen.a", "password", "mat-khau-vi-du"),
+            "/api/auth/select-role", Map.of("role_code", "ACADEMIC_MANAGER"),
+            "/api/auth/link-email", Map.of("email", "giaovien@school.edu.vn"),
+            "/api/auth/change-username", Map.of("new_username", "nguyen.van.a"),
+            "/api/auth/change-password", Map.of("current_password", "mat-khau-cu-vi-du", "new_password", "mat-khau-moi-vi-du")
+        );
+        for (String path : List.of(
+            "/api/auth/csrf", "/api/auth/login", "/api/auth/session", "/api/auth/select-role",
+            "/api/auth/link-email", "/api/auth/change-username", "/api/auth/change-password", "/api/auth/logout"
+        )) {
+            PathItem item = api.getPaths().get(path);
+            if (item == null) continue;
+            item.readOperationsMap().forEach((method, operation) -> {
+                operation.setTags(List.of("Xác thực & Phiên"));
+                ApiResponses responses = operation.getResponses();
+                if (responses == null) {
+                    responses = new ApiResponses();
+                    operation.setResponses(responses);
+                }
+                if (path.endsWith("/csrf")) {
+                    return;
+                }
+                if (path.endsWith("/login")) {
+                    responses.addApiResponse("400", error("Thiếu tên đăng nhập/mật khẩu hoặc JSON không hợp lệ.", "Bad Request", "INVALID_REQUEST"));
+                    responses.addApiResponse("401", error("Sai tên đăng nhập hoặc mật khẩu.", "Unauthorized", "INVALID_CREDENTIALS"));
+                    responses.addApiResponse("403", error("Tài khoản LOCKED/DISABLED hoặc thiếu/sai CSRF token.", "Forbidden", "CSRF_INVALID"));
+                } else if (path.endsWith("/session")) {
+                    responses.addApiResponse("401", error("Chưa đăng nhập hoặc phiên đã hết hạn/thu hồi.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+                } else if (path.endsWith("/logout")) {
+                    responses.remove("200");
+                    responses.addApiResponse("204", new ApiResponse().description("Đã đăng xuất và xóa cookie TASS_SESSION."));
+                    responses.addApiResponse("401", error("Chưa đăng nhập.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+                    responses.addApiResponse("403", error("Thiếu hoặc sai mã CSRF token.", "Forbidden", "CSRF_INVALID"));
+                } else {
+                    responses.addApiResponse("400", error("Dữ liệu đầu vào hoặc mật khẩu hiện tại không hợp lệ.", "Bad Request",
+                        path.endsWith("/change-password") ? "INVALID_CURRENT_PASSWORD" : "INVALID_REQUEST"));
+                    responses.addApiResponse("401", error("Chưa đăng nhập hoặc phiên đã hết hạn.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+                    responses.addApiResponse("403", error("Thiếu/sai CSRF token hoặc chưa được cấp vai trò.", "Forbidden",
+                        path.endsWith("/select-role") ? "ROLE_NOT_ASSIGNED" : "CSRF_INVALID"));
+                    if (path.endsWith("/link-email")) {
+                        responses.addApiResponse("409", error("Tài khoản đã liên kết email hoặc email đã thuộc tài khoản khác.", "Conflict", "EMAIL_ALREADY_LINKED"));
+                    } else if (path.endsWith("/change-username")) {
+                        responses.addApiResponse("409", error("Đã từng đổi tên đăng nhập hoặc tên mới đã tồn tại.", "Conflict", "USERNAME_ALREADY_CHANGED"));
+                    } else if (path.endsWith("/change-password")) {
+                        responses.addApiResponse("422", error("Phải liên kết email cá nhân trước khi tự đổi mật khẩu.", "Unprocessable Entity", "EMAIL_LINK_REQUIRED"));
+                    }
+                }
+                addRequestExample(operation, authExamples.get(path));
+            });
+        }
+    }
+
+    private static void documentAdminAccountOperations(OpenAPI api) {
+        Map<String, Map<String, Object>> adminExamples = Map.of(
+            "/api/admin/accounts", Map.of(
+                "login_name", "gv.nguyen.a",
+                "display_name", "Nguyễn Văn A",
+                "initial_password", "mat-khau-khoi-tao-vi-du",
+                "roles", List.of("ACADEMIC_MANAGER", "TEACHER"),
+                "manager_scopes", List.of(Map.of("grade_id", 1, "academic_year_id", 1, "valid_from", "2026-08-01", "valid_to", "2027-07-31")),
+                "must_change_password", true
+            ),
+            "/api/admin/accounts/{id}/roles", Map.of("roles", List.of("ADMINISTRATOR", "ACADEMIC_MANAGER")),
+            "/api/admin/accounts/{id}/scopes", Map.of("manager_scopes", List.of(Map.of("grade_id", 1, "academic_year_id", 1, "valid_from", "2026-08-01", "valid_to", "2027-07-31"))),
+            "/api/admin/accounts/{id}/status", Map.of("status", "LOCKED"),
+            "/api/admin/accounts/{id}/reset-password", Map.of("new_password", "mat-khau-reset-vi-du", "must_change_password", true)
+        );
+        for (String path : List.of(
+            "/api/admin/accounts", "/api/admin/accounts/{id}", "/api/admin/accounts/{id}/roles",
+            "/api/admin/accounts/{id}/scopes", "/api/admin/accounts/{id}/status", "/api/admin/accounts/{id}/reset-password"
+        )) {
+            PathItem item = api.getPaths().get(path);
+            if (item == null) continue;
+            item.readOperationsMap().forEach((method, operation) -> {
+                operation.setTags(List.of("Quản trị tài khoản"));
+                ApiResponses responses = operation.getResponses();
+                if (responses == null) {
+                    responses = new ApiResponses();
+                    operation.setResponses(responses);
+                }
+                if (path.equals("/api/admin/accounts") && method == PathItem.HttpMethod.POST) {
+                    ApiResponse success = responses.remove("200");
+                    responses.addApiResponse("201", (success == null ? new ApiResponse() : success)
+                        .description("Đã tạo tài khoản (chưa gắn email); header Location trỏ đến /api/admin/accounts/{id}."));
+                    responses.addApiResponse("409", error("Tên đăng nhập hoặc teacher_id đã được sử dụng.", "Conflict", "DUPLICATE_RESOURCE"));
+                    responses.addApiResponse("422", error("Giáo viên hoặc phạm vi khối/năm học không hợp lệ.", "Unprocessable Entity", "INVALID_SCOPE"));
+                } else {
+                    responses.addApiResponse("404", error("Không tìm thấy tài khoản.", "Not Found", "RESOURCE_NOT_FOUND"));
+                }
+                if (path.endsWith("/roles")) {
+                    responses.addApiResponse("409", error("Không thể tự gỡ vai trò ADMINISTRATOR của chính mình.", "Conflict", "SELF_ADMIN_ROLE_REQUIRED"));
+                } else if (path.endsWith("/scopes")) {
+                    responses.addApiResponse("422", error("Khối lớp hoặc năm học không hợp lệ.", "Unprocessable Entity", "INVALID_SCOPE"));
+                } else if (path.endsWith("/status")) {
+                    responses.addApiResponse("409", error("Không thể tự khóa hoặc vô hiệu hóa chính mình.", "Conflict", "SELF_STATUS_CHANGE_FORBIDDEN"));
+                }
+                responses.addApiResponse("400", error("Dữ liệu hoặc tham số phân trang không hợp lệ.", "Bad Request", "INVALID_REQUEST"));
+                responses.addApiResponse("401", error("Cần đăng nhập.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+                responses.addApiResponse("403", error("Yêu cầu vai trò ADMINISTRATOR cùng trường và CSRF token hợp lệ.", "Forbidden", "ACCESS_DENIED"));
+                if (method == PathItem.HttpMethod.POST || method == PathItem.HttpMethod.PUT || method == PathItem.HttpMethod.PATCH) {
+                    addRequestExample(operation, adminExamples.get(path));
+                }
+            });
+        }
+    }
+
+    private static void documentTeacherProfile(OpenAPI api) {
+        PathItem item = api.getPaths().get("/api/teachers/{id}/profile");
+        if (item == null || item.getGet() == null) return;
+        Operation operation = item.getGet();
+        operation.setTags(List.of("Hồ sơ giáo viên"));
+        ApiResponses responses = operation.getResponses();
+        if (responses == null) {
+            responses = new ApiResponses();
+            operation.setResponses(responses);
+        }
+        responses.addApiResponse("400", error("ID giáo viên hoặc semester_id không hợp lệ/khác trường.", "Bad Request", "INVALID_REQUEST"));
+        responses.addApiResponse("401", error("Cần đăng nhập.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+        responses.addApiResponse("403", error("Khác trường hoặc tài khoản TEACHER xem hồ sơ người khác.", "Forbidden", "ACCESS_DENIED"));
+        responses.addApiResponse("404", error("Không tìm thấy giáo viên hoặc học kỳ.", "Not Found", "RESOURCE_NOT_FOUND"));
     }
 
     private static void documentAssignmentMutations(OpenAPI api) {
@@ -182,8 +311,8 @@ public class ApiDocumentationConfig {
                 boolean refresh = path.endsWith("/refresh-snapshot");
                 operation.setSummary(create ? "Tạo plan và current DRAFT đầu tiên"
                     : refresh ? "Làm mới snapshot của current DRAFT" : "Đọc phương án và metadata snapshot");
-                operation.setDescription("Yêu cầu principal do server xác thực, tài khoản ACTIVE, vai trò ACADEMIC_MANAGER "
-                    + "và phạm vi quản lý phủ toàn đợt. Chưa triển khai login trong backend. "
+                operation.setDescription("Yêu cầu phiên đăng nhập đã xác thực (TASS_SESSION), tài khoản ACTIVE, vai trò ACADEMIC_MANAGER "
+                    + "và phạm vi quản lý phủ toàn đợt. "
                     + "Snapshot do server chụp từ DB, chưa phải đầu vào solver. "
                     + (refresh ? "expected_revision phải khớp; giữ khóa hợp lệ, xung đột khóa rollback toàn bộ. " : "")
                     + "revision_no trả về là giá trị thực do trigger quản lý.");
@@ -339,6 +468,8 @@ public class ApiDocumentationConfig {
                 : "Bản ghi sau cập nhật.");
         }
         responses.addApiResponse("400", error("Request hoặc tham số không hợp lệ.", "Bad Request", "INVALID_REQUEST"));
+        responses.addApiResponse("401", error("Cần đăng nhập hoặc phiên đã hết hạn.", "Unauthorized", "AUTHENTICATION_REQUIRED"));
+        responses.addApiResponse("403", error("Không đủ quyền vai trò, khác trường/phạm vi hoặc thiếu/sai CSRF token.", "Forbidden", "ACCESS_DENIED"));
         if (byId) {
             responses.addApiResponse("404", error("Không tìm thấy bản ghi.", "Not Found", "RESOURCE_NOT_FOUND"));
         }

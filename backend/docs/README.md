@@ -1,12 +1,13 @@
 # Tài liệu backend TASS
 
-**Trạng thái API ngày14/11/2026:** Java 17, Spring Boot 3.5.14, PostgreSQL 48 bảng; 20 nhóm CRUD và API nghiệp vụ plan/readiness/solver/kết quả/sửa–khóa phân công. OpenAPI có **56 URL,118 tổ hợp method/URL**. Hồ sơ kiểm chứng API gần nhất: **175/175 test đạt** qua JUnit trực tiếp; Maven reactor verify chưa được xác nhận vì cache/plugin và quyền mạng.
+**Trạng thái API hiện hành:** Java 17, Spring Boot 3.5.14, PostgreSQL + Flyway (`V1`..`V3` và `R__demo_seed.sql`); **71 URL OpenAPI** gồm xác thực phiên cookie + CSRF (`/api/auth/*`), quản trị tài khoản (`/api/admin/accounts*`), phân quyền RBAC 3 vai trò + cô lập `school_id`, 20 nhóm CRUD đầu vào, hồ sơ tổng hợp giáo viên và API nghiệp vụ plan/readiness/solver/kết quả/sửa–khóa phân công. Kiểm thử đầy đủ chạy qua Docker JDK 17 + PostgreSQL 16 (`verify` profile).
 
 ## Hợp đồng và luồng nghiệp vụ
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [API.md](API.md) | Điểm vào: quy ước, Swagger, CRUD và các API nghiệp vụ |
+| [AUTH_API.md](AUTH_API.md) | Session cookie, CSRF, `/api/auth/*`, `/api/admin/accounts*`, RBAC 3 vai trò và mã lỗi |
+| [API.md](API.md) | Điểm vào: quy ước, Swagger, 20 nhóm CRUD đầu vào và hồ sơ giáo viên |
 | [PLAN_API.md](PLAN_API.md) | Một plan/đợt, current DRAFT, revision và refresh snapshot |
 | [READINESS_API.md](READINESS_API.md) | Tiền kiểm dữ liệu, coverage và điều kiện chạy |
 | [WORKLOAD_PREPARATION.md](WORKLOAD_PREPARATION.md) | Chuẩn hóa B/F/C/R, kinh nghiệm và hard checks |
@@ -30,4 +31,4 @@ Các tài liệu SOL giữ phần ghi nhận theo mốc triển khai. Những đ
 
 Phân công cố định theo học kỳ + lớp + môn + thành phần. Chính khóa/chuyên đề/tăng cường có thể cùng hoặc khác giáo viên; mỗi thành phần nhận trọn số tiết bởi một người. Khóa từng dòng hoặc toàn nhóm không ép các dòng cùng giáo viên. Giữ mục tiêu Z → L1 → M → experience → change và T=A+F+C+R. Một khoảng hiệu lực đồng nhất; SOL-10 nhiều giai đoạn không nằm trong MVP hiện tại.
 
-API ghi cần Principal đáng tin cậy, tài khoản ACTIVE và phạm vi quản lý. Auth/login thật, frontend tích hợp, teacher profile, lifecycle/feedback và bộ quy tắc sản xuất còn trong backlog. Dữ liệu demo không phải căn cứ pháp lý hay tài khoản đăng nhập thực tế.
+Xác thực phiên `TASS_SESSION` + CSRF, quản trị tài khoản, phân quyền RBAC 3 vai trò theo `school_id`/`manager_scope`, hồ sơ giáo viên và server-sourced actor (`DTO-01`) đã triển khai trên backend. Tích hợp frontend (`FE-10`), xác minh OTP qua SMTP khi liên kết email, lifecycle phản hồi/tăng nhu cầu và bộ quy tắc sản xuất còn trong backlog. Dữ liệu demo trong `R__demo_seed.sql` chỉ để tham khảo, tài khoản seed ở trạng thái `DISABLED`.
