@@ -5,6 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static vn.edu.tass.testing.TestSecuritySupport.withAdmin;
+import static vn.edu.tass.testing.TestSecuritySupport.withAdminCsrf;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,7 +116,7 @@ class TeacherProfileApiTest {
             "verification_status":"PENDING","payment_status":"UNPAID"}
             """.formatted(teacher, semester));
 
-        mvc.perform(get("/api/teachers/{id}/profile", teacher).param("semester_id", String.valueOf(semester)))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()).param("semester_id", String.valueOf(semester)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.teacher.id").value(teacher))
             .andExpect(jsonPath("$.semester.id").value(semester))
@@ -155,7 +158,7 @@ class TeacherProfileApiTest {
             {"school_id":%d,"teacher_code":"GV-P3","full_name":"Nguyen C"}
             """.formatted(school));
 
-        mvc.perform(get("/api/teachers/{id}/profile", teacher).param("semester_id", String.valueOf(semester)))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()).param("semester_id", String.valueOf(semester)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.employments.length()").value(0))
             .andExpect(jsonPath("$.qualifications.length()").value(0))
@@ -163,20 +166,20 @@ class TeacherProfileApiTest {
             .andExpect(jsonPath("$.teaching_histories.length()").value(0))
             .andExpect(jsonPath("$.workload_bases.length()").value(0))
             .andExpect(jsonPath("$.duties.length()").value(0));
-        mvc.perform(get("/api/teachers/{id}/profile", teacher))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Bad Request"));
-        mvc.perform(get("/api/teachers/{id}/profile", teacher).param("semester_id", "0"))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()).param("semester_id", "0"))
             .andExpect(status().isBadRequest());
-        mvc.perform(get("/api/teachers/{id}/profile", teacher).param("semester_id", String.valueOf(otherSemester)))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()).param("semester_id", String.valueOf(otherSemester)))
             .andExpect(status().isBadRequest());
-        mvc.perform(get("/api/teachers/{id}/profile", 999999).param("semester_id", String.valueOf(semester)))
+        mvc.perform(get("/api/teachers/{id}/profile", 999999).with(withAdmin()).param("semester_id", String.valueOf(semester)))
             .andExpect(status().isNotFound());
-        mvc.perform(get("/api/teachers/{id}/profile", teacher).param("semester_id", "999999"))
+        mvc.perform(get("/api/teachers/{id}/profile", teacher).with(withAdmin()).param("semester_id", "999999"))
             .andExpect(status().isNotFound());
     }
 
     private long create(String resource, String body) throws Exception {
-        String response = mvc.perform(post("/api/" + resource)
+        String response = mvc.perform(post("/api/" + resource).with(withAdminCsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return json.readTree(response).path("id").asLong();

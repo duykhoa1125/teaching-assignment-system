@@ -11,6 +11,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+import static vn.edu.tass.testing.TestSecuritySupport.withAdmin;
+import static vn.edu.tass.testing.TestSecuritySupport.withAdminCsrf;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -50,7 +53,7 @@ class PostgresCrudIntegrationTest {
     @Test
     @Transactional
     void teacherProfileReadsSeededHistoryAndCurrentSemesterData() throws Exception {
-        mvc.perform(get("/api/teachers/1/profile").param("semester_id", "1"))
+        mvc.perform(get("/api/teachers/1/profile").with(withAdmin()).param("semester_id", "1"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.teacher.teacher_code").value("GV_A"))
             .andExpect(jsonPath("$.semester.id").value(1))
@@ -98,8 +101,8 @@ class PostgresCrudIntegrationTest {
             assertNotEquals(value(created, "sourceRevisionToken"), value(updated, "sourceRevisionToken"));
         }
 
-        mvc.perform(delete("/api/" + resource + "/" + id)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/" + resource + "/" + id)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/" + resource + "/" + id).with(withAdminCsrf())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin())).andExpect(status().isNotFound());
     }
 
     private static Stream<String> resources() { return RESOURCES.stream(); }
@@ -125,27 +128,27 @@ class PostgresCrudIntegrationTest {
     }
 
     private Map<String, Object> create(String resource, Map<String, Object> body) throws Exception {
-        String response = mvc.perform(post("/api/" + resource)
+        String response = mvc.perform(post("/api/" + resource).with(withAdminCsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsBytes(body)))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
     private Map<String, Object> replace(String resource, long id, Map<String, Object> body) throws Exception {
-        String response = mvc.perform(put("/api/" + resource + "/" + id)
+        String response = mvc.perform(put("/api/" + resource + "/" + id).with(withAdminCsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsBytes(body)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
     private Map<String, Object> fetchOne(String resource, long id) throws Exception {
-        String response = mvc.perform(get("/api/" + resource + "/" + id))
+        String response = mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin()))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
     private List<Map<String, Object>> list(String resource) throws Exception {
-        String response = mvc.perform(get("/api/" + resource).param("limit", "100"))
+        String response = mvc.perform(get("/api/" + resource).with(withAdmin()).param("limit", "100"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
