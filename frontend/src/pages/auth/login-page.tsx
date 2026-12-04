@@ -9,6 +9,7 @@ import {
 } from '@/features/session/roles';
 import type { AuthRole } from '@/features/session/types';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Icon } from '@/shared/ui/icon';
 import { BrandMark } from '@/shared/ui/brand-mark';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
@@ -110,7 +111,12 @@ export function LoginPage() {
     const submitButtonRef = useRef<HTMLButtonElement>(null);
 
     if (isAuthenticated && !isValidatingSession && account) {
-        return <Navigate to={activeHomePath(account, role)} replace />;
+        return (
+            <Navigate
+                to={activeHomePath(account, role, APP_CAPABILITIES)}
+                replace
+            />
+        );
     }
 
     const normalizedDraft = loginDraft.trim().toLowerCase();
@@ -520,7 +526,9 @@ export function LoginPage() {
                                     {isMockMode ? (
                                         <>
                                             <div className="auth-divider">
-                                                <span>Chọn nhanh tài khoản</span>
+                                                <span>
+                                                    Chọn nhanh tài khoản
+                                                </span>
                                             </div>
 
                                             <div className="auth-quick">

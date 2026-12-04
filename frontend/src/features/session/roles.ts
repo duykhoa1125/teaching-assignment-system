@@ -2,12 +2,9 @@ import {
     navigation,
     type NavigationItem,
 } from '../../app/layouts/navigation.ts';
+import type { AppCapabilities } from '../../shared/config/capabilities.ts';
 import type { PrototypeIconName } from '../../shared/ui/prototype-glyphs.ts';
-import type {
-    AuthAccount,
-    AuthRole,
-    MockSessionRecord,
-} from './types.ts';
+import type { AuthAccount, AuthRole, MockSessionRecord } from './types.ts';
 
 export const AUTH_IDLE_MS = 30 * 60 * 1000;
 export const AUTH_TOUCH_THROTTLE_MS = 15_000;
@@ -144,11 +141,48 @@ export function roleAllowsPath(role: AuthRole, pathname: string): boolean {
     return roleDefinitions[role].nav.some((item) => item.path === pathname);
 }
 
+const STAGE2_NAV_CAPABILITIES: Partial<Record<string, keyof AppCapabilities>> =
+    {
+        '/': 'overviewDashboard',
+        '/feedback': 'feedbackWorkflow',
+        '/history': 'snapshotHistory',
+        '/documents': 'documentExport',
+        '/sources': 'sourcesManagement',
+        '/admin': 'adminOverview',
+        '/admin/rules': 'rulesManagement',
+        '/admin/access': 'adminOverview',
+        '/admin/sources': 'sourcesManagement',
+        '/admin/audit': 'auditLog',
+        '/teacher/load': 'feedbackWorkflow',
+        '/teacher/feedback': 'feedbackWorkflow',
+    };
+
+export function filterRoleNavigation(
+    role: AuthRole,
+    capabilities: AppCapabilities,
+): NavigationItem[] {
+    const items = roleDefinitions[role].nav;
+    if (capabilities.isMockMode) return items;
+    return items.filter((item) => {
+        const capKey = STAGE2_NAV_CAPABILITIES[item.path];
+        return capKey ? Boolean(capabilities[capKey]) : true;
+    });
+}
+
 export function activeHomePath(
     account: Pick<AuthAccount, 'school_id'> | null | undefined,
     role: AuthRole,
+    capabilities?: AppCapabilities,
 ): string {
     if (account && account.school_id <= 0) return '/no-scope';
+    if (capabilities) {
+        if (role === 'ADMINISTRATOR') {
+            return capabilities.adminOverview ? '/admin' : '/admin/accounts';
+        }
+        if (role === 'ACADEMIC_MANAGER') {
+            return capabilities.overviewDashboard ? '/' : '/assignment';
+        }
+    }
     return roleDefinitions[role].home;
 }
 
@@ -231,6 +265,7 @@ export function resolveGuardedPageTitle(
 export function roleSearchDestinations(
     role: AuthRole,
     accountHasSchoolScope: boolean,
+    capabilities?: AppCapabilities,
 ): NavigationItem[] {
     const settingsItem: NavigationItem = {
         path: '/settings',
@@ -238,7 +273,10 @@ export function roleSearchDestinations(
         icon: 'settings',
     };
     if (!accountHasSchoolScope) return [settingsItem];
-    return [...roleDefinitions[role].nav, settingsItem];
+    const items = capabilities
+        ? filterRoleNavigation(role, capabilities)
+        : roleDefinitions[role].nav;
+    return [...items, settingsItem];
 }
 
 export function accountPortraitSpec(

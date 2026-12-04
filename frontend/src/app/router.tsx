@@ -18,6 +18,7 @@ import {
 import { SessionProvider } from '@/features/session/session-context';
 import { useSession } from '@/features/session/use-session';
 import type { WorkspaceContext } from '@/features/workspace/types';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { ForbiddenPage } from '@/pages/access/forbidden-page';
 import { NoScopePage } from '@/pages/access/no-scope-page';
 import {
@@ -184,7 +185,12 @@ function LoginRoute() {
         return <LoadingState label="Đang khôi phục phiên làm việc…" />;
     }
     if (isAuthenticated && account) {
-        return <Navigate to={activeHomePath(account, role)} replace />;
+        return (
+            <Navigate
+                to={activeHomePath(account, role, APP_CAPABILITIES)}
+                replace
+            />
+        );
     }
     return (
         <Suspense fallback={<LoadingState />}>

@@ -10,6 +10,11 @@ import {
     validateAssignmentRoundForm,
 } from '../src/features/catalogs/model.ts';
 import {
+    activeHomePath,
+    filterRoleNavigation,
+    roleSearchDestinations,
+} from '../src/features/session/roles.ts';
+import {
     applyContextToSearchParams,
     parseContextUrlParams,
 } from '../src/features/workspace/context-builder.ts';
@@ -17,7 +22,10 @@ import { mockServer } from '../src/mocks/node.ts';
 import { mockStore } from '../src/mocks/store.ts';
 import { clearCachedCsrfToken } from '../src/shared/api/csrf.ts';
 import { ApiError, apiRequest } from '../src/shared/api/http.ts';
-import { resolveRuntimeDataSource } from '../src/shared/config/capabilities.ts';
+import {
+    createAppCapabilities,
+    resolveRuntimeDataSource,
+} from '../src/shared/config/capabilities.ts';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const frontendDir = resolve(testDir, '..');
@@ -264,4 +272,87 @@ test('resolveRuntimeDataSource supports Vite dev mock, dev:api, build, and build
         }),
         'mock',
     );
+});
+
+test('API capabilities route home paths cleanly and hide Stage 2 items from sidebar/search while keeping mock mode intact', () => {
+    const apiCaps = createAppCapabilities('api');
+    const mockCaps = createAppCapabilities('mock');
+
+    assert.equal(
+        activeHomePath({ school_id: 1 }, 'ADMINISTRATOR', apiCaps),
+        '/admin/accounts',
+    );
+    assert.equal(
+        activeHomePath({ school_id: 1 }, 'ACADEMIC_MANAGER', apiCaps),
+        '/assignment',
+    );
+    assert.equal(
+        activeHomePath({ school_id: 1 }, 'TEACHER', apiCaps),
+        '/teacher',
+    );
+    assert.equal(
+        activeHomePath({ school_id: 1 }, 'ADMINISTRATOR', mockCaps),
+        '/admin',
+    );
+    assert.equal(
+        activeHomePath({ school_id: 1 }, 'ACADEMIC_MANAGER', mockCaps),
+        '/',
+    );
+
+    assert.deepEqual(
+        filterRoleNavigation('ADMINISTRATOR', apiCaps).map((item) => item.path),
+        [
+            '/admin/accounts',
+            '/admin/teachers',
+            '/admin/catalogs',
+            '/admin/periods',
+        ],
+    );
+    assert.deepEqual(
+        filterRoleNavigation('ACADEMIC_MANAGER', apiCaps).map(
+            (item) => item.path,
+        ),
+        [
+            '/preparation',
+            '/assignment',
+            '/demands',
+            '/checks',
+            '/solver-runs',
+            '/teachers',
+            '/workload',
+            '/statistics',
+        ],
+    );
+    assert.deepEqual(
+        filterRoleNavigation('TEACHER', apiCaps).map((item) => item.path),
+        ['/teacher'],
+    );
+    assert.equal(
+        filterRoleNavigation('ADMINISTRATOR', mockCaps).some(
+            (item) => item.path === '/admin',
+        ),
+        true,
+    );
+
+    const apiSearch = roleSearchDestinations('ACADEMIC_MANAGER', true, apiCaps);
+    assert.equal(
+        apiSearch.some((item) => item.path === '/feedback'),
+        false,
+    );
+    assert.equal(
+        apiSearch.some((item) => item.path === '/settings'),
+        true,
+    );
+
+    const placeholderSrc = readFileSync(
+        resolve(frontendDir, 'src/shared/ui/stage2-placeholder.tsx'),
+        'utf8',
+    );
+    assert.equal(placeholderSrc.includes('VITE_DATA_SOURCE'), false);
+
+    const layoutSrc = readFileSync(
+        resolve(frontendDir, 'src/app/layouts/app-layout.tsx'),
+        'utf8',
+    );
+    assert.equal(layoutSrc.includes("hasSchoolScope ? 'THPT An Hòa'"), false);
 });

@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { clearCachedCsrfToken, subscribeUnauthorized } from '@/shared/api/csrf';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { clearActiveToasts } from '@/shared/ui/toast-bus';
 import { useToast } from '@/shared/ui/toast-context';
 import { catalogsApi } from '@/features/catalogs/api';
@@ -136,7 +137,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
                         { school_id: accountSchoolId, limit: 100, offset: 0 },
                         signal,
                     ),
-                    catalogsApi.listSemesters({ limit: 100, offset: 0 }, signal),
+                    catalogsApi.listSemesters(
+                        { limit: 100, offset: 0 },
+                        signal,
+                    ),
                     catalogsApi.listRounds({ limit: 100, offset: 0 }, signal),
                 ]);
             return buildRealWorkspaceContexts({
@@ -151,7 +155,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
     });
 
     const contexts = useMemo(
-        () => (IS_MOCK_MODE ? preloadedContexts : (realContextsQuery.data ?? [])),
+        () =>
+            IS_MOCK_MODE ? preloadedContexts : (realContextsQuery.data ?? []),
         [preloadedContexts, realContextsQuery.data],
     );
 
@@ -333,7 +338,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
             await clearBusinessQueries();
             if (redirectHome) {
                 navigate(
-                    activeHomePath(nextSession, nextSession.active_role),
+                    activeHomePath(
+                        nextSession,
+                        nextSession.active_role,
+                        APP_CAPABILITIES,
+                    ),
                     { replace: true },
                 );
             }
@@ -471,9 +480,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
                       pathname === '/' ||
                       pathname.startsWith('/admin') ||
                       pathname.startsWith('/teacher')
-                        ? activeHomePath(account, currentRole)
+                        ? activeHomePath(account, currentRole, APP_CAPABILITIES)
                         : pathname
-                    : activeHomePath(account, currentRole);
+                    : activeHomePath(account, currentRole, APP_CAPABILITIES);
                 if (pathname !== target) {
                     navigate(
                         nextSearch !== undefined

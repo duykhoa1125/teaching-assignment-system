@@ -34,10 +34,7 @@ export function DocumentsPage() {
     const toast = useToast();
     const { contextId, account } = useSession();
     const canExportDocuments = APP_CAPABILITIES.documentExport;
-    const govQuery = useGovernanceOverviewQuery(
-        contextId,
-        canExportDocuments,
-    );
+    const govQuery = useGovernanceOverviewQuery(contextId, canExportDocuments);
     const issueMutation = useIssueDocumentMutation();
 
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -108,7 +105,7 @@ export function DocumentsPage() {
     }
 
     const gov = govQuery.data;
-    const actorName = account?.display_name ?? 'Nguyễn Minh Khoa';
+    const actorName = account?.display_name ?? 'Người dùng hiện tại';
     const previewSnapshot = gov.preview_snapshot
         ? { ...gov.preview_snapshot, by: actorName }
         : null;

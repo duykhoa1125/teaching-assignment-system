@@ -431,8 +431,8 @@ export function AdminAccessPage() {
                     <div>
                         <h2>Ma trận trách nhiệm</h2>
                         <p>
-                            Quyền theo đặc tả MVP · Phạm vi và hiệu lực được cấp
-                            riêng cho từng tài khoản
+                            Phân quyền theo vai trò · Phạm vi và hiệu lực được
+                            cấp riêng cho từng tài khoản
                         </p>
                     </div>
                     <Icon name="shield" />

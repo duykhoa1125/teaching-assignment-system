@@ -134,7 +134,7 @@ export function FeedbackPage() {
     }
 
     const gov = govQuery.data;
-    const actorName = account?.display_name ?? 'Nguyễn Minh Khoa';
+    const actorName = account?.display_name ?? 'Người dùng hiện tại';
     const canResolvePhase =
         gov.phase === 'FEEDBACK_PROCESSING' ||
         (gov.phase === 'DRAFT' && gov.source_version_no !== null);

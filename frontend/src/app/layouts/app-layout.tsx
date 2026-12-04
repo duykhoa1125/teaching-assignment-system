@@ -16,6 +16,7 @@ import { useTeacherPersonalQuery } from '@/features/session/queries';
 import { PillBadge, RoleStateCard } from '@/features/session/role-ui';
 import {
     accountPortraitSpec,
+    filterRoleNavigation,
     hasSchoolScope as checkSchoolScope,
     resolveGuardedPageTitle,
     roleDefinitions,
@@ -23,6 +24,7 @@ import {
 } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import type { AuthRole } from '@/features/session/types';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { ShellModal } from './shell-modal';
 import { ShellSearch } from './shell-search';
 import './shell-interactions.css';
@@ -272,7 +274,12 @@ export function AppLayout() {
         };
     }, [mobileOpen, quick, modal, setModal]);
 
-    const workspaceLabel = `${context?.school ?? (account && account.school_id > 0 ? (isMockMode ? 'THPT An Hòa' : `Trường #${account.school_id}`) : 'THPT An Hòa')} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
+    const schoolDisplayName = isMockMode
+        ? 'THPT An Hòa'
+        : account && account.school_id > 0
+          ? `Trường #${account.school_id}`
+          : 'Nhà trường';
+    const workspaceLabel = `${context?.school ?? (isMockMode ? 'THPT An Hòa' : account && account.school_id > 0 ? `Trường #${account.school_id}` : 'Chưa chọn trường')} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
     const accountLabel = `${account?.display_name ?? 'Chưa đăng nhập'} · ${roleDef.label}`;
 
     return (
@@ -345,10 +352,7 @@ export function AppLayout() {
                     title={sidebarCollapsed ? undefined : workspaceLabel}
                     aria-haspopup="dialog"
                     aria-expanded={Boolean(quick)}
-                    disabled={
-                        contexts.length === 0 ||
-                        !hasSchoolScope
-                    }
+                    disabled={contexts.length === 0 || !hasSchoolScope}
                     onMouseEnter={(event) =>
                         showRailTip(event.currentTarget, workspaceLabel)
                     }
@@ -388,73 +392,82 @@ export function AppLayout() {
                     aria-label={roleDef.space}
                     onScroll={() => setRailTip(null)}
                 >
-                    {roleDef.nav.map((item, index) => {
-                        const itemCount =
-                            role === 'ACADEMIC_MANAGER' && hasSchoolScope
-                                ? item.count === 'unassigned' && unassigned > 0
-                                    ? unassigned
-                                    : item.count === 'feedback' &&
-                                        context?.feedback
-                                      ? context.feedback
-                                      : undefined
-                                : undefined;
-                        return (
-                            <Fragment key={item.path}>
-                                {item.group && (
-                                    <div className="mvp-nav-group">
-                                        <span>{item.group}</span>
-                                    </div>
-                                )}
-                                <button
-                                    type="button"
-                                    aria-label={item.label}
-                                    title={
-                                        sidebarCollapsed
-                                            ? undefined
-                                            : item.label
-                                    }
-                                    style={
-                                        { '--nav-i': index } as CSSProperties
-                                    }
-                                    className={
-                                        pathname === item.path ? 'active' : ''
-                                    }
-                                    aria-current={
-                                        pathname === item.path
-                                            ? 'page'
-                                            : undefined
-                                    }
-                                    disabled={!hasSchoolScope}
-                                    onMouseEnter={(event) =>
-                                        showRailTip(
-                                            event.currentTarget,
-                                            item.label,
-                                            itemCount,
-                                        )
-                                    }
-                                    onFocus={(event) =>
-                                        showRailTip(
-                                            event.currentTarget,
-                                            item.label,
-                                            itemCount,
-                                        )
-                                    }
-                                    onClick={() => go(item.path)}
-                                >
-                                    <Icon name={item.icon} />
-                                    <span>{item.label}</span>
-                                    {itemCount !== undefined && (
-                                        <span className="count">
-                                            {itemCount}
-                                        </span>
+                    {filterRoleNavigation(role, APP_CAPABILITIES).map(
+                        (item, index) => {
+                            const itemCount =
+                                role === 'ACADEMIC_MANAGER' && hasSchoolScope
+                                    ? item.count === 'unassigned' &&
+                                      unassigned > 0
+                                        ? unassigned
+                                        : item.count === 'feedback' &&
+                                            context?.feedback
+                                          ? context.feedback
+                                          : undefined
+                                    : undefined;
+                            return (
+                                <Fragment key={item.path}>
+                                    {item.group && (
+                                        <div className="mvp-nav-group">
+                                            <span>{item.group}</span>
+                                        </div>
                                     )}
-                                </button>
-                            </Fragment>
-                        );
-                    })}
+                                    <button
+                                        type="button"
+                                        aria-label={item.label}
+                                        title={
+                                            sidebarCollapsed
+                                                ? undefined
+                                                : item.label
+                                        }
+                                        style={
+                                            {
+                                                '--nav-i': index,
+                                            } as CSSProperties
+                                        }
+                                        className={
+                                            pathname === item.path
+                                                ? 'active'
+                                                : ''
+                                        }
+                                        aria-current={
+                                            pathname === item.path
+                                                ? 'page'
+                                                : undefined
+                                        }
+                                        disabled={!hasSchoolScope}
+                                        onMouseEnter={(event) =>
+                                            showRailTip(
+                                                event.currentTarget,
+                                                item.label,
+                                                itemCount,
+                                            )
+                                        }
+                                        onFocus={(event) =>
+                                            showRailTip(
+                                                event.currentTarget,
+                                                item.label,
+                                                itemCount,
+                                            )
+                                        }
+                                        onClick={() => go(item.path)}
+                                    >
+                                        <Icon name={item.icon} />
+                                        <span>{item.label}</span>
+                                        {itemCount !== undefined && (
+                                            <span className="count">
+                                                {itemCount}
+                                            </span>
+                                        )}
+                                    </button>
+                                </Fragment>
+                            );
+                        },
+                    )}
                 </nav>
                 <div className="sidebar-bottom">
-                    {role === 'ACADEMIC_MANAGER' && hasSchoolScope && context ? (
+                    {role === 'ACADEMIC_MANAGER' &&
+                    hasSchoolScope &&
+                    context ? (
                         <div
                             className="semester-box"
                             title={
@@ -634,12 +647,14 @@ export function AppLayout() {
                             <i className="live-dot" />
                             {roleDef.label}
                             <span>·</span>
-                            {hasSchoolScope ? 'THPT An Hòa' : 'Chưa có phạm vi'}
+                            {hasSchoolScope
+                                ? (context?.school ?? schoolDisplayName)
+                                : 'Chưa có phạm vi'}
                         </span>
                         <span>
                             {isMockMode
                                 ? 'Trải nghiệm HTML · Quyền mô phỏng'
-                                : 'TASS Studio · Chế độ API'}
+                                : 'TASS Studio'}
                         </span>
                     </footer>
                 </main>
@@ -737,6 +752,7 @@ export function AppLayout() {
                         destinations={roleSearchDestinations(
                             role,
                             hasSchoolScope,
+                            APP_CAPABILITIES,
                         )}
                     />
                 )}
@@ -755,9 +771,9 @@ export function AppLayout() {
                     role === 'TEACHER'
                         ? (context?.label ?? 'Học kỳ hiện tại')
                         : role === 'ADMINISTRATOR'
-                          ? (isMockMode
-                                ? 'THPT An Hòa'
-                                : `Trường #${account?.school_id ?? 1}`)
+                          ? isMockMode
+                              ? 'THPT An Hòa'
+                              : `Trường #${account?.school_id ?? 1}`
                           : 'Phương án đang làm việc'
                 }
             >

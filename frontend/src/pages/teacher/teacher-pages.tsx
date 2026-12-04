@@ -24,9 +24,11 @@ import { useSession } from '@/features/session/use-session';
 import type { TeacherPersonalOverviewResponse } from '@/features/session/types';
 import { NoScopePage } from '@/pages/access/no-scope-page';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 function formatPeriods(value: number): string {
@@ -216,7 +218,9 @@ function TeacherPersonalGuard({
     );
 
     if (!isMockMode) {
-        return <TeacherApiProfileView title={title} description={description} />;
+        return (
+            <TeacherApiProfileView title={title} description={description} />
+        );
     }
 
     if (account?.teacher_id === null || account?.teacher_id === undefined) {
@@ -609,6 +613,22 @@ export function TeacherFeedbackPage() {
     const [desiredTotal, setDesiredTotal] = useState('');
     const [text, setText] = useState('');
     const [formError, setFormError] = useState<string | null>(null);
+
+    if (!APP_CAPABILITIES.feedbackWorkflow) {
+        return (
+            <>
+                <RolePageHeader
+                    title="Phản hồi của tôi."
+                    description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
+                />
+                <Stage2Placeholder
+                    title="Phản hồi cá nhân thuộc Giai đoạn 2"
+                    actionTo="/teacher"
+                    actionLabel="Mở Hồ sơ của tôi"
+                />
+            </>
+        );
+    }
 
     return (
         <TeacherPersonalGuard

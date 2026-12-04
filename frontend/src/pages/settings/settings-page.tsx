@@ -8,7 +8,8 @@ import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function SettingsPage() {
-    const { isMockMode, account, role, setModal, logout } = useSession();
+    const { isMockMode, account, role, activeContext, setModal, logout } =
+        useSession();
     const notify = useToast();
 
     if (!account) {
@@ -16,7 +17,7 @@ export function SettingsPage() {
             <>
                 <RolePageHeader
                     title="Một không gian mang dấu ấn của bạn."
-                    description="Ảnh đại diện, bảo mật định danh và phiên làm việc hiện tại."
+                    description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
                 />
                 <p>
                     <Link to="/login" className="button">
@@ -43,7 +44,7 @@ export function SettingsPage() {
         <>
             <RolePageHeader
                 title="Một không gian mang dấu ấn của bạn."
-                description="Ảnh đại diện, bảo mật định danh và phiên làm việc hiện tại."
+                description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
             />
             <div className="role-module-grid">
                 <section className="panel role-module account-settings">
@@ -56,19 +57,21 @@ export function SettingsPage() {
                         <div>
                             <h3>{account.display_name}</h3>
                             <p>{account.login_name}</p>
-                            <button
-                                type="button"
-                                className="btn small"
-                                onClick={() =>
-                                    notify({
-                                        title: 'Cập nhật ảnh đại diện cá nhân thuộc Giai đoạn 2.',
-                                        tone: 'info',
-                                    })
-                                }
-                            >
-                                <Icon name="edit" />
-                                Đổi ảnh đại diện
-                            </button>
+                            {isMockMode ? (
+                                <button
+                                    type="button"
+                                    className="btn small"
+                                    onClick={() =>
+                                        notify({
+                                            title: 'Cập nhật ảnh đại diện cá nhân thuộc Giai đoạn 2.',
+                                            tone: 'info',
+                                        })
+                                    }
+                                >
+                                    <Icon name="edit" />
+                                    Đổi ảnh đại diện
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                     <div className="setting-row">
@@ -88,7 +91,8 @@ export function SettingsPage() {
                             {account.school_id > 0
                                 ? isMockMode
                                     ? 'THPT An Hòa'
-                                    : `Trường #${account.school_id}`
+                                    : (activeContext?.school ??
+                                      `Trường #${account.school_id}`)
                                 : 'Chưa được gán'}
                         </strong>
                     </div>

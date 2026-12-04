@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useSession } from '@/features/session/use-session';
 import { activeHomePath, roleDefinitions } from '@/features/session/roles';
 import type { AuthRole } from '@/features/session/types';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Icon } from '@/shared/ui/icon';
 
 export function ForbiddenPage({
@@ -49,7 +50,11 @@ export function ForbiddenPage({
                 <button
                     type="button"
                     className={switchable ? 'btn' : 'btn primary'}
-                    onClick={() => navigate(activeHomePath(account, role))}
+                    onClick={() =>
+                        navigate(
+                            activeHomePath(account, role, APP_CAPABILITIES),
+                        )
+                    }
                 >
                     Về không gian của tôi <Icon name="arrow" />
                 </button>

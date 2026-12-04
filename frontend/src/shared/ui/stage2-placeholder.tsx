@@ -32,11 +32,9 @@ export function Stage2Placeholder({
         >
             {description ?? (
                 <>
-                    Phân hệ này thuộc Giai đoạn 2 và hiện chỉ mở đầy đủ trong
-                    chế độ mô phỏng (<code>VITE_DATA_SOURCE=mock</code>). Khi
-                    nối backend thật, các luồng Giai đoạn 1 như Chuẩn bị dữ
-                    liệu, Tiền kiểm, Sinh đề xuất và Không gian phân công vẫn
-                    hoạt động bình thường.
+                    Tính năng này đang được hoàn thiện cho giai đoạn tiếp theo.
+                    Các chức năng chuẩn bị dữ liệu, phân công, kiểm tra và quản
+                    lý tài khoản hiện đã sẵn sàng sử dụng.
                 </>
             )}
         </EmptyState>
