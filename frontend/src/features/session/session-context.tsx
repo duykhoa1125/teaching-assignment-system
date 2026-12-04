@@ -7,12 +7,20 @@ import {
     type PropsWithChildren,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { clearCachedCsrfToken, subscribeUnauthorized } from '@/shared/api/csrf';
 import { ApiError } from '@/shared/api/http';
 import { clearActiveToasts } from '@/shared/ui/toast-bus';
 import { useToast } from '@/shared/ui/toast-context';
+import { catalogsApi } from '@/features/catalogs/api';
+import { teachersApi } from '@/features/teachers/api';
 import { readWorkspacePreview } from '@/features/workspace/api';
+import {
+    applyContextToSearchParams,
+    buildRealWorkspaceContexts,
+    parseContextUrlParams,
+    resolveActiveWorkspaceContext,
+} from '@/features/workspace/context-builder';
 import type { WorkspaceContext } from '@/features/workspace/types';
 import { sessionApi } from './api';
 import { sessionQueryKeys, useAuthSessionQuery } from './queries';
@@ -78,7 +86,7 @@ function readInitialAuthMeta(): {
 
 export function SessionProvider({ children }: PropsWithChildren) {
     const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
     const client = useQueryClient();
     const notify = useToast();
 
@@ -110,7 +118,42 @@ export function SessionProvider({ children }: PropsWithChildren) {
         sessionQuery.data && sessionQuery.data.status === 'ACTIVE'
             ? sessionQuery.data
             : null;
-    const contexts = preloadedContexts;
+    const activeRole: AuthRole = account?.active_role ?? 'ACADEMIC_MANAGER';
+    const accountSchoolId = account?.school_id ?? 0;
+
+    const realContextsQuery = useQuery({
+        queryKey: ['workspace-contexts', accountSchoolId],
+        enabled:
+            !IS_MOCK_MODE &&
+            Boolean(account) &&
+            accountSchoolId > 0 &&
+            activeRole !== 'TEACHER',
+        queryFn: async ({ signal }) => {
+            const [schools, academicYears, semesters, rounds] =
+                await Promise.all([
+                    teachersApi.schools(signal),
+                    catalogsApi.listAcademicYears(
+                        { school_id: accountSchoolId, limit: 100, offset: 0 },
+                        signal,
+                    ),
+                    catalogsApi.listSemesters({ limit: 100, offset: 0 }, signal),
+                    catalogsApi.listRounds({ limit: 100, offset: 0 }, signal),
+                ]);
+            return buildRealWorkspaceContexts({
+                schools,
+                academicYears,
+                semesters,
+                rounds,
+                schoolId: accountSchoolId,
+                managerScopes: account?.manager_scopes,
+            });
+        },
+    });
+
+    const contexts = useMemo(
+        () => (IS_MOCK_MODE ? preloadedContexts : (realContextsQuery.data ?? [])),
+        [preloadedContexts, realContextsQuery.data],
+    );
 
     // Preload mock layout contexts ONLY in mock mode.
     useEffect(() => {
@@ -128,14 +171,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
         };
     }, [preloadedContexts.length]);
 
-    const clearBusinessQueries = useCallback(async () => {
-        await client.cancelQueries();
-        client.removeQueries({
-            predicate: (query) =>
-                query.queryKey[0] !== 'mock-layout' &&
-                query.queryKey[0] !== 'auth-session',
-        });
-    }, [client]);
+    const clearBusinessQueries = useCallback(
+        async (preserveWorkspaceContexts = false) => {
+            await client.cancelQueries();
+            client.removeQueries({
+                predicate: (query) =>
+                    query.queryKey[0] !== 'mock-layout' &&
+                    query.queryKey[0] !== 'auth-session' &&
+                    (!preserveWorkspaceContexts ||
+                        query.queryKey[0] !== 'workspace-contexts'),
+            });
+        },
+        [client],
+    );
 
     const logout = useCallback(
         async (reason: 'logout' | 'expired' = 'logout') => {
@@ -397,11 +445,24 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
     const switchContext = useCallback(
         async (nextContextId: string) => {
-            if (nextContextId === contextId) return;
-            await clearBusinessQueries();
+            const currentResolvedId =
+                (!IS_MOCK_MODE
+                    ? resolveActiveWorkspaceContext(
+                          contexts,
+                          contextId,
+                          parseContextUrlParams(search),
+                      )?.id
+                    : undefined) ?? contextId;
+            if (nextContextId === currentResolvedId) return;
+            await clearBusinessQueries(true);
             if (IS_MOCK_MODE) writeStoredContextId(nextContextId);
             setContextId(nextContextId);
             setModal(null);
+            const found = contexts.find((c) => c.id === nextContextId);
+            const nextSearch =
+                !IS_MOCK_MODE && found
+                    ? applyContextToSearchParams(search, found)
+                    : undefined;
             const currentRole: AuthRole =
                 account?.active_role ?? 'ACADEMIC_MANAGER';
             if (account) {
@@ -414,10 +475,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
                         : pathname
                     : activeHomePath(account, currentRole);
                 if (pathname !== target) {
-                    navigate(target);
+                    navigate(
+                        nextSearch !== undefined
+                            ? { pathname: target, search: nextSearch }
+                            : target,
+                    );
+                } else if (nextSearch !== undefined) {
+                    navigate(
+                        { pathname, search: nextSearch },
+                        { replace: true },
+                    );
                 }
             }
-            const found = contexts.find((c) => c.id === nextContextId);
             if (found) {
                 notify({
                     title: `Đã chuyển sang ${found.label}.`,
@@ -433,6 +502,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             navigate,
             notify,
             pathname,
+            search,
         ],
     );
 
@@ -451,8 +521,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
         setAuthNotice('');
     }, []);
 
-    const activeRole: AuthRole = account?.active_role ?? 'ACADEMIC_MANAGER';
-    const activeContext = contexts.find((item) => item.id === contextId);
+    const activeContext = useMemo(
+        () =>
+            IS_MOCK_MODE
+                ? contexts.find((item) => item.id === contextId)
+                : resolveActiveWorkspaceContext(
+                      contexts,
+                      contextId,
+                      parseContextUrlParams(search),
+                  ),
+        [contextId, contexts, search],
+    );
+    const resolvedContextId = activeContext?.id ?? contextId;
     const isAuthenticated = Boolean(account);
     const isValidatingSession =
         sessionQueryEnabled && sessionQuery.isPending && !account;
@@ -463,7 +543,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             account,
             role: activeRole,
             contexts,
-            contextId,
+            contextId: resolvedContextId,
             activeContext,
             isAuthenticated,
             isValidatingSession,
@@ -490,7 +570,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             account,
             activeRole,
             contexts,
-            contextId,
+            resolvedContextId,
             activeContext,
             isAuthenticated,
             isValidatingSession,

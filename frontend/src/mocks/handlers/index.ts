@@ -714,6 +714,20 @@ export const handlers = [
         }),
     ),
     http.get(
+        '*/api/teachers/:id/profile',
+        guarded(({ request, params }) => {
+            const url = new URL(request.url);
+            const id = positive(String(params.id), 'id');
+            const semesterId = positive(
+                url.searchParams.get('semester_id') ?? undefined,
+                'semester_id',
+            );
+            return HttpResponse.json(
+                mockStore.teacherProfile(id, semesterId),
+            );
+        }),
+    ),
+    http.get(
         '*/api/teachers/:id',
         guarded(({ params }) =>
             HttpResponse.json(

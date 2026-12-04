@@ -14,6 +14,8 @@ export const teacherQueryKeys = {
     list: (filters: TeacherFilters) => ['teachers', 'list', filters] as const,
     details: () => ['teachers', 'detail'] as const,
     detail: (id: number) => ['teachers', 'detail', id] as const,
+    profile: (id: number, semesterId: number) =>
+        ['teachers', 'profile', id, semesterId] as const,
     schools: ['schools'] as const,
 };
 
@@ -37,6 +39,17 @@ export function useTeacherDetailQuery(id: number | null) {
         queryKey: teacherQueryKeys.detail(id ?? 0),
         queryFn: ({ signal }) => teachersApi.detail(id!, signal),
         enabled: id !== null,
+    });
+}
+
+export function useTeacherProfileQuery(
+    id: number | null,
+    semesterId: number | null,
+) {
+    return useQuery({
+        queryKey: teacherQueryKeys.profile(id ?? 0, semesterId ?? 0),
+        queryFn: ({ signal }) => teachersApi.profile(id!, semesterId!, signal),
+        enabled: id !== null && semesterId !== null && semesterId > 0,
     });
 }
 

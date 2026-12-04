@@ -5,6 +5,7 @@ import { PageHeadingContent } from '@/shared/ui/page-heading-content';
 import '@/pages/admin/catalog-actions.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router';
+import { useSession } from '@/features/session/use-session';
 import {
     buildTeacherListFilters,
     formatTeacherApiError,
@@ -29,13 +30,20 @@ type OutletWorkspaceContext = WorkspacePreview['contexts'][number] | undefined;
 
 export function TeachersPage() {
     const outletContext = useOutletContext<OutletWorkspaceContext>();
+    const { isMockMode, account, role, activeContext } = useSession();
     const notify = useToast();
+
+    const canManageTeachers = isMockMode || role === 'ADMINISTRATOR';
+    const sessionSchoolId =
+        !isMockMode && account && account.school_id > 0
+            ? account.school_id
+            : undefined;
 
     const activeRound = outletContext?.round ?? 'DANH MỤC';
     const activeSchoolLabel = outletContext?.school ?? 'Dữ liệu nhà trường';
 
     const [schoolFilter, setSchoolFilter] = useState<number | undefined>(
-        undefined,
+        sessionSchoolId,
     );
     const [nameInput, setNameInput] = useState('');
     const [codeInput, setCodeInput] = useState('');
@@ -79,19 +87,24 @@ export function TeachersPage() {
     const filters = useMemo(
         () =>
             buildTeacherListFilters({
-                schoolId: schoolFilter,
+                schoolId: sessionSchoolId ?? schoolFilter,
                 q: debouncedQ,
                 teacherCode: debouncedCode,
                 offset,
                 pageSize: TEACHERS_PAGE_SIZE,
             }),
-        [schoolFilter, debouncedQ, debouncedCode, offset],
+        [sessionSchoolId, schoolFilter, debouncedQ, debouncedCode, offset],
     );
 
     const schoolsQuery = useSchoolsQuery();
     const teachersQuery = useTeachersListQuery(filters);
 
-    const schools = useMemo(() => schoolsQuery.data ?? [], [schoolsQuery.data]);
+    const schools = useMemo(() => {
+        const list = schoolsQuery.data ?? [];
+        return sessionSchoolId !== undefined
+            ? list.filter((item) => item.id === sessionSchoolId)
+            : list;
+    }, [schoolsQuery.data, sessionSchoolId]);
     const schoolsById = useMemo(
         () => new Map<number, School>(schools.map((item) => [item.id, item])),
         [schools],
@@ -103,12 +116,12 @@ export function TeachersPage() {
     );
 
     const hasActiveFilter =
-        schoolFilter !== undefined ||
+        (sessionSchoolId === undefined && schoolFilter !== undefined) ||
         nameInput.trim() !== '' ||
         codeInput.trim() !== '';
 
     function clearAllFilters() {
-        setSchoolFilter(undefined);
+        setSchoolFilter(sessionSchoolId);
         setNameInput('');
         setCodeInput('');
         setDebouncedQ('');
@@ -247,17 +260,23 @@ export function TeachersPage() {
                         </button>
                     ) : null}
                     <div className={styles.headingActions}>
-                        <button
-                            ref={addButtonRef}
-                            type="button"
-                            className="btn primary"
-                            onClick={() =>
-                                setFormState({ open: true, teacher: null })
-                            }
-                        >
-                            <Icon name="plus" />
-                            Thêm giáo viên
-                        </button>
+                        {canManageTeachers ? (
+                            <button
+                                ref={addButtonRef}
+                                type="button"
+                                className="btn primary"
+                                onClick={() =>
+                                    setFormState({ open: true, teacher: null })
+                                }
+                            >
+                                <Icon name="plus" />
+                                Thêm giáo viên
+                            </button>
+                        ) : (
+                            <span className={styles.syncBadge}>
+                                Chế độ chỉ xem (theo RBAC)
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>
@@ -431,35 +450,41 @@ export function TeachersPage() {
                                                         >
                                                             <Icon name="eye" />
                                                         </button>
-                                                        <button
-                                                            type="button"
-                                                            title="Sửa"
-                                                            className="icon-btn"
-                                                            aria-label={`Sửa ${teacher.full_name}`}
-                                                            onClick={() =>
-                                                                setFormState({
-                                                                    open: true,
-                                                                    teacher,
-                                                                })
-                                                            }
-                                                        >
-                                                            <Icon name="edit" />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            title="Xóa"
-                                                            className="icon-btn catalog-delete-action"
-                                                            aria-label={`Xóa ${teacher.full_name}`}
-                                                            onClick={() =>
-                                                                setDeleteTarget(
-                                                                    {
-                                                                        teacher,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            <Icon name="trash" />
-                                                        </button>
+                                                        {canManageTeachers ? (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Sửa"
+                                                                    className="icon-btn"
+                                                                    aria-label={`Sửa ${teacher.full_name}`}
+                                                                    onClick={() =>
+                                                                        setFormState(
+                                                                            {
+                                                                                open: true,
+                                                                                teacher,
+                                                                            },
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Icon name="edit" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Xóa"
+                                                                    className="icon-btn catalog-delete-action"
+                                                                    aria-label={`Xóa ${teacher.full_name}`}
+                                                                    onClick={() =>
+                                                                        setDeleteTarget(
+                                                                            {
+                                                                                teacher,
+                                                                            },
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Icon name="trash" />
+                                                                </button>
+                                                            </>
+                                                        ) : null}
                                                     </div>
                                                 </td>
                                             </tr>
@@ -528,7 +553,8 @@ export function TeachersPage() {
                                                         >
                                                             Xóa bộ lọc
                                                         </button>
-                                                    ) : schools.length > 0 ? (
+                                                    ) : canManageTeachers &&
+                                                      schools.length > 0 ? (
                                                         <button
                                                             type="button"
                                                             className="btn primary small"
@@ -676,6 +702,8 @@ export function TeachersPage() {
                 teacherId={detailTarget?.id ?? null}
                 fallbackTeacher={detailTarget}
                 schoolsById={schoolsById}
+                canManage={canManageTeachers}
+                defaultSemesterId={activeContext?.semester_id}
                 returnFocusRef={drawerTriggerRef}
                 onClose={() => setDetailTarget(null)}
                 onEdit={(teacher) => {

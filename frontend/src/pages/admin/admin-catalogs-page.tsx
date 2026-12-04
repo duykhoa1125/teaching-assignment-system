@@ -1,6 +1,7 @@
 import { Select } from '@/shared/ui/select';
 import '@/pages/preparation/preparation-ui.css';
 import './catalog-actions.css';
+import { useSession } from '@/features/session/use-session';
 import { useSchoolsQuery } from '@/features/teachers/queries';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
@@ -102,7 +103,12 @@ const EMPTY_LEVEL_DRAFT: LevelDraft = {
 
 export function AdminCatalogsPage() {
     const toast = useToast();
+    const { isMockMode, account } = useSession();
     const [tab, setTab] = useState<CatalogTab>('subjects');
+    const sessionSchoolId =
+        !isMockMode && account && account.school_id > 0
+            ? account.school_id
+            : undefined;
 
     // Subject filters + pagination
     const [subjectSearch, setSubjectSearch] = useState('');
@@ -124,7 +130,11 @@ export function AdminCatalogsPage() {
     const [levelOffset, setLevelOffset] = useState(0);
 
     // Shared reference queries
-    const yearsQuery = useAcademicYearsQuery({ limit: 100, offset: 0 });
+    const yearsQuery = useAcademicYearsQuery({
+        school_id: sessionSchoolId,
+        limit: 100,
+        offset: 0,
+    });
     const allLevelsQuery = useEducationLevelsQuery({ limit: 100, offset: 0 });
     const allGradesQuery = useGradesQuery({ limit: 100, offset: 0 });
 

@@ -15,7 +15,11 @@ import type {
     ManagerScope,
 } from '../features/session/types.ts';
 import { isMockScenario, type MockScenario } from './scenarios/index.ts';
-import type { Teacher, TeacherRequest } from '../features/teachers/types.ts';
+import type {
+    Teacher,
+    TeacherProfile,
+    TeacherRequest,
+} from '../features/teachers/types.ts';
 import { MockError } from './mock-error.ts';
 import { preparationStore } from './preparation-store.ts';
 import { assignmentStore } from './assignment-store.ts';
@@ -294,6 +298,152 @@ export const mockStore = {
                 'Không tìm thấy giáo viên.',
             );
         return structuredClone(teacher);
+    },
+    teacherProfile(id: number, semesterId: number): TeacherProfile {
+        const session = this.readActiveSession();
+        const canReadDirectory =
+            session.roles.includes('ADMINISTRATOR') ||
+            session.roles.includes('ACADEMIC_MANAGER');
+        if (!canReadDirectory) {
+            const isSelfTeacher =
+                session.roles.includes('TEACHER') && session.teacher_id === id;
+            if (!isSelfTeacher) {
+                throw new MockError(
+                    403,
+                    'ACCESS_DENIED',
+                    'Bạn chỉ được xem hồ sơ tổng hợp của chính mình.',
+                );
+            }
+        }
+        const teacher = this.detail(id);
+        if (teacher.school_id !== session.school_id) {
+            throw new MockError(
+                403,
+                'ACCESS_DENIED',
+                'Không được xem hồ sơ giáo viên thuộc trường khác.',
+            );
+        }
+        const semester = preparationStore.detailSemester(semesterId);
+        const year = preparationStore.detailAcademicYear(
+            semester.academic_year_id,
+        );
+        const levelId = teacher.school_id === 2 ? 2 : 1;
+        const gradeId = teacher.school_id === 2 ? 6 : 10;
+        const subjectId = (id % 3) + 1;
+        const classesInYear = preparationStore.listClasses({
+            academic_year_id: year.id,
+            limit: 100,
+            offset: 0,
+        });
+        const classId = classesInYear[0]?.id ?? null;
+
+        return {
+            teacher,
+            semester,
+            employments: [
+                {
+                    id: id * 10 + 1,
+                    teacher_id: id,
+                    department_id: 1,
+                    semester_id: semester.id,
+                    employment_status: 'ACTIVE',
+                    position_code: 'TEACHER',
+                    valid_from: semester.starts_on,
+                    valid_to: semester.ends_on,
+                },
+            ],
+            qualifications: [
+                {
+                    id: id * 10 + 2,
+                    teacher_id: id,
+                    subject_id: subjectId,
+                    education_level_id: levelId,
+                    verification_status: 'CONFIRMED',
+                    verified_by: 1,
+                    verified_at: '2026-08-05T08:00:00Z',
+                    evidence_ref: `QD-${teacher.teacher_code}`,
+                    valid_from: year.starts_on,
+                    valid_to: null,
+                },
+            ],
+            experiences: [
+                {
+                    id: id * 10 + 3,
+                    teacher_id: id,
+                    subject_id: subjectId,
+                    grade_id: gradeId,
+                    recorded_by: 1,
+                    recorded_at: '2026-08-05T08:05:00Z',
+                    experience_status: 'EXPERIENCED',
+                    years_of_experience: 4,
+                    as_of_date: semester.starts_on,
+                    evidence_ref: `HS-${teacher.teacher_code}`,
+                    source_import_id: null,
+                    verified_by: 1,
+                    verified_at: '2026-08-05T08:10:00Z',
+                },
+            ],
+            teaching_histories: [
+                {
+                    id: id * 10 + 4,
+                    teacher_id: id,
+                    academic_year_id: year.id,
+                    semester_id: semester.id,
+                    class_id: classId,
+                    subject_id: subjectId,
+                    taught_from: semester.starts_on,
+                    taught_to: semester.ends_on,
+                    source_kind: 'HISTORICAL_RECORD',
+                    source_import_id: null,
+                    source_plan_demand_id: null,
+                    evidence_ref: `LS-${teacher.teacher_code}`,
+                    verification_status: 'CONFIRMED',
+                    verified_by: 1,
+                    verified_at: '2026-08-05T08:15:00Z',
+                    recorded_by: 1,
+                    recorded_at: '2026-08-05T08:15:00Z',
+                },
+            ],
+            workload_bases: [
+                {
+                    id: id * 10 + 5,
+                    teacher_id: id,
+                    semester_id: semester.id,
+                    education_level_id: levelId,
+                    position_code: 'TEACHER',
+                    base_periods_per_week: teacher.school_id === 2 ? 19 : 17,
+                    unit: 'PERIOD_PER_WEEK',
+                    valid_from: semester.starts_on,
+                    valid_to: semester.ends_on,
+                    profile_ref: `DM-${teacher.teacher_code}`,
+                    rule_definition_id: 1,
+                    source_import_id: null,
+                    verification_status: 'CONFIRMED',
+                    verified_by: 1,
+                    verified_at: '2026-08-05T08:20:00Z',
+                },
+            ],
+            duties: [
+                {
+                    id: id * 10 + 6,
+                    teacher_id: id,
+                    semester_id: semester.id,
+                    rule_definition_id: 2,
+                    duty_type: 'CHU_NHIEM',
+                    class_id: classId,
+                    scope_description: classId
+                        ? `Chủ nhiệm lớp #${classId}`
+                        : 'Kiêm nhiệm chuyên môn',
+                    valid_from: semester.starts_on,
+                    valid_to: semester.ends_on,
+                    reduction_value: 4,
+                    verification_status: 'CONFIRMED',
+                    payment_status: 'UNPAID',
+                    evidence_ref: `NV-${teacher.teacher_code}`,
+                    verified_by: 1,
+                },
+            ],
+        };
     },
     save(input: TeacherRequest, id?: number) {
         const previous = id === undefined ? undefined : this.detail(id);

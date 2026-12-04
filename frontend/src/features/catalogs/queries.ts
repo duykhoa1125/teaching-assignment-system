@@ -48,7 +48,10 @@ export function useAcademicYearsQuery(filters: AcademicYearFilters = {}) {
     });
 }
 
-export function useSemestersQuery(filters: SemesterFilters = {}) {
+export function useSemestersQuery(
+    filters: SemesterFilters = {},
+    enabled = true,
+) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',
@@ -57,11 +60,13 @@ export function useSemestersQuery(filters: SemesterFilters = {}) {
         ]),
         queryKey: catalogKeys.semesters(filters),
         queryFn: ({ signal }) => catalogsApi.listSemesters(filters, signal),
+        enabled,
     });
 }
 
 export function useEducationLevelsQuery(
     filters: { limit?: number; offset?: number } = { limit: 50, offset: 0 },
+    enabled = true,
 ) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
@@ -72,10 +77,14 @@ export function useEducationLevelsQuery(
         queryKey: catalogKeys.educationLevels(filters),
         queryFn: ({ signal }) =>
             catalogsApi.listEducationLevels(filters, signal),
+        enabled,
     });
 }
 
-export function useGradesQuery(filters: GradeFilters = {}) {
+export function useGradesQuery(
+    filters: GradeFilters = {},
+    enabled = true,
+) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',
@@ -84,10 +93,14 @@ export function useGradesQuery(filters: GradeFilters = {}) {
         ]),
         queryKey: catalogKeys.grades(filters),
         queryFn: ({ signal }) => catalogsApi.listGrades(filters, signal),
+        enabled,
     });
 }
 
-export function useClassesQuery(filters: SchoolClassFilters = {}) {
+export function useClassesQuery(
+    filters: SchoolClassFilters = {},
+    enabled = true,
+) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',
@@ -96,10 +109,14 @@ export function useClassesQuery(filters: SchoolClassFilters = {}) {
         ]),
         queryKey: catalogKeys.classes(filters),
         queryFn: ({ signal }) => catalogsApi.listClasses(filters, signal),
+        enabled,
     });
 }
 
-export function useSubjectsQuery(filters: SubjectFilters = {}) {
+export function useSubjectsQuery(
+    filters: SubjectFilters = {},
+    enabled = true,
+) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',
@@ -108,6 +125,7 @@ export function useSubjectsQuery(filters: SubjectFilters = {}) {
         ]),
         queryKey: catalogKeys.subjects(filters),
         queryFn: ({ signal }) => catalogsApi.listSubjects(filters, signal),
+        enabled,
     });
 }
 
@@ -270,7 +288,10 @@ export function useSaveAcademicYearMutation() {
                 ? catalogsApi.createAcademicYear(payload)
                 : catalogsApi.updateAcademicYear(id, payload),
         onSuccess: async () => {
-            await client.invalidateQueries({ queryKey: catalogKeys.all });
+            await Promise.all([
+                client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
+            ]);
         },
     });
 }
@@ -280,7 +301,10 @@ export function useDeleteAcademicYearMutation() {
     return useMutation({
         mutationFn: (id: number) => catalogsApi.deleteAcademicYear(id),
         onSuccess: async () => {
-            await client.invalidateQueries({ queryKey: catalogKeys.all });
+            await Promise.all([
+                client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
+            ]);
         },
     });
 }
@@ -301,6 +325,7 @@ export function useSaveSemesterMutation() {
         onSuccess: async () => {
             await Promise.all([
                 client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
                 invalidatePlanQueries(client),
             ]);
         },
@@ -312,7 +337,10 @@ export function useDeleteSemesterMutation() {
     return useMutation({
         mutationFn: (id: number) => catalogsApi.deleteSemester(id),
         onSuccess: async () => {
-            await client.invalidateQueries({ queryKey: catalogKeys.all });
+            await Promise.all([
+                client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
+            ]);
         },
     });
 }
@@ -333,6 +361,7 @@ export function useSaveAssignmentRoundMutation() {
         onSuccess: async () => {
             await Promise.all([
                 client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
                 invalidatePlanQueries(client),
                 client.invalidateQueries({ queryKey: ['overview'] }),
             ]);
@@ -347,6 +376,7 @@ export function useDeleteAssignmentRoundMutation() {
         onSuccess: async () => {
             await Promise.all([
                 client.invalidateQueries({ queryKey: catalogKeys.all }),
+                client.invalidateQueries({ queryKey: ['workspace-contexts'] }),
                 invalidatePlanQueries(client),
             ]);
         },

@@ -46,11 +46,13 @@ export function usePreparationData() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
     const activeSemester = resolveSemesterForRound(
         activeRound,
         semesters,
         contextId,
+        activeContext?.semester_id,
     );
 
     const scopesQuery = useScopesQuery(

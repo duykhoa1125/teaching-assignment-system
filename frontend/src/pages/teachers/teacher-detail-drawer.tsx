@@ -1,8 +1,20 @@
 import { Skeleton } from '@/shared/ui/skeleton';
-import { useEffect, useId, useRef } from 'react';
+import { Select } from '@/shared/ui/select';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import {
+    useClassesQuery,
+    useEducationLevelsQuery,
+    useGradesQuery,
+    useSemestersQuery,
+    useSubjectsQuery,
+} from '@/features/catalogs/queries';
 import { formatTeacherApiError } from '@/features/teachers/model';
-import { useTeacherDetailQuery } from '@/features/teachers/queries';
+import {
+    useTeacherDetailQuery,
+    useTeacherProfileQuery,
+} from '@/features/teachers/queries';
+import { TeacherProfileSections } from '@/features/teachers/teacher-profile-sections';
 import type { School, Teacher } from '@/features/teachers/types';
 import { Icon } from '@/shared/ui/icon';
 import { getShellPortalContainer } from '@/shared/ui/portal';
@@ -13,6 +25,8 @@ export interface TeacherDetailDrawerProps {
     teacherId: number | null;
     fallbackTeacher: Teacher | null;
     schoolsById: ReadonlyMap<number, School>;
+    canManage?: boolean;
+    defaultSemesterId?: number;
     returnFocusRef: React.RefObject<HTMLElement | null>;
     onClose: () => void;
     onEdit: (teacher: Teacher) => void;
@@ -23,15 +37,71 @@ export function TeacherDetailDrawer({
     teacherId,
     fallbackTeacher,
     schoolsById,
+    canManage = true,
+    defaultSemesterId,
     returnFocusRef,
     onClose,
     onEdit,
     onDelete,
 }: TeacherDetailDrawerProps) {
     const titleId = useId();
+    const semesterFieldId = useId();
     const closeButtonRef = useRef<HTMLButtonElement | null>(null);
     const skipReturnFocusRef = useRef(false);
+    const drawerOpen = teacherId !== null;
+    const [chosenSemesterId, setChosenSemesterId] = useState<number | null>(
+        defaultSemesterId ?? null,
+    );
+    const [lastTeacherId, setLastTeacherId] = useState<number | null>(
+        teacherId,
+    );
+
+    if (teacherId !== lastTeacherId) {
+        setLastTeacherId(teacherId);
+        setChosenSemesterId(defaultSemesterId ?? null);
+    }
+
     const detailQuery = useTeacherDetailQuery(teacherId);
+    const semestersQuery = useSemestersQuery(
+        { limit: 100, offset: 0 },
+        drawerOpen,
+    );
+    const subjectsQuery = useSubjectsQuery(
+        { limit: 100, offset: 0 },
+        drawerOpen,
+    );
+    const gradesQuery = useGradesQuery({ limit: 100, offset: 0 }, drawerOpen);
+    const levelsQuery = useEducationLevelsQuery(
+        { limit: 100, offset: 0 },
+        drawerOpen,
+    );
+    const classesQuery = useClassesQuery({ limit: 100, offset: 0 }, drawerOpen);
+
+    const semesters = useMemo(
+        () => semestersQuery.data ?? [],
+        [semestersQuery.data],
+    );
+    const selectedSemesterId =
+        chosenSemesterId ?? defaultSemesterId ?? semesters[0]?.id ?? null;
+
+    const profileQuery = useTeacherProfileQuery(teacherId, selectedSemesterId);
+
+    const subjectsById = useMemo(
+        () => new Map((subjectsQuery.data ?? []).map((item) => [item.id, item])),
+        [subjectsQuery.data],
+    );
+    const gradesById = useMemo(
+        () => new Map((gradesQuery.data ?? []).map((item) => [item.id, item])),
+        [gradesQuery.data],
+    );
+    const educationLevelsById = useMemo(
+        () => new Map((levelsQuery.data ?? []).map((item) => [item.id, item])),
+        [levelsQuery.data],
+    );
+    const classesById = useMemo(
+        () => new Map((classesQuery.data ?? []).map((item) => [item.id, item])),
+        [classesQuery.data],
+    );
 
     useEffect(() => {
         if (teacherId === null) {
@@ -198,21 +268,64 @@ export function TeacherDetailDrawer({
                                 </div>
                             </div>
 
-                            <div className={styles.mvpNote}>
-                                <Icon name="book" />
-                                <span>
-                                    Hồ sơ công tác, năng lực môn–cấp và định mức
-                                    tải sử dụng các tài nguyên chuyên biệt tách
-                                    riêng và sẽ được nối ở các mốc tiếp theo.
-                                </span>
-                            </div>
+                            {semesters.length > 0 ? (
+                                <label
+                                    className={styles.field}
+                                    htmlFor={semesterFieldId}
+                                    style={{ marginTop: '16px' }}
+                                >
+                                    <span>Học kỳ xem hồ sơ tổng hợp</span>
+                                    <Select
+                                        id={semesterFieldId}
+                                        value={
+                                            selectedSemesterId !== null
+                                                ? String(selectedSemesterId)
+                                                : ''
+                                        }
+                                        onChange={(event) => {
+                                            const nextId = Number(
+                                                event.target.value,
+                                            );
+                                            setChosenSemesterId(
+                                                nextId > 0 ? nextId : null,
+                                            );
+                                        }}
+                                    >
+                                        {semesters.map((semester) => (
+                                            <option
+                                                key={semester.id}
+                                                value={semester.id}
+                                            >
+                                                Học kỳ {semester.semester_no} (
+                                                {semester.starts_on} →{' '}
+                                                {semester.ends_on})
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </label>
+                            ) : null}
+
+                            <TeacherProfileSections
+                                profile={profileQuery.data}
+                                isPending={
+                                    selectedSemesterId !== null &&
+                                    profileQuery.isPending
+                                }
+                                isError={profileQuery.isError}
+                                error={profileQuery.error}
+                                onRetry={() => void profileQuery.refetch()}
+                                subjectsById={subjectsById}
+                                gradesById={gradesById}
+                                educationLevelsById={educationLevelsById}
+                                classesById={classesById}
+                            />
                         </>
                     ) : null}
                 </div>
 
                 <div className={`${styles.drawerFooter} modal-footer`}>
                     <div className={styles.drawerFooterGroup}>
-                        {teacher ? (
+                        {teacher && canManage ? (
                             <>
                                 <button
                                     type="button"

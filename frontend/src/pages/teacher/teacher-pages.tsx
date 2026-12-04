@@ -2,7 +2,7 @@ import { StateIllustration } from '@/shared/ui/state-illustration';
 import './teacher-pages.css';
 import { Select } from '@/shared/ui/select';
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import {
     FEEDBACK_TYPE_LABELS,
     formatGovernanceDateTime,
@@ -11,6 +11,8 @@ import {
 import { useSubmitTeacherFeedbackMutation } from '@/features/governance/queries';
 import type { FeedbackKind } from '@/features/governance/types';
 import { useTeacherPersonalQuery } from '@/features/session/queries';
+import { useTeacherProfileQuery } from '@/features/teachers/queries';
+import { TeacherProfileSections } from '@/features/teachers/teacher-profile-sections';
 import {
     ActorIdentity,
     PillBadge,
@@ -23,7 +25,6 @@ import type { TeacherPersonalOverviewResponse } from '@/features/session/types';
 import { NoScopePage } from '@/pages/access/no-scope-page';
 import { ApiError } from '@/shared/api/http';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
@@ -109,6 +110,90 @@ function PersonalUnreleasedPanel({
     );
 }
 
+function TeacherApiProfileView({
+    title,
+    description,
+}: {
+    title: string;
+    description: string;
+}) {
+    const { account } = useSession();
+    const [semesterInput, setSemesterInput] = useState('1');
+    const [semesterId, setSemesterId] = useState(1);
+    const profileQuery = useTeacherProfileQuery(
+        account?.teacher_id ?? null,
+        semesterId,
+    );
+
+    if (account?.teacher_id === null || account?.teacher_id === undefined) {
+        return <NoScopePage />;
+    }
+
+    const parsedSemester = Number(semesterInput);
+    const validSemesterInput =
+        /^[1-9]\d*$/.test(semesterInput.trim()) &&
+        Number.isSafeInteger(parsedSemester);
+
+    return (
+        <>
+            <RolePageHeader title={title} description={description} />
+            <div className="banner">
+                <Icon name="shield" size={18} />
+                <span>
+                    Bạn đang xem hồ sơ công tác cá nhân từ API thật (
+                    <code>GET /api/teachers/{account.teacher_id}/profile</code>
+                    ). Lịch phân công đã phát hành và gửi phản hồi thuộc Giai
+                    đoạn 2.
+                </span>
+            </div>
+
+            <div className="mvp-toolbar">
+                <span className="muted">
+                    Hồ sơ giáo viên #{account.teacher_id} · Học kỳ ID{' '}
+                    {semesterId}
+                </span>
+                <form
+                    className="flex"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (validSemesterInput) {
+                            setSemesterId(parsedSemester);
+                        }
+                    }}
+                >
+                    <input
+                        type="number"
+                        min={1}
+                        aria-label="ID học kỳ"
+                        value={semesterInput}
+                        onChange={(event) =>
+                            setSemesterInput(event.target.value)
+                        }
+                        style={{ width: '120px' }}
+                    />
+                    <button
+                        type="submit"
+                        className="btn small"
+                        disabled={!validSemesterInput}
+                    >
+                        Xem học kỳ
+                    </button>
+                </form>
+            </div>
+
+            <section className="panel" style={{ padding: '20px' }}>
+                <TeacherProfileSections
+                    profile={profileQuery.data}
+                    isPending={profileQuery.isPending}
+                    isError={profileQuery.isError}
+                    error={profileQuery.error}
+                    onRetry={() => void profileQuery.refetch()}
+                />
+            </section>
+        </>
+    );
+}
+
 function TeacherPersonalGuard({
     title,
     description,
@@ -131,22 +216,7 @@ function TeacherPersonalGuard({
     );
 
     if (!isMockMode) {
-        return (
-            <>
-                <RolePageHeader title={title} description={description} />
-                <EmptyState
-                    title="Không gian giáo viên chưa nối API thật"
-                    action={
-                        <Link to="/teachers" className="button">
-                            Mở Đội ngũ giáo viên
-                        </Link>
-                    }
-                >
-                    Phân công cá nhân mô phỏng chỉ khả dụng trong chế độ
-                    `VITE_DATA_SOURCE=mock`.
-                </EmptyState>
-            </>
-        );
+        return <TeacherApiProfileView title={title} description={description} />;
     }
 
     if (account?.teacher_id === null || account?.teacher_id === undefined) {
