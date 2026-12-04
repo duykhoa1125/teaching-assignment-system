@@ -44,8 +44,10 @@ class InputDataApiTest {
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         JsonNode spec = json.readTree(response);
         assertEquals("TASS Backend API", spec.path("info").path("title").asText());
-        assertEquals(65, spec.path("paths").size());
+        assertEquals(71, spec.path("paths").size());
         assertTrue(spec.path("paths").path("/api/auth/login").has("post"));
+        assertTrue(spec.path("paths").path("/api/admin/accounts").has("get"));
+        assertTrue(spec.path("paths").path("/api/admin/accounts").has("post"));
         assertTrue(spec.path("paths").path("/api/teachers/{id}/profile").has("get"));
         for(String suffix:java.util.List.of("/{assignmentId}","/{assignmentId}/lock","/{assignmentId}/unlock","/locks","/unlocks")) {
             var operation=spec.path("paths").path("/api/plan-versions/{id}/assignments"+suffix).path(suffix.equals("/{assignmentId}")?"patch":"post");

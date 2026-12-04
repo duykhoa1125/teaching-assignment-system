@@ -7,12 +7,17 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.stereotype.Repository;
+import vn.edu.tass.backend.payload.request.ManagerScopeInput;
 
 /**
  * JDBC repository for authentication, account identity updates, scopes, and audit logging.
@@ -59,6 +64,29 @@ public class UserAccountRepository {
         String yearCode,
         LocalDate validFrom,
         LocalDate validTo
+    ) {}
+
+    public record AdminAccountRow(
+        long id,
+        long schoolId,
+        Long teacherId,
+        String teacherCode,
+        String teacherFullName,
+        String loginName,
+        String email,
+        OffsetDateTime emailLinkedAt,
+        OffsetDateTime usernameChangedAt,
+        String displayName,
+        String status,
+        boolean mustChangePassword,
+        OffsetDateTime passwordUpdatedAt
+    ) {}
+
+    public record AcademicYearWindow(
+        long id,
+        long schoolId,
+        LocalDate startsOn,
+        LocalDate endsOn
     ) {}
 
     public Optional<UserAccountRecord> findByLoginOrEmail(String normalizedLogin) {
@@ -243,6 +271,233 @@ public class UserAccountRepository {
         );
     }
 
+    public List<AdminAccountRow> listAccountsBySchool(
+        long schoolId,
+        String q,
+        String roleCode,
+        String status,
+        int limit,
+        int offset
+    ) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT ua.id, ua.school_id, ua.teacher_id, t.teacher_code, t.full_name AS teacher_full_name,
+                   ua.login_name, ua.email, ua.email_linked_at, ua.username_changed_at,
+                   ua.display_name, ua.status, ua.must_change_password, ua.password_updated_at
+            FROM user_account ua
+            LEFT JOIN teacher t ON t.id = ua.teacher_id
+            WHERE ua.school_id = ?
+            """);
+        List<Object> args = new ArrayList<>();
+        args.add(schoolId);
+        if (q != null && !q.isBlank()) {
+            String escaped = q.trim().toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+            String pattern = "%" + escaped + "%";
+            sql.append("""
+                 AND (
+                    lower(ua.login_name) LIKE ? ESCAPE '\\'
+                    OR (ua.email IS NOT NULL AND lower(ua.email) LIKE ? ESCAPE '\\')
+                    OR (ua.display_name IS NOT NULL AND lower(ua.display_name) LIKE ? ESCAPE '\\')
+                    OR (t.teacher_code IS NOT NULL AND lower(t.teacher_code) LIKE ? ESCAPE '\\')
+                    OR (t.full_name IS NOT NULL AND lower(t.full_name) LIKE ? ESCAPE '\\')
+                )
+                """);
+            for (int i = 0; i < 5; i++) {
+                args.add(pattern);
+            }
+        }
+        if (roleCode != null) {
+            sql.append("""
+                 AND EXISTS (
+                    SELECT 1 FROM user_role ur
+                    JOIN role r ON r.id = ur.role_id
+                    WHERE ur.user_id = ua.id AND r.role_code = ?
+                )
+                """);
+            args.add(roleCode);
+        }
+        if (status != null) {
+            sql.append(" AND ua.status = ? ");
+            args.add(status);
+        }
+        sql.append(" ORDER BY ua.id ASC LIMIT ? OFFSET ?");
+        args.add(limit);
+        args.add(offset);
+        return jdbc.query(sql.toString(), UserAccountRepository::mapAdminAccount, args.toArray());
+    }
+
+    public Optional<AdminAccountRow> findAdminAccountById(long userId) {
+        var rows = jdbc.query("""
+            SELECT ua.id, ua.school_id, ua.teacher_id, t.teacher_code, t.full_name AS teacher_full_name,
+                   ua.login_name, ua.email, ua.email_linked_at, ua.username_changed_at,
+                   ua.display_name, ua.status, ua.must_change_password, ua.password_updated_at
+            FROM user_account ua
+            LEFT JOIN teacher t ON t.id = ua.teacher_id
+            WHERE ua.id = ?
+            """, UserAccountRepository::mapAdminAccount, userId);
+        return rows.stream().findFirst();
+    }
+
+    public Map<Long, List<String>> findRoleCodesByUserIds(List<Long> userIds) {
+        Map<Long, List<String>> result = new LinkedHashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return result;
+        }
+        for (Long id : userIds) {
+            result.put(id, new ArrayList<>());
+        }
+        String placeholders = userIds.stream().map(id -> "?").collect(Collectors.joining(", "));
+        jdbc.query("""
+            SELECT ur.user_id, r.role_code
+            FROM user_role ur
+            JOIN role r ON r.id = ur.role_id
+            WHERE ur.user_id IN (""" + placeholders + ") ORDER BY ur.user_id ASC, r.id ASC",
+            rs -> {
+                result.computeIfAbsent(rs.getLong("user_id"), ignored -> new ArrayList<>())
+                    .add(rs.getString("role_code"));
+            },
+            userIds.toArray()
+        );
+        return result;
+    }
+
+    public Map<Long, List<ManagerScopeRow>> findManagerScopesByUserIds(List<Long> userIds) {
+        Map<Long, List<ManagerScopeRow>> result = new LinkedHashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return result;
+        }
+        for (Long id : userIds) {
+            result.put(id, new ArrayList<>());
+        }
+        String placeholders = userIds.stream().map(id -> "?").collect(Collectors.joining(", "));
+        jdbc.query("""
+            SELECT ms.user_id, ms.id, ms.grade_id, g.grade_code, g.name AS grade_name,
+                   ms.academic_year_id, ay.year_code, ms.valid_from, ms.valid_to
+            FROM manager_scope ms
+            JOIN grade g ON g.id = ms.grade_id
+            JOIN academic_year ay ON ay.id = ms.academic_year_id
+            WHERE ms.user_id IN (""" + placeholders + ") ORDER BY ms.user_id ASC, ay.starts_on DESC, g.grade_code ASC, ms.id ASC",
+            rs -> {
+                result.computeIfAbsent(rs.getLong("user_id"), ignored -> new ArrayList<>())
+                    .add(new ManagerScopeRow(
+                        rs.getLong("id"),
+                        rs.getLong("grade_id"),
+                        rs.getString("grade_code"),
+                        rs.getString("grade_name"),
+                        rs.getLong("academic_year_id"),
+                        rs.getString("year_code"),
+                        rs.getObject("valid_from", LocalDate.class),
+                        rs.getObject("valid_to", LocalDate.class)
+                    ));
+            },
+            userIds.toArray()
+        );
+        return result;
+    }
+
+    public Optional<Long> findTeacherSchoolId(long teacherId) {
+        var rows = jdbc.queryForList("SELECT school_id FROM teacher WHERE id = ?", Long.class, teacherId);
+        return rows.stream().findFirst();
+    }
+
+    public boolean existsByTeacherId(long teacherId) {
+        Boolean exists = jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM user_account WHERE teacher_id = ?)",
+            Boolean.class,
+            teacherId
+        );
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public boolean existsGradeById(long gradeId) {
+        Boolean exists = jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM grade WHERE id = ?)",
+            Boolean.class,
+            gradeId
+        );
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public Optional<AcademicYearWindow> findAcademicYearWindow(long academicYearId) {
+        var rows = jdbc.query(
+            "SELECT id, school_id, starts_on, ends_on FROM academic_year WHERE id = ?",
+            (rs, rowNum) -> new AcademicYearWindow(
+                rs.getLong("id"),
+                rs.getLong("school_id"),
+                rs.getObject("starts_on", LocalDate.class),
+                rs.getObject("ends_on", LocalDate.class)
+            ),
+            academicYearId
+        );
+        return rows.stream().findFirst();
+    }
+
+    public long insertAccount(
+        long schoolId,
+        Long teacherId,
+        String loginName,
+        String displayName,
+        String encodedPassword,
+        boolean mustChangePassword
+    ) {
+        Long id = jdbc.queryForObject("""
+            INSERT INTO user_account(
+                school_id, teacher_id, login_name, email, email_linked_at,
+                display_name, credential_hash, status, must_change_password, password_updated_at
+            ) VALUES (?, ?, ?, NULL, NULL, ?, ?, 'ACTIVE', ?, now())
+            RETURNING id
+            """,
+            Long.class,
+            schoolId,
+            new SqlParameterValue(Types.BIGINT, teacherId),
+            loginName,
+            displayName,
+            encodedPassword,
+            mustChangePassword
+        );
+        if (id == null) {
+            throw new IllegalStateException("Failed to insert account");
+        }
+        return id;
+    }
+
+    public void replaceRoles(long userId, List<Long> roleIds) {
+        jdbc.update("DELETE FROM user_role WHERE user_id = ?", userId);
+        for (Long roleId : roleIds) {
+            jdbc.update("INSERT INTO user_role(user_id, role_id) VALUES (?, ?)", userId, roleId);
+        }
+    }
+
+    public void replaceManagerScopes(long userId, List<ManagerScopeInput> scopes) {
+        jdbc.update("DELETE FROM manager_scope WHERE user_id = ?", userId);
+        for (ManagerScopeInput scope : scopes) {
+            jdbc.update("""
+                INSERT INTO manager_scope(user_id, grade_id, academic_year_id, valid_from, valid_to)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                userId,
+                scope.gradeId(),
+                scope.academicYearId(),
+                scope.validFrom(),
+                new SqlParameterValue(Types.DATE, scope.validTo())
+            );
+        }
+    }
+
+    public int updateStatus(long userId, String status) {
+        return jdbc.update("UPDATE user_account SET status = ? WHERE id = ?", status, userId);
+    }
+
+    public int resetPassword(long userId, String encodedPassword, boolean mustChangePassword) {
+        return jdbc.update("""
+            UPDATE user_account
+            SET credential_hash = ?, password_updated_at = now(), must_change_password = ?
+            WHERE id = ?
+            """, encodedPassword, mustChangePassword, userId);
+    }
+
     private String toJson(Map<String, Object> value) {
         if (value == null) {
             return null;
@@ -265,6 +520,24 @@ public class UserAccountRepository {
             rs.getObject("username_changed_at", OffsetDateTime.class),
             rs.getString("display_name"),
             rs.getString("credential_hash"),
+            rs.getString("status"),
+            rs.getBoolean("must_change_password"),
+            rs.getObject("password_updated_at", OffsetDateTime.class)
+        );
+    }
+
+    private static AdminAccountRow mapAdminAccount(ResultSet rs, int rowNum) throws SQLException {
+        return new AdminAccountRow(
+            rs.getLong("id"),
+            rs.getLong("school_id"),
+            rs.getObject("teacher_id", Long.class),
+            rs.getString("teacher_code"),
+            rs.getString("teacher_full_name"),
+            rs.getString("login_name"),
+            rs.getString("email"),
+            rs.getObject("email_linked_at", OffsetDateTime.class),
+            rs.getObject("username_changed_at", OffsetDateTime.class),
+            rs.getString("display_name"),
             rs.getString("status"),
             rs.getBoolean("must_change_password"),
             rs.getObject("password_updated_at", OffsetDateTime.class)
