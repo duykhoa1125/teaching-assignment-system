@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { AccountSecuritySection } from '@/features/session/account-security-section';
 import { RolePageHeader, PillBadge } from '@/features/session/role-ui';
 import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
@@ -15,7 +16,7 @@ export function SettingsPage() {
             <>
                 <RolePageHeader
                     title="Một không gian mang dấu ấn của bạn."
-                    description="Ảnh đại diện và phiên làm việc hiện tại."
+                    description="Ảnh đại diện, bảo mật định danh và phiên làm việc hiện tại."
                 />
                 <p>
                     <Link to="/login" className="button">
@@ -28,12 +29,21 @@ export function SettingsPage() {
 
     const spec = accountPortraitSpec(account);
     const hasMultiRole = account.roles.length > 1;
+    const scopeSummary =
+        account.manager_scopes.length > 0
+            ? account.manager_scopes
+                  .map(
+                      (scope) =>
+                          `Khối ${scope.grade_code} (${scope.year_code})`,
+                  )
+                  .join(', ')
+            : 'Toàn trường / theo vai trò';
 
     return (
         <>
             <RolePageHeader
                 title="Một không gian mang dấu ấn của bạn."
-                description="Ảnh đại diện và phiên làm việc hiện tại."
+                description="Ảnh đại diện, bảo mật định danh và phiên làm việc hiện tại."
             />
             <div className="role-module-grid">
                 <section className="panel role-module account-settings">
@@ -69,6 +79,10 @@ export function SettingsPage() {
                         />
                     </div>
                     <div className="setting-row">
+                        <span>Email cá nhân</span>
+                        <strong>{account.email ?? 'Chưa liên kết'}</strong>
+                    </div>
+                    <div className="setting-row">
                         <span>Phạm vi trường</span>
                         <strong>
                             {account.school_id > 0
@@ -78,6 +92,12 @@ export function SettingsPage() {
                                 : 'Chưa được gán'}
                         </strong>
                     </div>
+                    {account.manager_scopes.length > 0 ? (
+                        <div className="setting-row">
+                            <span>Phạm vi khối / năm học</span>
+                            <strong>{scopeSummary}</strong>
+                        </div>
+                    ) : null}
                 </section>
 
                 <section className="panel role-module">
@@ -115,6 +135,7 @@ export function SettingsPage() {
                     </div>
                 </section>
             </div>
+            <AccountSecuritySection />
         </>
     );
 }

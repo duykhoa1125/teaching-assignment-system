@@ -1,0 +1,360 @@
+.root {
+    --control-height: 40px;
+    --control-height-compact: 32px;
+    --control-font: 12px;
+    --control-radius: 8px;
+    --control-gap: 8px;
+    display: block;
+}
+
+.mvpToolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.mvpFilter {
+    display: flex;
+    flex: 1 1 760px;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mvpFilter > .headingActions {
+    margin-inline-start: auto;
+}
+
+.headingActions {
+    display: flex;
+    align-items: center;
+    gap: var(--control-gap);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.mvpFilter select,
+.mvpFilter input {
+    box-sizing: border-box;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 20px;
+    border-radius: var(--control-radius);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+.mvpFilter select {
+    padding-right: 28px;
+    max-width: 210px;
+    cursor: pointer;
+}
+
+.inputWrap {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 340px;
+}
+
+.inputWrap > :global(.icon) {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.inputWrap input {
+    padding-left: 35px;
+    width: 100%;
+}
+
+.mvpFilter :global(.btn),
+.headingActions :global(.btn) {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0 14px;
+    font-size: var(--control-font);
+    line-height: 20px;
+    border-radius: var(--control-radius);
+}
+
+.toolbarSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.accountIdentity {
+    display: grid;
+    gap: 3px;
+}
+
+.accountIdentity strong {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.accountMeta {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: normal;
+    line-height: 1.55;
+}
+
+.roleList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.scopeList {
+    display: grid;
+    gap: 3px;
+    white-space: normal;
+    min-width: 190px;
+}
+
+.scopeItem {
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+.scopeDates {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.statusCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.rowActions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.tableActionCell {
+    text-align: right;
+}
+
+.mvpForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field {
+    margin: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.requiredMark {
+    color: var(--red);
+}
+
+.field input,
+.field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 20px;
+    border-radius: var(--control-radius);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    font-weight: 400;
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+    border-color: var(--red);
+}
+
+.fieldError {
+    color: var(--red);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.checkboxGroup {
+    display: grid;
+    gap: 8px;
+}
+
+.checkboxCard {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface2);
+    cursor: pointer;
+}
+
+.checkboxCard input {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.checkboxCard strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.checkboxCard small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-top: 2px;
+}
+
+.inlineCheckbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.scopeEditorHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.scopeEditorHeader strong {
+    font-size: 12.5px;
+    color: var(--ink);
+}
+
+.scopeRowList {
+    display: grid;
+    gap: 10px;
+}
+
+.scopeRowCard {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(140px, 1fr) auto;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface2);
+    align-items: end;
+}
+
+.scopeRowDates {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.noticeBox {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 14px;
+    background: var(--soft);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.noticeBox > :global(.icon) {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.noticeWarning {
+    background: var(--amber-bg);
+    border-color: color-mix(in oklch, var(--amber) 24%, var(--line));
+    color: var(--amber);
+}
+
+.noticeError {
+    background: var(--red-bg);
+    border-color: color-mix(in oklch, var(--red) 24%, var(--line));
+    color: var(--red);
+}
+
+.formActions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--control-gap);
+    margin-top: 6px;
+}
+
+.formActions :global(.btn) {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    min-width: 96px;
+    padding: 0 14px;
+    font-size: var(--control-font);
+}
+
+@media (max-width: 760px) {
+    .mvpForm {
+        grid-template-columns: 1fr;
+    }
+
+    .scopeRowCard {
+        grid-template-columns: 1fr;
+    }
+
+    .scopeRowDates {
+        grid-template-columns: 1fr;
+    }
+}

@@ -9,7 +9,7 @@ export const DEMO_LOGIN_PASSWORD = 'demo2026';
 const AN_HOA_SCOPES: ManagerScope[] = [
     {
         id: 1,
-        grade_id: 1,
+        grade_id: 10,
         grade_code: '10',
         grade_name: 'Khối 10',
         academic_year_id: 1,
@@ -19,7 +19,7 @@ const AN_HOA_SCOPES: ManagerScope[] = [
     },
     {
         id: 2,
-        grade_id: 2,
+        grade_id: 11,
         grade_code: '11',
         grade_name: 'Khối 11',
         academic_year_id: 1,
@@ -29,7 +29,7 @@ const AN_HOA_SCOPES: ManagerScope[] = [
     },
     {
         id: 3,
-        grade_id: 3,
+        grade_id: 12,
         grade_code: '12',
         grade_name: 'Khối 12',
         academic_year_id: 1,

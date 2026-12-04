@@ -3,6 +3,7 @@
 const KEY = 'tass-mock-state-v3';
 type Section =
     | 'auth'
+    | 'accounts'
     | 'preparation'
     | 'directory'
     | 'assignment'

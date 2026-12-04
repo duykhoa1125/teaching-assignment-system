@@ -1,21 +1,18 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { AdminAccountsScreen } from '@/features/admin-accounts/admin-accounts-screen';
 import { useAdminOverviewQuery } from '@/features/session/queries';
 import {
     ActorIdentity,
-    PersonIdentity,
-    PillBadge,
     RolePageHeader,
     RoleStateCard,
 } from '@/features/session/role-ui';
 import {
-    accountPortraitSpec,
     permissionMatrixRows,
     phaseDisplayLabels,
     roleDefinitions,
 } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
-import type { AuthAccount, AuthRole } from '@/features/session/types';
+import type { AuthRole } from '@/features/session/types';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
@@ -422,223 +419,8 @@ export function AdminHomePage() {
     );
 }
 
-function linkedTeacherText(
-    accountItem: AuthAccount,
-    accounts: readonly AuthAccount[],
-    contextId: string,
-): string {
-    const teacherId = accountItem.teacher_id;
-    if (!teacherId) return '';
-    const isThcsContext = contextId === 'thcs-demo';
-    const belongsInContext = isThcsContext ? teacherId === 201 : teacherId < 200;
-    if (!belongsInContext) {
-        return `Liên kết Hồ sơ #${teacherId} tại đợt khác`;
-    }
-    const matched = accounts.find((item) => item.teacher_id === teacherId);
-    return `Liên kết ${matched?.display_name ?? `Hồ sơ #${teacherId}`}`;
-}
-
 export function AdminAccountsPage() {
-    const { isMockMode, contextId } = useSession();
-    const query = useAdminOverviewQuery(contextId, isMockMode);
-    const [searchText, setSearchText] = useState('');
-
-    if (!isMockMode) {
-        return (
-            <>
-                <RolePageHeader
-                    title="Mỗi tài khoản, một phạm vi rõ ràng."
-                    description="Danh sách tài khoản và phân quyền truy cập."
-                />
-                <EmptyState title="Quản lý tài khoản chưa nối API thật">
-                    Danh sách tài khoản trải nghiệm chỉ hiển thị ở chế độ mock.
-                </EmptyState>
-            </>
-        );
-    }
-
-    if (query.isPending) {
-        return (
-            <>
-                <RolePageHeader
-                    title="Mỗi tài khoản, một phạm vi rõ ràng."
-                    description="Danh sách tài khoản trải nghiệm · Chỉ đọc trong phiên bản này."
-                />
-                <section className="panel">
-                    <RoleStateCard
-                        kind="loading"
-                        title="Đang tải danh sách tài khoản"
-                        detail="Đang đồng bộ thông tin tài khoản và phạm vi…"
-                    />
-                </section>
-            </>
-        );
-    }
-
-    if (query.isError) {
-        return (
-            <>
-                <RolePageHeader
-                    title="Mỗi tài khoản, một phạm vi rõ ràng."
-                    description="Danh sách tài khoản trải nghiệm · Chỉ đọc trong phiên bản này."
-                />
-                <section className="panel">
-                    <RoleStateCard
-                        kind="error"
-                        title="Không thể tải danh sách tài khoản"
-                        detail={
-                            query.error.message ||
-                            'Yêu cầu dữ liệu tạm thời chưa thành công.'
-                        }
-                        actions={
-                            <button
-                                type="button"
-                                className="btn primary"
-                                onClick={() => void query.refetch()}
-                            >
-                                Thử lại
-                            </button>
-                        }
-                    />
-                </section>
-            </>
-        );
-    }
-
-    const accounts = query.data.accounts;
-    const normalized = searchText.trim().toLocaleLowerCase('vi');
-    const filtered = normalized
-        ? accounts.filter((item) =>
-              `${item.display_name} ${item.login_name}`
-                  .toLocaleLowerCase('vi')
-                  .includes(normalized),
-          )
-        : accounts;
-
-    return (
-        <>
-            <RolePageHeader
-                title="Mỗi tài khoản, một phạm vi rõ ràng."
-                description="Danh sách tài khoản trải nghiệm · Chỉ đọc trong phiên bản này."
-            />
-            <div className="mvp-toolbar">
-                <span className="muted">
-                    {accounts.length} tài khoản · Dữ liệu demo chỉ đọc
-                </span>
-                <input
-                    id="mvp-search"
-                    placeholder="Tìm tên hoặc tài khoản…"
-                    aria-label="Tìm tài khoản"
-                    value={searchText}
-                    onChange={(event) => setSearchText(event.target.value)}
-                />
-            </div>
-            <section className="panel">
-                <div className="table-scroll">
-                    <table className="data-table mvp-table">
-                        <thead>
-                            <tr>
-                                <th>TÀI KHOẢN</th>
-                                <th>VAI TRÒ</th>
-                                <th>PHẠM VI / HIỆU LỰC</th>
-                                <th>TRẠNG THÁI</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filtered.length > 0 ? (
-                                filtered.map((item) => {
-                                    const spec = accountPortraitSpec(item);
-                                    const linkNote = linkedTeacherText(
-                                        item,
-                                        accounts,
-                                        contextId,
-                                    );
-                                    const firstScope = item.manager_scopes[0];
-                                    return (
-                                        <tr key={item.user_id}>
-                                            <td>
-                                                <PersonIdentity
-                                                    name={item.display_name}
-                                                    detail={item.login_name}
-                                                    portraitKey={
-                                                        spec.portraitKey
-                                                    }
-                                                    colorIndex={spec.colorIndex}
-                                                />
-                                            </td>
-                                            <td>
-                                                <div className="mvp-badge-group">
-                                                    {item.roles.map((r) => (
-                                                        <PillBadge
-                                                            key={r}
-                                                            label={
-                                                                roleDefinitions[
-                                                                    r
-                                                                ].label
-                                                            }
-                                                            tone="gray"
-                                                        />
-                                                    ))}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                {item.school_id > 0
-                                                    ? 'THPT An Hòa'
-                                                    : 'Chưa cấp đơn vị'}
-                                                <small>
-                                                    {firstScope
-                                                        ? `Khối ${item.manager_scopes.map((s) => s.grade_code).join(', ')} · ${firstScope.valid_from} → ${firstScope.valid_to ?? '2027-07-31'}`
-                                                        : 'Tất cả khối được cấp · 2026-08-01 → 2027-07-31'}
-                                                </small>
-                                                {linkNote ? (
-                                                    <small>{linkNote}</small>
-                                                ) : null}
-                                            </td>
-                                            <td>
-                                                <PillBadge
-                                                    label={
-                                                        item.status !== 'ACTIVE'
-                                                            ? 'Tạm khóa'
-                                                            : item.school_id > 0
-                                                              ? 'Hoạt động'
-                                                              : 'Chưa có phạm vi'
-                                                    }
-                                                    tone={
-                                                        item.status !== 'ACTIVE'
-                                                            ? 'red'
-                                                            : item.school_id > 0
-                                                              ? ''
-                                                              : 'amber'
-                                                    }
-                                                    dot
-                                                />
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            ) : (
-                                <tr>
-                                    <td colSpan={4}>
-                                        <div className="mvp-empty">
-                                            Chưa có bản ghi phù hợp.
-                                        </div>
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-            <div className="scope-note">
-                <Icon name="lock" />
-                <span>
-                    Tạo, sửa, khóa tài khoản và cấp quyền sẽ được triển khai
-                    cùng phần quản trị dữ liệu nền ở bước tiếp theo. Các tài
-                    khoản tại đây là dữ liệu demo chỉ đọc.
-                </span>
-            </div>
-        </>
-    );
+    return <AdminAccountsScreen />;
 }
 
 export function AdminAccessPage() {

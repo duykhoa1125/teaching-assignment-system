@@ -1,7 +1,11 @@
 import { delay } from 'msw';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw/http';
 import { schools } from '../fixtures/index.ts';
-import type { AuthRole } from '../../features/session/types.ts';
+import type { AccountStatus, AuthRole } from '../../features/session/types.ts';
+import type {
+    CreateAdminAccountRequest,
+    ManagerScopeInput,
+} from '../../features/admin-accounts/types.ts';
 import { readPlanLayout, readPlanOverview } from '../assignment-preview.ts';
 import { governanceStore } from '../governance-store.ts';
 import { layoutPreview } from '../fixtures/layout.ts';
@@ -121,6 +125,75 @@ function isRole(value: unknown): value is AuthRole {
         value === 'ACADEMIC_MANAGER' ||
         value === 'TEACHER'
     );
+}
+function isAccountStatus(value: unknown): value is AccountStatus {
+    return value === 'ACTIVE' || value === 'LOCKED' || value === 'DISABLED';
+}
+function rejectUnknownFields(
+    value: Record<string, unknown>,
+    allowed: readonly string[],
+) {
+    const unknown = Object.keys(value).filter((key) => !allowed.includes(key));
+    if (unknown.length > 0) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            `Không chấp nhận trường không hợp lệ: ${unknown.join(', ')}.`,
+        );
+    }
+}
+function parseRoleArray(raw: unknown): AuthRole[] {
+    if (!Array.isArray(raw) || raw.length === 0 || !raw.every(isRole)) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            'Cần danh sách vai trò hợp lệ (ADMINISTRATOR, ACADEMIC_MANAGER, TEACHER).',
+        );
+    }
+    return raw;
+}
+function parseScopeInputArray(raw: unknown): ManagerScopeInput[] {
+    if (!Array.isArray(raw)) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            'manager_scopes phải là một mảng.',
+        );
+    }
+    return raw.map((item) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'Mỗi phần tử trong manager_scopes phải là object.',
+            );
+        }
+        const record = item as Record<string, unknown>;
+        rejectUnknownFields(record, [
+            'grade_id',
+            'academic_year_id',
+            'valid_from',
+            'valid_to',
+        ]);
+        if (
+            !Number.isSafeInteger(record.grade_id) ||
+            !Number.isSafeInteger(record.academic_year_id) ||
+            typeof record.valid_from !== 'string' ||
+            typeof record.valid_to !== 'string'
+        ) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'Mỗi phạm vi cần grade_id, academic_year_id, valid_from và valid_to.',
+            );
+        }
+        return {
+            grade_id: Number(record.grade_id),
+            academic_year_id: Number(record.academic_year_id),
+            valid_from: record.valid_from,
+            valid_to: record.valid_to,
+        };
+    });
 }
 function buildAdminOverview(contextId: string) {
     const overview = overviewByContext[contextId];
@@ -261,10 +334,237 @@ export const handlers = [
         }),
     ),
     http.post(
+        '*/api/auth/link-email',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['email']);
+            const email = typeof body.email === 'string' ? body.email : '';
+            return HttpResponse.json(mockStore.linkEmail(email));
+        }),
+    ),
+    http.post(
+        '*/api/auth/change-username',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['new_username']);
+            const newUsername =
+                typeof body.new_username === 'string' ? body.new_username : '';
+            return HttpResponse.json(mockStore.changeUsername(newUsername));
+        }),
+    ),
+    http.post(
+        '*/api/auth/change-password',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['current_password', 'new_password']);
+            const currentPassword =
+                typeof body.current_password === 'string'
+                    ? body.current_password
+                    : '';
+            const newPassword =
+                typeof body.new_password === 'string' ? body.new_password : '';
+            return HttpResponse.json(
+                mockStore.changePassword(currentPassword, newPassword),
+            );
+        }),
+    ),
+    http.post(
         '*/api/auth/logout',
         guarded(() => {
             mockStore.logoutSession();
             return new HttpResponse(null, { status: 204 });
+        }),
+    ),
+    http.get(
+        '*/api/admin/accounts',
+        guarded(({ request }) => {
+            const url = new URL(request.url);
+            const q = optionalText(url, 'q');
+            const roleParam = optionalText(url, 'role_code');
+            let roleCode: AuthRole | undefined;
+            if (roleParam !== undefined) {
+                if (!isRole(roleParam)) {
+                    throw new MockError(
+                        400,
+                        'INVALID_REQUEST',
+                        'role_code không hợp lệ.',
+                    );
+                }
+                roleCode = roleParam;
+            }
+            const statusParam = optionalText(url, 'status');
+            let status: AccountStatus | undefined;
+            if (statusParam !== undefined) {
+                if (!isAccountStatus(statusParam)) {
+                    throw new MockError(
+                        400,
+                        'INVALID_REQUEST',
+                        'status không hợp lệ.',
+                    );
+                }
+                status = statusParam;
+            }
+            const rows = mockStore.listAdminAccounts({
+                q,
+                role_code: roleCode,
+                status,
+            });
+            return HttpResponse.json(paginate(rows, url));
+        }),
+    ),
+    http.get(
+        '*/api/admin/accounts/:id',
+        guarded(({ params }) =>
+            HttpResponse.json(
+                mockStore.detailAdminAccount(positive(String(params.id), 'id')),
+            ),
+        ),
+    ),
+    http.post(
+        '*/api/admin/accounts',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, [
+                'login_name',
+                'display_name',
+                'initial_password',
+                'teacher_id',
+                'roles',
+                'manager_scopes',
+                'must_change_password',
+            ]);
+            if (
+                typeof body.login_name !== 'string' ||
+                typeof body.display_name !== 'string' ||
+                typeof body.initial_password !== 'string'
+            ) {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'Cần login_name, display_name và initial_password hợp lệ.',
+                );
+            }
+            const teacherId =
+                body.teacher_id === undefined || body.teacher_id === null
+                    ? null
+                    : Number.isSafeInteger(body.teacher_id) &&
+                        Number(body.teacher_id) > 0
+                      ? Number(body.teacher_id)
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'teacher_id phải là số nguyên dương hoặc null.',
+                            );
+                        })();
+            const mustChangePassword =
+                body.must_change_password === undefined
+                    ? true
+                    : typeof body.must_change_password === 'boolean'
+                      ? body.must_change_password
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'must_change_password phải là boolean.',
+                            );
+                        })();
+            const payload: CreateAdminAccountRequest = {
+                login_name: body.login_name,
+                display_name: body.display_name,
+                initial_password: body.initial_password,
+                teacher_id: teacherId,
+                roles: parseRoleArray(body.roles),
+                manager_scopes:
+                    body.manager_scopes === undefined
+                        ? undefined
+                        : parseScopeInputArray(body.manager_scopes),
+                must_change_password: mustChangePassword,
+            };
+            const created = mockStore.createAdminAccount(payload);
+            return HttpResponse.json(created, {
+                status: 201,
+                headers: { Location: `/api/admin/accounts/${created.id}` },
+            });
+        }),
+    ),
+    http.put(
+        '*/api/admin/accounts/:id/roles',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['roles']);
+            return HttpResponse.json(
+                mockStore.updateAdminAccountRoles(
+                    positive(String(params.id), 'id'),
+                    parseRoleArray(body.roles),
+                ),
+            );
+        }),
+    ),
+    http.put(
+        '*/api/admin/accounts/:id/scopes',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['manager_scopes']);
+            return HttpResponse.json(
+                mockStore.updateAdminAccountScopes(
+                    positive(String(params.id), 'id'),
+                    parseScopeInputArray(body.manager_scopes),
+                ),
+            );
+        }),
+    ),
+    http.patch(
+        '*/api/admin/accounts/:id/status',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['status']);
+            if (!isAccountStatus(body.status)) {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'status phải là ACTIVE, LOCKED hoặc DISABLED.',
+                );
+            }
+            return HttpResponse.json(
+                mockStore.updateAdminAccountStatus(
+                    positive(String(params.id), 'id'),
+                    body.status,
+                ),
+            );
+        }),
+    ),
+    http.post(
+        '*/api/admin/accounts/:id/reset-password',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['new_password', 'must_change_password']);
+            if (typeof body.new_password !== 'string') {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'Cần new_password hợp lệ.',
+                );
+            }
+            const mustChange =
+                body.must_change_password === undefined
+                    ? true
+                    : typeof body.must_change_password === 'boolean'
+                      ? body.must_change_password
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'must_change_password phải là boolean.',
+                            );
+                        })();
+            return HttpResponse.json(
+                mockStore.resetAdminAccountPassword(
+                    positive(String(params.id), 'id'),
+                    body.new_password,
+                    mustChange,
+                ),
+            );
         }),
     ),
     http.get(

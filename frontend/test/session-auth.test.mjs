@@ -90,6 +90,8 @@ test('session feature, csrf module, and role/auth pages never import src/mocks o
         'src/features/session/use-session.ts',
         'src/features/session/session-context.tsx',
         'src/features/session/role-ui.tsx',
+        'src/features/session/account-security.ts',
+        'src/features/session/account-security-section.tsx',
         'src/pages/auth/login-page.tsx',
         'src/pages/access/forbidden-page.tsx',
         'src/pages/access/no-scope-page.tsx',
