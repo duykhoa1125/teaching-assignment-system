@@ -15,6 +15,7 @@ Danh sách này giữ các việc chưa làm khi lưu trữ kế hoạch cũ. Ng
 | P0 | Nghiệm thu build/tích hợp nhóm | Maven verify/CI và Docker test profile với mạng/cache đủ; logs JUnit trực tiếp không thay bằng chứng Maven thành công |
 | P1 | Quy tắc nghiệp vụ thực tế, tải năm | Evaluator hiện ILLUSTRATIVE_MVP_V1; annual thiếu giữ INSUFFICIENT_DATA. Chốt nguồn/quy tắc và thêm handler có kiểm thử, không chỉ bỏ nhãn demo |
 | P1 | PDF và phản hồi/restore mở rộng | Chỉ xuất từ kết quả còn phù hợp với lifecycle/revision/token; thống nhất quyền truy cập |
+| P1 | Xác minh OTP qua SMTP khi liên kết email | Đợt Auth hiện tại liên kết thẳng mọi email hợp lệ 1 lần duy nhất; bổ sung cấu hình SMTP và bước gửi/nhập mã OTP khi hoàn thiện triển khai thực tế |
 | Theo FE | CRUD pagination total và lỗi chuẩn hóa | Không phá mảng response cũ nếu chưa chốt phiên bản hợp đồng |
 
 ## Phần đã có, không giao lại như việc chưa làm

@@ -38,7 +38,7 @@ class EntitySchemaTest {
     @Test
     void jpaEntitiesMatchSqlColumns() throws Exception {
         assertEquals(20, TABLES.size());
-        String schema = Files.readString(Path.of("sql", "01_schema.sql"));
+        String schema = Files.readString(Path.of("src", "main", "resources", "db", "migration", "V1__initial_tass_schema.sql"));
         for (var entry : TABLES.entrySet()) {
             Class<?> type = entry.getKey();
             String table = entry.getValue();

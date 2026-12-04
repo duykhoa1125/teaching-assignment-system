@@ -48,8 +48,9 @@ class RoundReadinessPostgresTest {
         school=jdbc.queryForObject("INSERT INTO school(school_code,name,status) VALUES(?,'Readiness fixture','ACTIVE') RETURNING id",Long.class,key);
         year=jdbc.queryForObject("INSERT INTO academic_year(school_id,year_code,starts_on,ends_on) VALUES(?,'2026-2027','2026-08-01','2027-07-31') RETURNING id",Long.class,school);
         semester=jdbc.queryForObject("INSERT INTO semester(academic_year_id,semester_no,starts_on,ends_on) VALUES(?,1,'2026-08-01','2026-12-31') RETURNING id",Long.class,year);
-        actor=jdbc.queryForObject("INSERT INTO user_account(school_id,login_name,credential_hash,status) VALUES(?,?,'!TEST_NO_PASSWORD!','ACTIVE') RETURNING id",Long.class,school,key);
-        principal=()->key;
+        String loginName = key.toLowerCase(java.util.Locale.ROOT);
+        actor=jdbc.queryForObject("INSERT INTO user_account(school_id,login_name,credential_hash,status) VALUES(?,?,'!TEST_NO_PASSWORD!','ACTIVE') RETURNING id",Long.class,school,loginName);
+        principal=()->loginName;
         jdbc.update("INSERT INTO user_role(user_id,role_id) VALUES(?,1)",actor);
         jdbc.update("INSERT INTO manager_scope(user_id,grade_id,academic_year_id,valid_from,valid_to) VALUES(?,1,?,'2026-08-01','2027-07-31')",actor,year);
         long department=jdbc.queryForObject("INSERT INTO department(school_id,department_code,name,valid_from) VALUES(?,'RD','Readiness department','2026-08-01') RETURNING id",Long.class,school);

@@ -22,7 +22,8 @@ import vn.edu.tass.backend.exception.NotFoundException;
     "spring.datasource.driver-class-name=org.h2.Driver",
     "spring.datasource.username=sa",
     "spring.datasource.password=",
-    "spring.jpa.hibernate.ddl-auto=create-drop"
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.flyway.enabled=false"
 })
 class BackendContextTest {
     @Autowired ApplicationContext context;

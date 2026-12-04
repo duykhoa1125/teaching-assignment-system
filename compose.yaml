@@ -25,8 +25,6 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./backend/sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
       - ./infra/docker/db-healthcheck.sh:/opt/tass/db-healthcheck.sh:ro
     healthcheck: *database-check
     restart: unless-stopped
@@ -41,6 +39,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-tass}
       DB_USER: ${POSTGRES_USER:-tass}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env before starting}
+      FLYWAY_LOCATIONS: ${FLYWAY_LOCATIONS:-classpath:db/migration,classpath:db/seed}
       SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: "8080"
       SOLVER_CONCURRENT_RUNS: ${SOLVER_CONCURRENT_RUNS:-1}
@@ -85,8 +84,6 @@ services:
     tmpfs:
       - /var/lib/postgresql/data:rw,size=1g
     volumes:
-      - ./backend/sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./backend/sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
       - ./infra/docker/db-healthcheck.sh:/opt/tass/db-healthcheck.sh:ro
     healthcheck: *database-check
 

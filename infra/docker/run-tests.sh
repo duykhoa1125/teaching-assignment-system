@@ -4,7 +4,7 @@ cd /workspace
 mkdir -p /reports
 url="jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}"
 run_maven() {
-    mvn -B -ntp "$@" "-Dplan.test.url=$url" "-Dplan.test.user=$PGUSER" "-Dplan.test.password=$PGPASSWORD"
+    mvn -B -ntp "$@" "-Dplan.test.url=$url" "-Dplan.test.user=$PGUSER" "-Dplan.test.password=$PGPASSWORD" "-Dspring.flyway.locations=classpath:db/migration,classpath:db/seed"
 }
 save_reports() {
     stage=$1
@@ -30,8 +30,6 @@ save_reports restart
 # Legacy PostgreSQL CRUD expects a seed-sized database; isolate it from committed solver fixtures.
 crud_db="crud_verify_$(date -u +%Y%m%d%H%M%S)_$$"
 psql -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE $crud_db"
-psql -X -v ON_ERROR_STOP=1 -d "$crud_db" -f backend/sql/01_schema.sql
-psql -X -v ON_ERROR_STOP=1 -d "$crud_db" -f backend/sql/02_seed.sql
 run_maven -pl backend -am verify -Dtest=PostgresCrudIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false -Ddb.integration=true \
     "-Dspring.datasource.url=jdbc:postgresql://${PGHOST}:${PGPORT}/${crud_db}" \
     "-Dspring.datasource.username=$PGUSER" "-Dspring.datasource.password=$PGPASSWORD"
