@@ -36,7 +36,6 @@ public class TeachingDemandRequest {
     @Schema(allowableValues = {"ACTIVE", "INACTIVE"})
     private String status;
 
-    @NotNull
     @Positive
     private Long updatedBy;
 

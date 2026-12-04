@@ -2,6 +2,7 @@ package vn.edu.tass.backend.controller;
 
 import jakarta.validation.Valid;
 import java.security.Principal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import vn.edu.tass.backend.payload.dto.AssignmentMutationDto;
@@ -10,6 +11,7 @@ import vn.edu.tass.backend.service.PlanAssignmentService;
 
 @RestController
 @RequestMapping("/api/plan-versions/{id}/assignments")
+@PreAuthorize("@accessPolicy.canAccessPlan()")
 public class PlanAssignmentController {
     private final PlanAssignmentService assignments;
     public PlanAssignmentController(PlanAssignmentService assignments) { this.assignments=assignments; }

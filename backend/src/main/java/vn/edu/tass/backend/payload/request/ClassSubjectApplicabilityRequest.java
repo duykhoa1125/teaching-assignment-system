@@ -30,7 +30,6 @@ public class ClassSubjectApplicabilityRequest {
 
     private String reason;
 
-    @NotNull
     @Positive
     private Long updatedBy;
 

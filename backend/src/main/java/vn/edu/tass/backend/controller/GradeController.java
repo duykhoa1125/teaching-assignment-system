@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +28,7 @@ public class GradeController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<GradeDto> retrieveAllGrade(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "education_level_id", required = false) Long educationLevelId) {
@@ -35,22 +37,26 @@ public class GradeController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public GradeDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public ResponseEntity<GradeDto> createGrade(@Valid @RequestBody GradeRequest request) {
         GradeDto created = service.createGrade(request);
         return ResponseEntity.created(URI.create("/api/grades/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public GradeDto updateGrade(@PathVariable long id, @Valid @RequestBody GradeRequest request) {
         return service.updateGrade(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public ResponseEntity<Void> deleteGrade(@PathVariable long id) {
         service.deleteGrade(id);
         return ResponseEntity.noContent().build();

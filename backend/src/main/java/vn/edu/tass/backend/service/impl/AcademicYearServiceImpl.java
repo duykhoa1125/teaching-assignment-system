@@ -9,6 +9,7 @@ import vn.edu.tass.backend.mapper.AcademicYearMapper;
 import vn.edu.tass.backend.payload.dto.AcademicYearDto;
 import vn.edu.tass.backend.payload.request.AcademicYearRequest;
 import vn.edu.tass.backend.repository.AcademicYearRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.AcademicYearService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -29,6 +30,11 @@ public class AcademicYearServiceImpl implements AcademicYearService {
     @Transactional(readOnly = true)
     public List<AcademicYearDto> retrieveAllAcademicYear(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.equal("schoolId", schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -38,8 +44,9 @@ public class AcademicYearServiceImpl implements AcademicYearService {
     public List<AcademicYearDto> searchAcademicYear(int limit, int offset, Long schoolId) {
         CrudParameters.requirePage(limit, offset);
         InputSpecifications.requirePositive(schoolId, "school_id");
+        Long effectiveSchoolId = SecurityContextScope.currentSchoolId().orElse(schoolId);
         Specification<AcademicYear> filters = Specification.allOf(
-            InputSpecifications.equal("schoolId", schoolId));
+            InputSpecifications.equal("schoolId", effectiveSchoolId));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }

@@ -6,6 +6,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import vn.edu.tass.backend.payload.dto.PlanResultDto.*;
@@ -14,6 +15,7 @@ import vn.edu.tass.backend.service.PlanResultService;
 
 @RestController
 @RequestMapping("/api/plan-versions/{id}")
+@PreAuthorize("@accessPolicy.canAccessPlan()")
 public class PlanResultController {
     private final PlanResultService results;
     public PlanResultController(PlanResultService results) { this.results=results; }

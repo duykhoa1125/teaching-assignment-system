@@ -145,14 +145,18 @@ class InputDataApiTest {
         long department = create("departments", """
             {"school_id":1,"department_code":"MATH","name":"Math","valid_from":"2026-09-01","valid_to":"2026-12-31"}
             """);
-        create("departments", """
+        create(2L, "departments", """
             {"school_id":2,"department_code":"LIT","name":"Literature","valid_from":"2026-09-01"}
             """);
         mvc.perform(get("/api/departments").with(withAdmin()).param("school_id", "1").param("as_of", "2026-12-31"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(department))
             .andExpect(jsonPath("$.length()").value(1));
         mvc.perform(get("/api/departments").with(withAdmin()).param("as_of", "2027-01-01"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/departments").with(withAdmin(2L)).param("as_of", "2027-01-01"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/api/departments").with(withAdmin()).param("school_id", "2"))
+            .andExpect(status().isForbidden());
         mvc.perform(get("/api/departments").with(withAdmin()).param("school_id", "0"))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
         mvc.perform(post("/api/academic-years").with(withAdminCsrf()).contentType(MediaType.APPLICATION_JSON).content("""
@@ -204,10 +208,19 @@ class InputDataApiTest {
 
     @Test
     void listsFilterAndPageTeachersSubjectsClassesAndDemands() throws Exception {
+        long yearId = create("academic-years", """
+            {"school_id":1,"year_code":"2026-2027","starts_on":"2026-08-01","ends_on":"2027-07-31"}
+            """);
+        long semesterId = create("semesters", """
+            {"academic_year_id":%d,"semester_no":1,"starts_on":"2026-08-01","ends_on":"2026-12-31"}
+            """.formatted(yearId));
         long teacher = create("teachers", """
             {"school_id":1,"teacher_code":"GV-A","full_name":"Nguyen An"}
             """);
         create("teachers", """
+            {"school_id":1,"teacher_code":"GV-A2","full_name":"Pham Binh"}
+            """);
+        create(2L, "teachers", """
             {"school_id":2,"teacher_code":"GV-B","full_name":"Tran Binh"}
             """);
         mvc.perform(get("/api/teachers").with(withAdmin()).param("school_id", "1").param("q", "an"))
@@ -216,7 +229,7 @@ class InputDataApiTest {
         mvc.perform(get("/api/teachers").with(withAdmin()).param("school_id", "0"))
             .andExpect(status().isBadRequest());
         mvc.perform(get("/api/teachers").with(withAdmin()).param("limit", "1").param("offset", "1"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$[0].teacher_code").value("GV-B"));
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].teacher_code").value("GV-A2"));
 
         long subject = create("subjects", """
             {"subject_code":"MATH","name":"Toan","valid_from":"2026-09-01","valid_to":"2026-12-31"}
@@ -230,17 +243,17 @@ class InputDataApiTest {
             """)).andExpect(status().isBadRequest());
 
         long classId = create("classes", """
-            {"academic_year_id":1,"grade_id":1,"class_code":"10A","status":"ACTIVE"}
-            """);
+            {"academic_year_id":%d,"grade_id":1,"class_code":"10A","status":"ACTIVE"}
+            """.formatted(yearId));
         mvc.perform(get("/api/classes").with(withAdmin()).param("grade_id", "1").param("status", "ACTIVE"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(classId));
 
         long demand = create("teaching-demands", """
-            {"semester_id":1,"class_id":1,"subject_id":1,"periods_per_week":4.5,
+            {"semester_id":%d,"class_id":%d,"subject_id":%d,"periods_per_week":4.5,
             "status":"ACTIVE","updated_by":1,"demand_type":"STANDARD",
             "valid_from":"2026-09-01","valid_to":"2026-12-31","unit":"PERIOD_PER_WEEK"}
-            """);
-        mvc.perform(get("/api/teaching-demands").with(withAdmin()).param("semester_id", "1")
+            """.formatted(semesterId, classId, subject));
+        mvc.perform(get("/api/teaching-demands").with(withAdmin()).param("semester_id", String.valueOf(semesterId))
             .param("demand_type", "STANDARD").param("as_of", "2026-12-31"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(demand));
         mvc.perform(get("/api/teaching-demands").with(withAdmin()).param("as_of", "2027-01-01"))
@@ -249,57 +262,60 @@ class InputDataApiTest {
 
     @Test
     void maintainsWorkloadBasisHistoryAndDutyWithValidation() throws Exception {
+        long teacherId = create("teachers", """
+            {"school_id":1,"teacher_code":"GV-W1","full_name":"Nguyen Workload"}
+            """);
         long basis = create("teacher-workload-bases", """
-            {"teacher_id":1,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
+            {"teacher_id":%d,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
             "base_periods_per_week":19,"unit":"PERIOD_PER_WEEK","valid_from":"2026-09-01",
             "valid_to":"2026-12-31","profile_ref":"HR-1","verification_status":"PENDING"}
-            """);
-        mvc.perform(get("/api/teacher-workload-bases").with(withAdmin()).param("teacher_id", "1")
+            """.formatted(teacherId));
+        mvc.perform(get("/api/teacher-workload-bases").with(withAdmin()).param("teacher_id", String.valueOf(teacherId))
             .param("as_of", "2026-12-31"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(basis));
         mvc.perform(get("/api/teacher-workload-bases").with(withAdmin()).param("as_of", "2027-01-01"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         mvc.perform(put("/api/teacher-workload-bases/" + basis).with(withAdminCsrf())
             .contentType(MediaType.APPLICATION_JSON).content("""
-            {"teacher_id":1,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
+            {"teacher_id":%d,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
             "base_periods_per_week":17,"unit":"PERIOD_PER_WEEK","valid_from":"2026-09-01",
             "valid_to":"2026-12-31","profile_ref":"HR-2","verification_status":"PENDING"}
-            """)).andExpect(status().isOk()).andExpect(jsonPath("$.profile_ref").value("HR-2"));
+            """.formatted(teacherId))).andExpect(status().isOk()).andExpect(jsonPath("$.profile_ref").value("HR-2"));
         mvc.perform(post("/api/teacher-workload-bases").with(withAdminCsrf()).contentType(MediaType.APPLICATION_JSON).content("""
-            {"teacher_id":1,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
+            {"teacher_id":%d,"semester_id":1,"education_level_id":1,"position_code":"TEACHER",
             "base_periods_per_week":19,"unit":"HOURS","valid_from":"2026-09-01",
             "valid_to":"2026-12-31","profile_ref":"HR","verification_status":"PENDING"}
-            """)).andExpect(status().isBadRequest());
+            """.formatted(teacherId))).andExpect(status().isBadRequest());
 
         long history = create("teaching-histories", """
-            {"teacher_id":1,"academic_year_id":1,"semester_id":1,"class_id":1,
+            {"teacher_id":%d,"academic_year_id":1,"semester_id":1,"class_id":1,
             "subject_id":1,"taught_from":"2026-09-01","taught_to":"2026-12-31",
             "source_kind":"EXTERNAL_RECORD","evidence_ref":"HR-1",
             "verification_status":"PENDING","recorded_by":1}
-            """);
-        mvc.perform(get("/api/teaching-histories").with(withAdmin()).param("teacher_id", "1")
+            """.formatted(teacherId));
+        mvc.perform(get("/api/teaching-histories").with(withAdmin()).param("teacher_id", String.valueOf(teacherId))
             .param("as_of", "2026-10-01"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(history));
         mvc.perform(post("/api/teaching-histories").with(withAdminCsrf()).contentType(MediaType.APPLICATION_JSON).content("""
-            {"teacher_id":1,"academic_year_id":1,"semester_id":1,"class_id":1,
+            {"teacher_id":%d,"academic_year_id":1,"semester_id":1,"class_id":1,
             "subject_id":1,"taught_from":"2026-09-01","taught_to":"2026-12-31",
             "source_kind":"EXTERNAL_RECORD","evidence_ref":"HR-1",
             "verification_status":"VERIFIED","recorded_by":1}
-            """)).andExpect(status().isBadRequest());
+            """.formatted(teacherId))).andExpect(status().isBadRequest());
 
         long duty = create("teacher-duties", """
-            {"teacher_id":1,"semester_id":1,"rule_definition_id":1,"duty_type":"HOMEROOM",
+            {"teacher_id":%d,"semester_id":1,"rule_definition_id":1,"duty_type":"HOMEROOM",
             "class_id":1,"scope_description":"10A","valid_from":"2026-09-01",
             "reduction_value":2.5,"verification_status":"PENDING","payment_status":"UNPAID"}
-            """);
-        mvc.perform(get("/api/teacher-duties").with(withAdmin()).param("teacher_id", "1")
+            """.formatted(teacherId));
+        mvc.perform(get("/api/teacher-duties").with(withAdmin()).param("teacher_id", String.valueOf(teacherId))
             .param("as_of", "2026-10-01"))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(duty));
         mvc.perform(post("/api/teacher-duties").with(withAdminCsrf()).contentType(MediaType.APPLICATION_JSON).content("""
-            {"teacher_id":1,"semester_id":1,"rule_definition_id":1,"duty_type":"HOMEROOM",
+            {"teacher_id":%d,"semester_id":1,"rule_definition_id":1,"duty_type":"HOMEROOM",
             "scope_description":"10A","valid_from":"2026-09-01",
             "verification_status":"PENDING","payment_status":"UNPAID"}
-            """)).andExpect(status().isBadRequest());
+            """.formatted(teacherId))).andExpect(status().isBadRequest());
 
         for (String path : new String[]{"teacher-workload-bases/" + basis,
                 "teaching-histories/" + history, "teacher-duties/" + duty}) {
@@ -309,7 +325,11 @@ class InputDataApiTest {
     }
 
     private long create(String resource, String body) throws Exception {
-        String response = mvc.perform(post("/api/" + resource).with(withAdminCsrf())
+        return create(1L, resource, body);
+    }
+
+    private long create(long schoolId, String resource, String body) throws Exception {
+        String response = mvc.perform(post("/api/" + resource).with(withAdminCsrf(schoolId))
                 .contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         JsonNode node = json.readTree(response);

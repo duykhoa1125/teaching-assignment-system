@@ -10,6 +10,7 @@ import vn.edu.tass.backend.mapper.TeacherDutyMapper;
 import vn.edu.tass.backend.payload.dto.TeacherDutyDto;
 import vn.edu.tass.backend.payload.request.TeacherDutyRequest;
 import vn.edu.tass.backend.repository.TeacherDutyRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.TeacherDutyService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -30,6 +31,11 @@ public class TeacherDutyServiceImpl implements TeacherDutyService {
     @Transactional(readOnly = true)
     public List<TeacherDutyDto> retrieveAllTeacherDuty(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byTeacherSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
     }
 
@@ -44,7 +50,8 @@ public class TeacherDutyServiceImpl implements TeacherDutyService {
             InputSpecifications.equal("semesterId", semesterId),
             InputSpecifications.equal("dutyType", InputSpecifications.optionalText(dutyType, "duty_type")),
             InputSpecifications.equal("verificationStatus", InputSpecifications.optionalText(verificationStatus, "verification_status")),
-            InputSpecifications.activeOn("validFrom", "validTo", asOf));
+            InputSpecifications.activeOn("validFrom", "validTo", asOf),
+            InputSpecifications.byTeacherSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
     }
 
@@ -57,17 +64,35 @@ public class TeacherDutyServiceImpl implements TeacherDutyService {
     @Override
     @Transactional
     public TeacherDutyDto createTeacherDuty(TeacherDutyRequest request) {
-        InputRecordRules.validate(request);
-        return mapper.toDto(repository.saveAndFlush(mapper.toEntity(request)));
+        Long verifiedBy = SecurityContextScope.resolveVerifiedActor(request.getVerificationStatus(), request.getVerifiedBy(), null);
+        validateDuty(request, verifiedBy);
+        TeacherDuty entity = mapper.toEntity(request);
+        entity.setVerifiedBy(verifiedBy);
+        return mapper.toDto(repository.saveAndFlush(entity));
     }
 
     @Override
     @Transactional
     public TeacherDutyDto updateTeacherDuty(long id, TeacherDutyRequest request) {
-        InputRecordRules.validate(request);
+        Long verifiedBy = SecurityContextScope.resolveVerifiedActor(request.getVerificationStatus(), request.getVerifiedBy(), null);
+        validateDuty(request, verifiedBy);
         TeacherDuty entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setVerifiedBy(verifiedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
+    }
+
+    private static void validateDuty(TeacherDutyRequest request, Long verifiedBy) {
+        if (request.getValidTo() != null) {
+            InputRecordRules.dates(request.getValidFrom(), request.getValidTo(), "valid_from", "valid_to");
+        }
+        InputRecordRules.nonnegativePeriod(request.getReductionValue(), "reduction_value");
+        if ("HOMEROOM".equals(request.getDutyType()) && request.getClassId() == null) {
+            throw new vn.edu.tass.backend.exception.BadRequestException("HOMEROOM duty requires class_id");
+        }
+        if ("VERIFIED".equals(request.getVerificationStatus()) && verifiedBy == null) {
+            throw new vn.edu.tass.backend.exception.BadRequestException("VERIFIED duty requires verified_by");
+        }
     }
 
     @Override

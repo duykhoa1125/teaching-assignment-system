@@ -10,6 +10,7 @@ import vn.edu.tass.backend.mapper.DepartmentMapper;
 import vn.edu.tass.backend.payload.dto.DepartmentDto;
 import vn.edu.tass.backend.payload.request.DepartmentRequest;
 import vn.edu.tass.backend.repository.DepartmentRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.DepartmentService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -30,6 +31,11 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Transactional(readOnly = true)
     public List<DepartmentDto> retrieveAllDepartment(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.equal("schoolId", schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -39,8 +45,9 @@ public class DepartmentServiceImpl implements DepartmentService {
     public List<DepartmentDto> searchDepartment(int limit, int offset, Long schoolId, LocalDate asOf) {
         CrudParameters.requirePage(limit, offset);
         InputSpecifications.requirePositive(schoolId, "school_id");
+        Long effectiveSchoolId = SecurityContextScope.currentSchoolId().orElse(schoolId);
         Specification<Department> filters = Specification.allOf(
-            InputSpecifications.equal("schoolId", schoolId),
+            InputSpecifications.equal("schoolId", effectiveSchoolId),
             InputSpecifications.activeOn("validFrom", "validTo", asOf));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();

@@ -12,11 +12,15 @@ public final class TestSecuritySupport {
     private TestSecuritySupport() {}
 
     public static Authentication adminAuth() {
+        return adminAuth(1L);
+    }
+
+    public static Authentication adminAuth(long schoolId) {
         TassUserPrincipal principal = new TassUserPrincipal(
             1L,
-            1L,
+            schoolId,
             null,
-            "test.admin",
+            "test.admin." + schoolId,
             null,
             false,
             false,
@@ -30,12 +34,20 @@ public final class TestSecuritySupport {
     }
 
     public static RequestPostProcessor withAdmin() {
-        return SecurityMockMvcRequestPostProcessors.authentication(adminAuth());
+        return withAdmin(1L);
+    }
+
+    public static RequestPostProcessor withAdmin(long schoolId) {
+        return SecurityMockMvcRequestPostProcessors.authentication(adminAuth(schoolId));
     }
 
     public static RequestPostProcessor withAdminCsrf() {
+        return withAdminCsrf(1L);
+    }
+
+    public static RequestPostProcessor withAdminCsrf(long schoolId) {
         return request -> {
-            SecurityMockMvcRequestPostProcessors.authentication(adminAuth()).postProcessRequest(request);
+            SecurityMockMvcRequestPostProcessors.authentication(adminAuth(schoolId)).postProcessRequest(request);
             SecurityMockMvcRequestPostProcessors.csrf().postProcessRequest(request);
             return request;
         };

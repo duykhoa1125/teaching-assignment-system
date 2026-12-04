@@ -9,6 +9,7 @@ import vn.edu.tass.backend.mapper.RoundSubjectScopeMapper;
 import vn.edu.tass.backend.payload.dto.RoundSubjectScopeDto;
 import vn.edu.tass.backend.payload.request.RoundSubjectScopeRequest;
 import vn.edu.tass.backend.repository.RoundSubjectScopeRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.RoundSubjectScopeService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -29,6 +30,11 @@ public class RoundSubjectScopeServiceImpl implements RoundSubjectScopeService {
     @Transactional(readOnly = true)
     public List<RoundSubjectScopeDto> retrieveAllRoundSubjectScope(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byRoundSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -43,7 +49,8 @@ public class RoundSubjectScopeServiceImpl implements RoundSubjectScopeService {
         Specification<RoundSubjectScope> filters = Specification.allOf(
             InputSpecifications.equal("roundId", roundId),
             InputSpecifications.equal("gradeId", gradeId),
-            InputSpecifications.equal("subjectId", subjectId));
+            InputSpecifications.equal("subjectId", subjectId),
+            InputSpecifications.byRoundSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -57,17 +64,21 @@ public class RoundSubjectScopeServiceImpl implements RoundSubjectScopeService {
     @Override
     @Transactional
     public RoundSubjectScopeDto createRoundSubjectScope(RoundSubjectScopeRequest request) {
-        InputRecordRules.confirmation(request.getConfirmedBy(), request.getConfirmedAt(), "scope confirmation");
+        Long confirmedBy = SecurityContextScope.resolveOptionalActor(request.getConfirmedBy(), request.getConfirmedAt());
+        InputRecordRules.confirmation(confirmedBy, request.getConfirmedAt(), "scope confirmation");
         RoundSubjectScope entity = mapper.toEntity(request);
+        entity.setConfirmedBy(confirmedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 
     @Override
     @Transactional
     public RoundSubjectScopeDto updateRoundSubjectScope(long id, RoundSubjectScopeRequest request) {
-        InputRecordRules.confirmation(request.getConfirmedBy(), request.getConfirmedAt(), "scope confirmation");
+        Long confirmedBy = SecurityContextScope.resolveOptionalActor(request.getConfirmedBy(), request.getConfirmedAt());
+        InputRecordRules.confirmation(confirmedBy, request.getConfirmedAt(), "scope confirmation");
         RoundSubjectScope entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setConfirmedBy(confirmedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 

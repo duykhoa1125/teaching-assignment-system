@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +28,7 @@ public class SemesterController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<SemesterDto> retrieveAllSemester(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "academic_year_id", required = false) Long academicYearId) {
@@ -35,22 +37,26 @@ public class SemesterController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadSemester(#id)")
     public SemesterDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteSemesterRequest(#request)")
     public ResponseEntity<SemesterDto> createSemester(@Valid @RequestBody SemesterRequest request) {
         SemesterDto created = service.createSemester(request);
         return ResponseEntity.created(URI.create("/api/semesters/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteSemester(#id) and @accessPolicy.canWriteSemesterRequest(#request)")
     public SemesterDto updateSemester(@PathVariable long id, @Valid @RequestBody SemesterRequest request) {
         return service.updateSemester(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteSemester(#id)")
     public ResponseEntity<Void> deleteSemester(@PathVariable long id) {
         service.deleteSemester(id);
         return ResponseEntity.noContent().build();

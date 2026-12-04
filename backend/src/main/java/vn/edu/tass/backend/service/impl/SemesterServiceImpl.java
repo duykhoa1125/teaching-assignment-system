@@ -9,6 +9,7 @@ import vn.edu.tass.backend.mapper.SemesterMapper;
 import vn.edu.tass.backend.payload.dto.SemesterDto;
 import vn.edu.tass.backend.payload.request.SemesterRequest;
 import vn.edu.tass.backend.repository.SemesterRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.SemesterService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -29,6 +30,11 @@ public class SemesterServiceImpl implements SemesterService {
     @Transactional(readOnly = true)
     public List<SemesterDto> retrieveAllSemester(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byAcademicYearSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -39,7 +45,8 @@ public class SemesterServiceImpl implements SemesterService {
         CrudParameters.requirePage(limit, offset);
         InputSpecifications.requirePositive(academicYearId, "academic_year_id");
         Specification<Semester> filters = Specification.allOf(
-            InputSpecifications.equal("academicYearId", academicYearId));
+            InputSpecifications.equal("academicYearId", academicYearId),
+            InputSpecifications.byAcademicYearSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }

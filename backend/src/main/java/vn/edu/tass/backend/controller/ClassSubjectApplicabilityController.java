@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +28,7 @@ public class ClassSubjectApplicabilityController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadRoundPrep()")
     public List<ClassSubjectApplicabilityDto> retrieveAllClassSubjectApplicability(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "scope_id", required = false) Long scopeId,
@@ -37,22 +39,26 @@ public class ClassSubjectApplicabilityController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadClassSubjectApplicability(#id)")
     public ClassSubjectApplicabilityDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteClassSubjectApplicabilityRequest(#request)")
     public ResponseEntity<ClassSubjectApplicabilityDto> createClassSubjectApplicability(@Valid @RequestBody ClassSubjectApplicabilityRequest request) {
         ClassSubjectApplicabilityDto created = service.createClassSubjectApplicability(request);
         return ResponseEntity.created(URI.create("/api/class-subject-applicabilities/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteClassSubjectApplicability(#id) and @accessPolicy.canWriteClassSubjectApplicabilityRequest(#request)")
     public ClassSubjectApplicabilityDto updateClassSubjectApplicability(@PathVariable long id, @Valid @RequestBody ClassSubjectApplicabilityRequest request) {
         return service.updateClassSubjectApplicability(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteClassSubjectApplicability(#id)")
     public ResponseEntity<Void> deleteClassSubjectApplicability(@PathVariable long id) {
         service.deleteClassSubjectApplicability(id);
         return ResponseEntity.noContent().build();

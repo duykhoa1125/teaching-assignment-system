@@ -77,8 +77,9 @@ class PostgresCrudIntegrationTest {
             assertNotNull(value(created, "sourceUpdatedAt"));
         }
 
-        assertEquals(id, ((Number) value(fetchOne(resource, id), "id")).longValue());
-        assertTrue(list(resource).stream()
+        long scopeSchoolId = resource.equals("schools") ? id : 1L;
+        assertEquals(id, ((Number) value(fetchOne(scopeSchoolId, resource, id), "id")).longValue());
+        assertTrue(list(scopeSchoolId, resource).stream()
             .anyMatch(row -> ((Number) value(row, "id")).longValue() == id));
 
         Map.Entry<String, Object> change = update(resource);
@@ -86,7 +87,7 @@ class PostgresCrudIntegrationTest {
         if (resource.equals("round-subject-scopes")) {
             body.put("confirmed_at", "2026-10-01T09:00:00+07:00");
         }
-        Object updated = replace(resource, id, body);
+        Object updated = replace(scopeSchoolId, resource, id, body);
         Object expected = change.getValue();
         Object actual = value(updated, camelCase(change.getKey()));
         if (expected instanceof Number) {
@@ -101,8 +102,8 @@ class PostgresCrudIntegrationTest {
             assertNotEquals(value(created, "sourceRevisionToken"), value(updated, "sourceRevisionToken"));
         }
 
-        mvc.perform(delete("/api/" + resource + "/" + id).with(withAdminCsrf())).andExpect(status().isNoContent());
-        mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin())).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/" + resource + "/" + id).with(withAdminCsrf(scopeSchoolId))).andExpect(status().isNoContent());
+        mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin(scopeSchoolId))).andExpect(status().isNotFound());
     }
 
     private static Stream<String> resources() { return RESOURCES.stream(); }
@@ -119,7 +120,7 @@ class PostgresCrudIntegrationTest {
         Map<String, Object> createdEmployment = create("teacher-employments", employment);
         assertEquals("ON_LEAVE", value(createdEmployment, "employmentStatus"));
         employment.put("employment_status", "INACTIVE");
-        assertEquals("INACTIVE", value(replace("teacher-employments",
+        assertEquals("INACTIVE", value(replace(1L, "teacher-employments",
             ((Number) value(createdEmployment, "id")).longValue(), employment), "employmentStatus"));
 
         Map<String, Object> qualification = new HashMap<>(body("teaching-qualifications"));
@@ -134,21 +135,21 @@ class PostgresCrudIntegrationTest {
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
-    private Map<String, Object> replace(String resource, long id, Map<String, Object> body) throws Exception {
-        String response = mvc.perform(put("/api/" + resource + "/" + id).with(withAdminCsrf())
+    private Map<String, Object> replace(long schoolId, String resource, long id, Map<String, Object> body) throws Exception {
+        String response = mvc.perform(put("/api/" + resource + "/" + id).with(withAdminCsrf(schoolId))
                 .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsBytes(body)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
-    private Map<String, Object> fetchOne(String resource, long id) throws Exception {
-        String response = mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin()))
+    private Map<String, Object> fetchOne(long schoolId, String resource, long id) throws Exception {
+        String response = mvc.perform(get("/api/" + resource + "/" + id).with(withAdmin(schoolId)))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }
 
-    private List<Map<String, Object>> list(String resource) throws Exception {
-        String response = mvc.perform(get("/api/" + resource).with(withAdmin()).param("limit", "100"))
+    private List<Map<String, Object>> list(long schoolId, String resource) throws Exception {
+        String response = mvc.perform(get("/api/" + resource).with(withAdmin(schoolId)).param("limit", "100"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JSON.readValue(response, new TypeReference<>() {});
     }

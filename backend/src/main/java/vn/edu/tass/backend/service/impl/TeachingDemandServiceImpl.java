@@ -12,6 +12,7 @@ import vn.edu.tass.backend.mapper.TeachingDemandMapper;
 import vn.edu.tass.backend.payload.dto.TeachingDemandDto;
 import vn.edu.tass.backend.payload.request.TeachingDemandRequest;
 import vn.edu.tass.backend.repository.TeachingDemandRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.TeachingDemandService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -32,6 +33,11 @@ public class TeachingDemandServiceImpl implements TeachingDemandService {
     @Transactional(readOnly = true)
     public List<TeachingDemandDto> retrieveAllTeachingDemand(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.bySemesterSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -51,7 +57,8 @@ public class TeachingDemandServiceImpl implements TeachingDemandService {
             InputSpecifications.equal("subjectId", subjectId),
             InputSpecifications.equal("demandType", InputSpecifications.optionalText(demandType, "demand_type")),
             InputSpecifications.equal("status", statusFilter),
-            InputSpecifications.activeOn("validFrom", "validTo", asOf));
+            InputSpecifications.activeOn("validFrom", "validTo", asOf),
+            InputSpecifications.bySemesterSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -65,17 +72,21 @@ public class TeachingDemandServiceImpl implements TeachingDemandService {
     @Override
     @Transactional
     public TeachingDemandDto createTeachingDemand(TeachingDemandRequest request) {
+        Long updatedBy = SecurityContextScope.resolveRequiredActor(request.getUpdatedBy());
         validate(request);
         TeachingDemand entity = mapper.toEntity(request);
+        entity.setUpdatedBy(updatedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 
     @Override
     @Transactional
     public TeachingDemandDto updateTeachingDemand(long id, TeachingDemandRequest request) {
+        Long updatedBy = SecurityContextScope.resolveRequiredActor(request.getUpdatedBy());
         validate(request);
         TeachingDemand entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setUpdatedBy(updatedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 

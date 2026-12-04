@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class TeachingQualificationController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<TeachingQualificationDto> retrieveAllTeachingQualification(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "teacher_id", required = false) Long teacherId,
@@ -40,22 +42,26 @@ public class TeachingQualificationController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadTeachingQualification(#id)")
     public TeachingQualificationDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteTeachingQualificationRequest(#request)")
     public ResponseEntity<TeachingQualificationDto> createTeachingQualification(@Valid @RequestBody TeachingQualificationRequest request) {
         TeachingQualificationDto created = service.createTeachingQualification(request);
         return ResponseEntity.created(URI.create("/api/teaching-qualifications/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeachingQualification(#id) and @accessPolicy.canWriteTeachingQualificationRequest(#request)")
     public TeachingQualificationDto updateTeachingQualification(@PathVariable long id, @Valid @RequestBody TeachingQualificationRequest request) {
         return service.updateTeachingQualification(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeachingQualification(#id)")
     public ResponseEntity<Void> deleteTeachingQualification(@PathVariable long id) {
         service.deleteTeachingQualification(id);
         return ResponseEntity.noContent().build();

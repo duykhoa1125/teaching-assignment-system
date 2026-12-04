@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.security.Principal;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import vn.edu.tass.backend.payload.dto.SolverRunDto;
@@ -12,6 +13,7 @@ import vn.edu.tass.backend.solver.SolverRunCoordinator;
 
 @RestController
 @RequestMapping("/api")
+@PreAuthorize("@accessPolicy.canAccessPlan()")
 public class SolverRunController {
     private final SolverRunCoordinator runs;
     public SolverRunController(SolverRunCoordinator runs) { this.runs=runs; }

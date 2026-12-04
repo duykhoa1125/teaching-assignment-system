@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class TeachingExperienceController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<TeachingExperienceDto> retrieveAllTeachingExperience(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "teacher_id", required = false) Long teacherId,
@@ -40,22 +42,26 @@ public class TeachingExperienceController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadTeachingExperience(#id)")
     public TeachingExperienceDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteTeachingExperienceRequest(#request)")
     public ResponseEntity<TeachingExperienceDto> createTeachingExperience(@Valid @RequestBody TeachingExperienceRequest request) {
         TeachingExperienceDto created = service.createTeachingExperience(request);
         return ResponseEntity.created(URI.create("/api/teaching-experiences/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeachingExperience(#id) and @accessPolicy.canWriteTeachingExperienceRequest(#request)")
     public TeachingExperienceDto updateTeachingExperience(@PathVariable long id, @Valid @RequestBody TeachingExperienceRequest request) {
         return service.updateTeachingExperience(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteTeachingExperience(#id)")
     public ResponseEntity<Void> deleteTeachingExperience(@PathVariable long id) {
         service.deleteTeachingExperience(id);
         return ResponseEntity.noContent().build();

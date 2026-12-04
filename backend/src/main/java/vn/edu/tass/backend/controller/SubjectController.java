@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class SubjectController {
     }
 
     @GetMapping
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public List<SubjectDto> retrieveAllSubject(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "subject_code", required = false) String subjectCode,
@@ -38,22 +40,26 @@ public class SubjectController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
     public SubjectDto retrieveById(@PathVariable long id) {
         return service.retrieveById(id);
     }
 
     @PostMapping
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public ResponseEntity<SubjectDto> createSubject(@Valid @RequestBody SubjectRequest request) {
         SubjectDto created = service.createSubject(request);
         return ResponseEntity.created(URI.create("/api/subjects/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public SubjectDto updateSubject(@PathVariable long id, @Valid @RequestBody SubjectRequest request) {
         return service.updateSubject(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@accessPolicy.canWriteCatalog()")
     public ResponseEntity<Void> deleteSubject(@PathVariable long id) {
         service.deleteSubject(id);
         return ResponseEntity.noContent().build();

@@ -12,6 +12,7 @@ import vn.edu.tass.backend.mapper.TeachingExperienceMapper;
 import vn.edu.tass.backend.payload.dto.TeachingExperienceDto;
 import vn.edu.tass.backend.payload.request.TeachingExperienceRequest;
 import vn.edu.tass.backend.repository.TeachingExperienceRepository;
+import vn.edu.tass.backend.security.SecurityContextScope;
 import vn.edu.tass.backend.service.TeachingExperienceService;
 import vn.edu.tass.backend.utils.CrudParameters;
 import vn.edu.tass.backend.utils.InputSpecifications;
@@ -31,6 +32,11 @@ public class TeachingExperienceServiceImpl implements TeachingExperienceService 
     @Transactional(readOnly = true)
     public List<TeachingExperienceDto> retrieveAllTeachingExperience(int limit, int offset) {
         CrudParameters.requirePage(limit, offset);
+        Long schoolId = SecurityContextScope.currentSchoolId().orElse(null);
+        if (schoolId != null) {
+            return repository.findAll(Specification.allOf(InputSpecifications.byTeacherSchool(schoolId)),
+                new OffsetLimitPageable(limit, offset)).stream().map(mapper::toDto).toList();
+        }
         return repository.findAll(new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -47,7 +53,8 @@ public class TeachingExperienceServiceImpl implements TeachingExperienceService 
             InputSpecifications.equal("subjectId", subjectId),
             InputSpecifications.equal("gradeId", gradeId),
             InputSpecifications.equal("experienceStatus", InputSpecifications.optionalText(experienceStatus, "experience_status")),
-            InputSpecifications.equal("asOfDate", asOfDate));
+            InputSpecifications.equal("asOfDate", asOfDate),
+            InputSpecifications.byTeacherSchool(SecurityContextScope.currentSchoolId().orElse(null)));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }
@@ -61,17 +68,25 @@ public class TeachingExperienceServiceImpl implements TeachingExperienceService 
     @Override
     @Transactional
     public TeachingExperienceDto createTeachingExperience(TeachingExperienceRequest request) {
-        validate(request);
+        Long recordedBy = SecurityContextScope.resolveRequiredActor(request.getRecordedBy());
+        Long verifiedBy = SecurityContextScope.resolveOptionalActor(request.getVerifiedBy(), request.getVerifiedAt());
+        validate(request, verifiedBy);
         TeachingExperience entity = mapper.toEntity(request);
+        entity.setRecordedBy(recordedBy);
+        entity.setVerifiedBy(verifiedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 
     @Override
     @Transactional
     public TeachingExperienceDto updateTeachingExperience(long id, TeachingExperienceRequest request) {
-        validate(request);
+        Long recordedBy = SecurityContextScope.resolveRequiredActor(request.getRecordedBy());
+        Long verifiedBy = SecurityContextScope.resolveOptionalActor(request.getVerifiedBy(), request.getVerifiedAt());
+        validate(request, verifiedBy);
         TeachingExperience entity = find(id);
         mapper.applyRequest(request, entity);
+        entity.setRecordedBy(recordedBy);
+        entity.setVerifiedBy(verifiedBy);
         return mapper.toDto(repository.saveAndFlush(entity));
     }
 
@@ -88,7 +103,7 @@ public class TeachingExperienceServiceImpl implements TeachingExperienceService 
             .orElseThrow(() -> new vn.edu.tass.backend.exception.NotFoundException("teaching_experience id=" + id + " does not exist"));
     }
 
-    private static void validate(TeachingExperienceRequest request) {
+    private static void validate(TeachingExperienceRequest request, Long verifiedBy) {
         BigDecimal years = request.getYearsOfExperience();
         String status = request.getExperienceStatus();
         boolean valid = switch (status == null ? "" : status) {
@@ -100,7 +115,7 @@ public class TeachingExperienceServiceImpl implements TeachingExperienceService 
         if (!valid || years != null && years.compareTo(new BigDecimal("1000")) >= 0) {
             throw new BadRequestException("experience_status and years_of_experience are inconsistent");
         }
-        if (!"UNKNOWN".equals(status) && (request.getVerifiedBy() == null
+        if (!"UNKNOWN".equals(status) && (verifiedBy == null
                 || request.getVerifiedAt() == null || request.getEvidenceRef() == null
                 || request.getEvidenceRef().isBlank())) {
             throw new BadRequestException("known experience requires verified_by, verified_at and evidence_ref");
