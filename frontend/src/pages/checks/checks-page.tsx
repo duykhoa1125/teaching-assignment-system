@@ -44,6 +44,15 @@ type SeverityTab = 'ALL' | ReadinessSeverity;
 type ChecksTab = 'validation' | 'readiness';
 type ValidationFilter = 'ALL' | 'VIOLATION' | 'INSUFFICIENT_DATA' | 'PASS';
 
+function formatReadinessOptionLabel(code: string, name: string): string {
+    const trimmedName = name.trim();
+    const trimmedCode = code.trim();
+    if (!trimmedCode) return trimmedName;
+    if (!trimmedName) return trimmedCode;
+    if (trimmedName.startsWith(trimmedCode)) return trimmedName;
+    return `${trimmedCode} · ${trimmedName}`;
+}
+
 export function ChecksPage() {
     const toast = useToast();
     const { contextId, activeContext } = useSession();
@@ -680,7 +689,7 @@ export function ChecksPage() {
                             ) : null}
                         </div>
                         <div className="panel-body">
-                            <div className="mvp-filter">
+                            <div className="mvp-filter results-readiness-selects">
                                 <Select
                                     id="checks-config-select"
                                     name="optimization_config_id"
@@ -695,7 +704,10 @@ export function ChecksPage() {
                                     </option>
                                     {configOptions.map((opt) => (
                                         <option key={opt.id} value={opt.id}>
-                                            {opt.code} · {opt.name}
+                                            {formatReadinessOptionLabel(
+                                                opt.code,
+                                                opt.name,
+                                            )}
                                         </option>
                                     ))}
                                 </Select>
@@ -713,7 +725,10 @@ export function ChecksPage() {
                                     </option>
                                     {ruleOptions.map((opt) => (
                                         <option key={opt.id} value={opt.id}>
-                                            {opt.code} · {opt.name}
+                                            {formatReadinessOptionLabel(
+                                                opt.code,
+                                                opt.name,
+                                            )}
                                         </option>
                                     ))}
                                 </Select>

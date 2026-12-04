@@ -156,8 +156,11 @@
     flex-wrap: nowrap;
 }
 
-.tableActionCell {
+:global(.data-table) th.tableActionCell,
+:global(.data-table) td.tableActionCell {
     text-align: right;
+    width: 1%;
+    white-space: nowrap;
 }
 
 .mvpForm {
