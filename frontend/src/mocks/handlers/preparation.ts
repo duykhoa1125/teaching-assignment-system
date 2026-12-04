@@ -414,6 +414,7 @@ const ROUND_STATUSES: readonly AssignmentRoundStatus[] = [
     'PREPARING',
     'DRAFT',
     'ACTIVE',
+    'IN_PROGRESS',
     'CLOSED',
     'ARCHIVED',
 ];

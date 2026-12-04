@@ -3,6 +3,7 @@ import {
     emitUnauthorized,
     ensureCsrfToken,
     readCsrfToken,
+    refreshCsrfToken,
 } from './csrf.ts';
 
 const API_BASE_URL = '/api';
@@ -61,9 +62,11 @@ export function parseSolverRunLocation(location: string | null): number | null {
 }
 
 /** Network and abort errors remain native errors so callers can distinguish them. */
-export async function apiRequestWithMeta<T>(
+async function executeApiRequest<T>(
     path: string,
-    options: RequestOptions = {},
+    options: RequestOptions,
+    overrideCsrfToken: string | null,
+    retriedCsrf: boolean,
 ): Promise<ApiResponseMeta<T>> {
     if (
         !path.startsWith('/') ||
@@ -85,17 +88,21 @@ export async function apiRequestWithMeta<T>(
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
     if (json !== undefined) headers.set('Content-Type', 'application/json');
-    if (MUTATING_METHODS.has(method) && !headers.has('X-XSRF-TOKEN')) {
-        let csrfToken = readCsrfToken();
-        if (
-            !csrfToken &&
-            typeof document !== 'undefined' &&
-            path !== '/auth/csrf'
-        ) {
-            csrfToken = await ensureCsrfToken(init.signal);
-        }
-        if (csrfToken) {
-            headers.set('X-XSRF-TOKEN', csrfToken);
+    if (MUTATING_METHODS.has(method)) {
+        if (overrideCsrfToken) {
+            headers.set('X-XSRF-TOKEN', overrideCsrfToken);
+        } else if (!headers.has('X-XSRF-TOKEN')) {
+            let csrfToken = readCsrfToken();
+            if (
+                !csrfToken &&
+                typeof document !== 'undefined' &&
+                path !== '/auth/csrf'
+            ) {
+                csrfToken = await ensureCsrfToken(init.signal);
+            }
+            if (csrfToken) {
+                headers.set('X-XSRF-TOKEN', csrfToken);
+            }
         }
     }
     const response = await fetch(
@@ -108,7 +115,12 @@ export async function apiRequestWithMeta<T>(
             body: json === undefined ? undefined : JSON.stringify(json),
         },
     );
-    if (response.ok && (path === '/auth/login' || path === '/auth/logout')) {
+    if (
+        response.ok &&
+        (path === '/auth/login' ||
+            path === '/auth/logout' ||
+            path === '/auth/change-password')
+    ) {
         clearCachedCsrfToken();
     }
     const location = response.headers.get('Location');
@@ -144,6 +156,17 @@ export async function apiRequestWithMeta<T>(
                 : `Yêu cầu thất bại (HTTP ${response.status}).`;
         if (response.status === 403 && errorCode === 'CSRF_INVALID') {
             clearCachedCsrfToken();
+            if (
+                !retriedCsrf &&
+                MUTATING_METHODS.has(method) &&
+                path !== '/auth/csrf' &&
+                typeof document !== 'undefined'
+            ) {
+                const refreshed = await refreshCsrfToken(init.signal);
+                if (refreshed) {
+                    return executeApiRequest<T>(path, options, refreshed, true);
+                }
+            }
         }
         if (
             response.status === 401 &&
@@ -174,6 +197,13 @@ export async function apiRequestWithMeta<T>(
             'Máy chủ chưa trả về dữ liệu JSON.',
         );
     return { data: payload as T, status: response.status, location };
+}
+
+export async function apiRequestWithMeta<T>(
+    path: string,
+    options: RequestOptions = {},
+): Promise<ApiResponseMeta<T>> {
+    return executeApiRequest<T>(path, options, null, false);
 }
 
 export async function apiRequest<T>(

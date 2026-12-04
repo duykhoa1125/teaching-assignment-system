@@ -56,13 +56,10 @@ export function clearCachedCsrfToken(): void {
     cachedCsrfToken = null;
 }
 
-export async function ensureCsrfToken(
+export async function refreshCsrfToken(
     signal?: AbortSignal | null,
 ): Promise<string | null> {
-    const existing = readCsrfToken();
-    if (existing) {
-        return existing;
-    }
+    clearCachedCsrfToken();
     if (inflightCsrfRequest) {
         return inflightCsrfRequest;
     }
@@ -93,4 +90,14 @@ export async function ensureCsrfToken(
         }
     })();
     return inflightCsrfRequest;
+}
+
+export async function ensureCsrfToken(
+    signal?: AbortSignal | null,
+): Promise<string | null> {
+    const existing = readCsrfToken();
+    if (existing) {
+        return existing;
+    }
+    return refreshCsrfToken(signal);
 }

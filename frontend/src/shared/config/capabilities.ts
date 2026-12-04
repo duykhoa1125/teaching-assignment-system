@@ -16,18 +16,28 @@ export interface AppCapabilities {
     readonly planWorkspaceBundle: boolean;
 }
 
-export function resolveRuntimeDataSource(): DataSourceMode {
+export type RuntimeEnvLike = {
+    DEV?: boolean;
+    MODE?: string;
+    VITE_DATA_SOURCE?: string;
+};
+
+export function resolveRuntimeDataSource(
+    envOverride?: RuntimeEnvLike,
+): DataSourceMode {
     const env =
-        typeof import.meta !== 'undefined' && import.meta.env
-            ? import.meta.env
-            : undefined;
+        envOverride ??
+        (typeof import.meta !== 'undefined' && import.meta.env
+            ? (import.meta.env as RuntimeEnvLike)
+            : undefined);
     if (!env) return 'api';
+    const command = env.DEV ? 'serve' : 'build';
     const mode = typeof env.MODE === 'string' ? env.MODE : 'production';
     const configured =
         typeof env.VITE_DATA_SOURCE === 'string'
             ? env.VITE_DATA_SOURCE
             : undefined;
-    return resolveDataSource('build', mode, configured);
+    return resolveDataSource(command, mode, configured);
 }
 
 export function createAppCapabilities(

@@ -35,6 +35,7 @@ export const ROUND_STATUS_LABELS: Record<AssignmentRoundStatus, string> = {
     PREPARING: 'Đang chuẩn bị',
     DRAFT: 'Bản nháp',
     ACTIVE: 'Đang mở',
+    IN_PROGRESS: 'Đang phân công',
     CLOSED: 'Đã đóng',
     ARCHIVED: 'Lưu trữ',
 };
@@ -389,9 +390,14 @@ export function validateAssignmentRoundForm(input: {
     else if (code.length > 50)
         errors.round_code = 'Mã đợt phân công không quá 50 ký tự.';
     if (
-        !['PREPARING', 'DRAFT', 'ACTIVE', 'CLOSED', 'ARCHIVED'].includes(
-            input.status,
-        )
+        ![
+            'PREPARING',
+            'DRAFT',
+            'ACTIVE',
+            'IN_PROGRESS',
+            'CLOSED',
+            'ARCHIVED',
+        ].includes(input.status)
     ) {
         errors.status = 'Trạng thái đợt không hợp lệ.';
     }

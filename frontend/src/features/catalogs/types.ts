@@ -92,11 +92,7 @@ export type SubjectFilters = {
 };
 
 export type AssignmentRoundStatus =
-    | 'PREPARING'
-    | 'DRAFT'
-    | 'ACTIVE'
-    | 'CLOSED'
-    | 'ARCHIVED';
+    'PREPARING' | 'DRAFT' | 'ACTIVE' | 'IN_PROGRESS' | 'CLOSED' | 'ARCHIVED';
 
 export type AssignmentRound = {
     id: number;

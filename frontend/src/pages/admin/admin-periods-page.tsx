@@ -383,7 +383,7 @@ export function AdminPeriodsPage() {
     };
 
     const roundTone = (status: AssignmentRoundStatus) => {
-        if (status === 'ACTIVE') return '';
+        if (status === 'ACTIVE' || status === 'IN_PROGRESS') return '';
         if (status === 'DRAFT' || status === 'PREPARING') return 'amber';
         return 'gray';
     };
@@ -734,6 +734,9 @@ export function AdminPeriodsPage() {
                         </option>
                         <option value="DRAFT">Bản nháp (DRAFT)</option>
                         <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                        <option value="IN_PROGRESS">
+                            Đang phân công (IN_PROGRESS)
+                        </option>
                         <option value="CLOSED">Đã đóng (CLOSED)</option>
                         <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
                     </Select>
@@ -977,6 +980,9 @@ export function AdminPeriodsPage() {
                             </option>
                             <option value="DRAFT">Bản nháp (DRAFT)</option>
                             <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                            <option value="IN_PROGRESS">
+                                Đang phân công (IN_PROGRESS)
+                            </option>
                             <option value="CLOSED">Đã đóng (CLOSED)</option>
                             <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
                         </SelectField>
