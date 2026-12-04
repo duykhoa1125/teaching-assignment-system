@@ -1,8 +1,23 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
+import {
+    clearCachedCsrfToken,
+    subscribeUnauthorized,
+} from '../src/shared/api/csrf.ts';
 import { ApiError, apiRequest } from '../src/shared/api/http.ts';
 
-afterEach(() => mock.restoreAll());
+const hadDocument = 'document' in globalThis;
+const previousDocument = globalThis.document;
+
+afterEach(() => {
+    mock.restoreAll();
+    clearCachedCsrfToken();
+    if (hadDocument) {
+        globalThis.document = previousDocument;
+    } else {
+        delete globalThis.document;
+    }
+});
 
 test('encodes filters while keeping false and zero; omits absent filters', async () => {
     const fetchMock = mock.method(globalThis, 'fetch', async () =>
@@ -209,4 +224,67 @@ test('rejects external or ambiguous API paths before making a request', async ()
         await assert.rejects(apiRequest(path), TypeError);
     }
     assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test('attaches X-XSRF-TOKEN from cookie on mutating requests without refetching /auth/csrf', async () => {
+    globalThis.document = { cookie: 'foo=bar; XSRF-TOKEN=cookie-token-123' };
+    const fetchMock = mock.method(globalThis, 'fetch', async () =>
+        Response.json({ ok: true }),
+    );
+    await apiRequest('/teachers', {
+        method: 'POST',
+        json: { school_id: 1, teacher_code: 'GV01', full_name: 'An' },
+    });
+    assert.equal(fetchMock.mock.callCount(), 1);
+    const [, options] = fetchMock.mock.calls[0].arguments;
+    assert.equal(options.headers.get('x-xsrf-token'), 'cookie-token-123');
+});
+
+test('fetches /api/auth/csrf automatically in browser context when cookie is absent', async () => {
+    globalThis.document = { cookie: '' };
+    const calls = [];
+    mock.method(globalThis, 'fetch', async (url, options) => {
+        calls.push({ url, options });
+        if (url === '/api/auth/csrf') {
+            return Response.json({
+                header_name: 'X-XSRF-TOKEN',
+                parameter_name: '_csrf',
+                token: 'fetched-csrf-456',
+            });
+        }
+        return Response.json({ user_id: 1 });
+    });
+    await apiRequest('/auth/select-role', {
+        method: 'POST',
+        json: { role_code: 'ADMINISTRATOR' },
+    });
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].url, '/api/auth/csrf');
+    assert.equal(calls[1].url, '/api/auth/select-role');
+    assert.equal(
+        calls[1].options.headers.get('x-xsrf-token'),
+        'fetched-csrf-456',
+    );
+});
+
+test('notifies unauthorized subscribers on 401 SESSION_EXPIRED from non-auth API calls', async () => {
+    const received = [];
+    const unsubscribe = subscribeUnauthorized((notice) => received.push(notice));
+    mock.method(globalThis, 'fetch', async () =>
+        Response.json(
+            {
+                error: 'Unauthorized',
+                code: 'SESSION_EXPIRED',
+                message: 'Phiên đăng nhập đã hết hạn.',
+            },
+            { status: 401 },
+        ),
+    );
+    await assert.rejects(apiRequest('/teachers'), {
+        status: 401,
+        code: 'SESSION_EXPIRED',
+    });
+    unsubscribe();
+    assert.equal(received.length, 1);
+    assert.equal(received[0].code, 'SESSION_EXPIRED');
 });

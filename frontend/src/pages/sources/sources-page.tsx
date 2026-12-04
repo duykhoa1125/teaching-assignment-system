@@ -117,7 +117,7 @@ export function SourcesPage() {
     }
 
     const { sources, aliases, canonical_options: options } = sourcesQuery.data;
-    const actorName = account?.name ?? 'Lê Hải An';
+    const actorName = account?.display_name ?? 'Lê Hải An';
 
     const aliasCanonicalList =
         aliasKind === 'TEACHER'

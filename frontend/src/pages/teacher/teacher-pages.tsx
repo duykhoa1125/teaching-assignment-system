@@ -125,7 +125,7 @@ function TeacherPersonalGuard({
     const { isMockMode, contextId, account } = useSession();
     const query = useTeacherPersonalQuery(
         contextId,
-        account?.teacherId,
+        account?.teacher_id,
         isMockMode,
         releaseId,
     );
@@ -149,7 +149,7 @@ function TeacherPersonalGuard({
         );
     }
 
-    if (account?.teacherId === undefined) {
+    if (account?.teacher_id === null || account?.teacher_id === undefined) {
         return <NoScopePage />;
     }
 
@@ -590,7 +590,7 @@ export function TeacherFeedbackPage() {
                     try {
                         await submitMutation.mutateAsync({
                             context_id: contextId,
-                            teacher_id: account?.teacherId ?? teacher.id,
+                            teacher_id: account?.teacher_id ?? teacher.id,
                             release_id: releaseId ?? data.selected_release_id,
                             type,
                             title: title.trim(),

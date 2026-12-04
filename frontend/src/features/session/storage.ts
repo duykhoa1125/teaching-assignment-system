@@ -2,7 +2,7 @@ import { clearActiveToasts } from '../../shared/ui/toast-bus.ts';
 import { isAuthRole } from './roles.ts';
 import type { MockSessionRecord } from './types.ts';
 
-export const AUTH_STORAGE_KEY = 'tass-demo-session-v1';
+export const AUTH_STORAGE_KEY = 'tass-session-meta-v2';
 export const CONTEXT_STORAGE_KEY = 'tass-demo-context-v1';
 
 const DEFAULT_CONTEXT_ID = 'hk1';
@@ -24,16 +24,18 @@ export function readStoredSession(): MockSessionRecord | null {
         const parsed = JSON.parse(raw) as Record<string, unknown> | null;
         if (
             !parsed ||
-            typeof parsed.accountId !== 'string' ||
-            !isAuthRole(parsed.role) ||
+            typeof parsed.userId !== 'number' ||
+            !Number.isSafeInteger(parsed.userId) ||
+            parsed.userId <= 0 ||
+            !isAuthRole(parsed.activeRole) ||
             typeof parsed.lastActivity !== 'number' ||
             !Number.isFinite(parsed.lastActivity)
         ) {
             return null;
         }
         return {
-            accountId: parsed.accountId,
-            role: parsed.role,
+            userId: parsed.userId,
+            activeRole: parsed.activeRole,
             lastActivity: parsed.lastActivity,
         };
     } catch {

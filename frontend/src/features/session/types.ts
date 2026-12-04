@@ -1,28 +1,53 @@
 import type { OverviewTeacherLoad } from '@/features/overview/types';
 import type { WorkspaceContext } from '@/features/workspace/types';
 
-export type AuthRole = 'admin' | 'manager' | 'teacher';
+export type AuthRole = 'ADMINISTRATOR' | 'ACADEMIC_MANAGER' | 'TEACHER';
 
-export type AccountStatus = 'active' | 'locked';
+export type AccountStatus = 'ACTIVE' | 'LOCKED' | 'DISABLED';
 
-export type AuthAccount = {
-    id: string;
-    login: string;
-    name: string;
-    roles: AuthRole[];
-    status: AccountStatus;
-    school: string | null;
-    portraitId?: 'manager' | number;
-    teacherId?: number;
-    grades?: string[];
-    from?: string;
-    to?: string;
+export type ManagerScope = {
+    id: number;
+    grade_id: number;
+    grade_code: string;
+    grade_name: string;
+    academic_year_id: number;
+    year_code: string;
+    valid_from: string;
+    valid_to: string | null;
 };
 
+export type AuthSessionResponse = {
+    user_id: number;
+    school_id: number;
+    teacher_id: number | null;
+    login_name: string;
+    email: string | null;
+    email_linked: boolean;
+    email_linked_at: string | null;
+    can_change_username: boolean;
+    username_changed_at: string | null;
+    can_change_password: boolean;
+    display_name: string;
+    status: AccountStatus;
+    must_change_password: boolean;
+    password_updated_at: string | null;
+    roles: AuthRole[];
+    active_role: AuthRole;
+    manager_scopes: ManagerScope[];
+};
+
+export type AuthAccount = AuthSessionResponse;
+
 export type MockSessionRecord = {
-    accountId: string;
-    role: AuthRole;
+    userId: number;
+    activeRole: AuthRole;
     lastActivity: number;
+};
+
+export type CsrfTokenResponse = {
+    header_name: string;
+    parameter_name: string;
+    token: string;
 };
 
 export type LoginRequest = {
@@ -30,25 +55,21 @@ export type LoginRequest = {
     password: string;
 };
 
-export type LoginResponse =
-    | {
-          status: 'authenticated';
-          account: AuthAccount;
-          session: MockSessionRecord;
-      }
-    | {
-          status: 'choose_role';
-          account: AuthAccount;
-      }
-    | {
-          status: 'locked';
-          account: AuthAccount;
-      };
+export type SelectRoleRequest = {
+    role_code: AuthRole;
+};
 
-export type SessionInfoResponse = {
-    account: AuthAccount;
-    role: AuthRole;
-    contexts: WorkspaceContext[];
+export type LinkEmailRequest = {
+    email: string;
+};
+
+export type ChangeUsernameRequest = {
+    new_username: string;
+};
+
+export type ChangePasswordRequest = {
+    current_password: string;
+    new_password: string;
 };
 
 export type AdminAuditPreview = {
@@ -138,3 +159,5 @@ export type ForbiddenTarget = {
     requestedRole?: AuthRole | null;
     targetPath?: string | null;
 };
+
+export type WorkspaceContextList = WorkspaceContext[];

@@ -99,7 +99,7 @@ export function HistoryPage() {
     }
 
     const gov = govQuery.data;
-    const actorName = account?.name ?? 'Nguyễn Minh Khoa';
+    const actorName = account?.display_name ?? 'Nguyễn Minh Khoa';
     const orderedSnapshots = gov.snapshots.slice().reverse();
 
     async function handleSaveSnapshot() {

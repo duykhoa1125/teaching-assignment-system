@@ -7,6 +7,7 @@ import {
     activeHomePath,
     AUTH_IDLE_MS,
     evaluateRouteAccess,
+    hasSchoolScope,
     inferRoleForPath,
     isSessionRecordValid,
     resolveGuardedPageTitle,
@@ -78,8 +79,9 @@ after(() => {
     }
 });
 
-test('session feature and role/auth pages never import src/mocks or lucide-react', () => {
+test('session feature, csrf module, and role/auth pages never import src/mocks or lucide-react', () => {
     const files = [
+        'src/shared/api/csrf.ts',
         'src/features/session/types.ts',
         'src/features/session/roles.ts',
         'src/features/session/storage.ts',
@@ -111,44 +113,49 @@ test('session feature and role/auth pages never import src/mocks or lucide-react
     }
 });
 
-test('session role routing helpers enforce role boundaries, scope, and search destinations', () => {
-    assert.equal(roleAllowsPath('admin', '/admin'), true);
-    assert.equal(roleAllowsPath('admin', '/admin/accounts'), true);
-    assert.equal(roleAllowsPath('admin', '/admin/access'), true);
-    assert.equal(roleAllowsPath('admin', '/'), false);
-    assert.equal(roleAllowsPath('admin', '/teacher'), false);
-    assert.equal(roleAllowsPath('admin', '/settings'), true);
+test('session role routing helpers enforce canonical role boundaries, scope, and search destinations', () => {
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/admin'), true);
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/admin/accounts'), true);
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/admin/access'), true);
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/'), false);
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/teacher'), false);
+    assert.equal(roleAllowsPath('ADMINISTRATOR', '/settings'), true);
 
-    assert.equal(roleAllowsPath('manager', '/'), true);
-    assert.equal(roleAllowsPath('manager', '/teachers'), true);
-    assert.equal(roleAllowsPath('manager', '/assignment'), true);
-    assert.equal(roleAllowsPath('manager', '/admin/accounts'), false);
-    assert.equal(roleAllowsPath('manager', '/teacher'), false);
-    assert.equal(roleAllowsPath('manager', '/settings'), true);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/'), true);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/teachers'), true);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/assignment'), true);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/admin/accounts'), false);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/teacher'), false);
+    assert.equal(roleAllowsPath('ACADEMIC_MANAGER', '/settings'), true);
 
-    assert.equal(roleAllowsPath('teacher', '/teacher'), true);
-    assert.equal(roleAllowsPath('teacher', '/teacher/load'), true);
-    assert.equal(roleAllowsPath('teacher', '/teacher/feedback'), true);
-    assert.equal(roleAllowsPath('teacher', '/teachers'), false);
-    assert.equal(roleAllowsPath('teacher', '/admin'), false);
-    assert.equal(roleAllowsPath('teacher', '/settings'), true);
+    assert.equal(roleAllowsPath('TEACHER', '/teacher'), true);
+    assert.equal(roleAllowsPath('TEACHER', '/teacher/load'), true);
+    assert.equal(roleAllowsPath('TEACHER', '/teacher/feedback'), true);
+    assert.equal(roleAllowsPath('TEACHER', '/teachers'), false);
+    assert.equal(roleAllowsPath('TEACHER', '/admin'), false);
+    assert.equal(roleAllowsPath('TEACHER', '/settings'), true);
 
-    assert.equal(inferRoleForPath('/admin/accounts'), 'admin');
-    assert.equal(inferRoleForPath('/teachers'), 'manager');
-    assert.equal(inferRoleForPath('/teacher/load'), 'teacher');
+    assert.equal(inferRoleForPath('/admin/accounts'), 'ADMINISTRATOR');
+    assert.equal(inferRoleForPath('/teachers'), 'ACADEMIC_MANAGER');
+    assert.equal(inferRoleForPath('/teacher/load'), 'TEACHER');
     assert.equal(inferRoleForPath('/unknown-route'), null);
 
-    assert.equal(activeHomePath({ school: 'anhoa' }, 'admin'), '/admin');
-    assert.equal(activeHomePath({ school: 'anhoa' }, 'manager'), '/');
-    assert.equal(activeHomePath({ school: 'anhoa' }, 'teacher'), '/teacher');
-    assert.equal(activeHomePath({ school: null }, 'manager'), '/no-scope');
+    assert.equal(hasSchoolScope({ school_id: 1 }), true);
+    assert.equal(hasSchoolScope({ school_id: 0 }), false);
+    assert.equal(activeHomePath({ school_id: 1 }, 'ADMINISTRATOR'), '/admin');
+    assert.equal(activeHomePath({ school_id: 1 }, 'ACADEMIC_MANAGER'), '/');
+    assert.equal(activeHomePath({ school_id: 1 }, 'TEACHER'), '/teacher');
+    assert.equal(
+        activeHomePath({ school_id: 0 }, 'ACADEMIC_MANAGER'),
+        '/no-scope',
+    );
 
-    const unscopedDest = roleSearchDestinations('manager', false);
+    const unscopedDest = roleSearchDestinations('ACADEMIC_MANAGER', false);
     assert.deepEqual(
         unscopedDest.map((d) => d.path),
         ['/settings'],
     );
-    const adminDest = roleSearchDestinations('admin', true);
+    const adminDest = roleSearchDestinations('ADMINISTRATOR', true);
     assert.equal(
         adminDest.some((d) => d.path === '/admin/accounts'),
         true,
@@ -162,31 +169,34 @@ test('session role routing helpers enforce role boundaries, scope, and search de
         false,
     );
 
-    assert.deepEqual(evaluateRouteAccess('/teachers', 'teacher', true, true), {
+    assert.deepEqual(evaluateRouteAccess('/teachers', 'TEACHER', true), {
         status: 'forbidden',
         requestedTitle: 'Hồ sơ & năng lực',
-        requiredRole: 'manager',
+        requiredRole: 'ACADEMIC_MANAGER',
     });
-    assert.deepEqual(evaluateRouteAccess('/teachers', 'manager', false, true), {
-        status: 'no-scope',
-    });
-    assert.deepEqual(evaluateRouteAccess('/dev/ui', 'teacher', false, true), {
+    assert.deepEqual(
+        evaluateRouteAccess('/teachers', 'ACADEMIC_MANAGER', false),
+        {
+            status: 'no-scope',
+        },
+    );
+    assert.deepEqual(evaluateRouteAccess('/dev/ui', 'TEACHER', false), {
         status: 'allow',
     });
     assert.equal(
-        resolveGuardedPageTitle('/teachers', 'teacher', true, true),
+        resolveGuardedPageTitle('/teachers', 'TEACHER', true),
         'Không đủ quyền truy cập',
     );
     assert.equal(
-        resolveGuardedPageTitle('/teachers', 'manager', false, true),
+        resolveGuardedPageTitle('/teachers', 'ACADEMIC_MANAGER', false),
         'Chưa có phạm vi truy cập',
     );
     assert.equal(
-        resolveGuardedPageTitle('/settings', 'manager', false, true),
+        resolveGuardedPageTitle('/settings', 'ACADEMIC_MANAGER', false),
         'Hồ sơ & cài đặt',
     );
     assert.equal(
-        resolveGuardedPageTitle('/dev/ui', 'teacher', false, true),
+        resolveGuardedPageTitle('/dev/ui', 'TEACHER', false),
         'Thư viện giao diện',
     );
 });
@@ -205,20 +215,35 @@ test('clearActiveToasts notifies subscribers and fires on resetMockClientSession
     assert.equal(clears, 2);
 });
 
-test('isSessionRecordValid checks status, assigned roles, idle window, and validity dates', () => {
+test('isSessionRecordValid checks canonical status, assigned roles, and idle window', () => {
     const now = Date.UTC(2026, 9, 15, 10, 0, 0);
     const activeAccount = {
-        id: 'manager',
-        login: 'quanly@tass.demo',
-        name: 'Nguyễn Minh Khoa',
-        roles: ['manager'],
-        status: 'active',
-        school: 'anhoa',
+        user_id: 2,
+        school_id: 1,
+        teacher_id: null,
+        login_name: 'quanly@tass.demo',
+        email: null,
+        email_linked: false,
+        email_linked_at: null,
+        can_change_username: true,
+        username_changed_at: null,
+        can_change_password: false,
+        display_name: 'Nguyễn Minh Khoa',
+        status: 'ACTIVE',
+        must_change_password: false,
+        password_updated_at: null,
+        roles: ['ACADEMIC_MANAGER'],
+        active_role: 'ACADEMIC_MANAGER',
+        manager_scopes: [],
     };
 
     assert.equal(
         isSessionRecordValid(
-            { accountId: 'manager', role: 'manager', lastActivity: now - 1000 },
+            {
+                userId: 2,
+                activeRole: 'ACADEMIC_MANAGER',
+                lastActivity: now - 1000,
+            },
             activeAccount,
             now,
         ),
@@ -227,8 +252,8 @@ test('isSessionRecordValid checks status, assigned roles, idle window, and valid
     assert.equal(
         isSessionRecordValid(
             {
-                accountId: 'manager',
-                role: 'manager',
+                userId: 2,
+                activeRole: 'ACADEMIC_MANAGER',
                 lastActivity: now - AUTH_IDLE_MS,
             },
             activeAccount,
@@ -238,7 +263,7 @@ test('isSessionRecordValid checks status, assigned roles, idle window, and valid
     );
     assert.equal(
         isSessionRecordValid(
-            { accountId: 'manager', role: 'admin', lastActivity: now },
+            { userId: 2, activeRole: 'ADMINISTRATOR', lastActivity: now },
             activeAccount,
             now,
         ),
@@ -246,29 +271,21 @@ test('isSessionRecordValid checks status, assigned roles, idle window, and valid
     );
     assert.equal(
         isSessionRecordValid(
-            { accountId: 'manager', role: 'manager', lastActivity: now },
-            { ...activeAccount, status: 'locked' },
-            now,
-        ),
-        false,
-    );
-    assert.equal(
-        isSessionRecordValid(
-            { accountId: 'manager', role: 'manager', lastActivity: now },
-            { ...activeAccount, from: '2026-10-20' },
+            { userId: 2, activeRole: 'ACADEMIC_MANAGER', lastActivity: now },
+            { ...activeAccount, status: 'LOCKED' },
             now,
         ),
         false,
     );
 });
 
-test('session storage roundtrips session, contextId, and mock reset subscription', () => {
+test('session storage roundtrips canonical session meta, contextId, and mock reset subscription', () => {
     assert.equal(readStoredSession(), null);
     assert.equal(readStoredContextId(), 'hk1');
 
     const record = {
-        accountId: 'dual',
-        role: 'admin',
+        userId: 4,
+        activeRole: 'ADMINISTRATOR',
         lastActivity: 1700000000000,
     };
     assert.equal(writeStoredSession(record), true);
@@ -277,7 +294,6 @@ test('session storage roundtrips session, contextId, and mock reset subscription
     assert.equal(writeStoredContextId('thcs-demo'), true);
     assert.equal(readStoredContextId(), 'thcs-demo');
 
-    // Invalid contextId falls back cleanly.
     globalThis.window.sessionStorage.setItem(
         'tass-demo-context-v1',
         'invalid-ctx',
@@ -300,9 +316,20 @@ test('session storage roundtrips session, contextId, and mock reset subscription
     unsubscribe();
 });
 
-test('MSW mock auth, session, admin, and teacher handlers honor contracts and scenarios', async () => {
-    // 1. Wrong password -> 401
-    const badLogin = await fetch(`${base}/mock/auth/login`, {
+test('MSW canonical auth, session, admin, and teacher handlers honor contracts and scenarios', async () => {
+    // 0. CSRF token
+    const csrfRes = await fetch(`${base}/auth/csrf`);
+    assert.equal(csrfRes.status, 200);
+    const csrfBody = await csrfRes.json();
+    assert.equal(csrfBody.header_name, 'X-XSRF-TOKEN');
+    assert.ok(csrfBody.token);
+
+    // 1. Unauthenticated session -> 401
+    const anonSession = await fetch(`${base}/auth/session`);
+    assert.equal(anonSession.status, 401);
+
+    // 2. Wrong password -> 401 INVALID_CREDENTIALS
+    const badLogin = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -311,9 +338,10 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
         }),
     });
     assert.equal(badLogin.status, 401);
+    assert.equal((await badLogin.json()).code, 'INVALID_CREDENTIALS');
 
-    // 2. Manager login -> authenticated
-    const managerLogin = await fetch(`${base}/mock/auth/login`, {
+    // 3. Manager login -> AuthSessionResponse
+    const managerLogin = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -323,12 +351,11 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
     });
     assert.equal(managerLogin.status, 200);
     const managerBody = await managerLogin.json();
-    assert.equal(managerBody.status, 'authenticated');
-    assert.equal(managerBody.session.accountId, 'manager');
-    assert.equal(managerBody.session.role, 'manager');
+    assert.equal(managerBody.user_id, 2);
+    assert.equal(managerBody.active_role, 'ACADEMIC_MANAGER');
 
-    // 3. Dual-role login -> choose_role -> select-role
-    const dualLogin = await fetch(`${base}/mock/auth/login`, {
+    // 4. Dual-role login -> defaults to ADMINISTRATOR, then select-role switches to ACADEMIC_MANAGER
+    const dualLogin = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -338,29 +365,35 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
     });
     assert.equal(dualLogin.status, 200);
     const dualBody = await dualLogin.json();
-    assert.equal(dualBody.status, 'choose_role');
-    assert.deepEqual(dualBody.account.roles, ['admin', 'manager']);
+    assert.deepEqual(dualBody.roles, ['ADMINISTRATOR', 'ACADEMIC_MANAGER']);
+    assert.equal(dualBody.active_role, 'ADMINISTRATOR');
 
-    const selectAdmin = await fetch(`${base}/mock/auth/select-role`, {
+    const selectManager = await fetch(`${base}/auth/select-role`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId: 'dual', role: 'admin' }),
+        body: JSON.stringify({ role_code: 'ACADEMIC_MANAGER' }),
     });
-    assert.equal(selectAdmin.status, 200);
-    const selectAdminBody = await selectAdmin.json();
-    assert.equal(selectAdminBody.status, 'authenticated');
-    assert.equal(selectAdminBody.session.role, 'admin');
+    assert.equal(selectManager.status, 200);
+    assert.equal((await selectManager.json()).active_role, 'ACADEMIC_MANAGER');
 
-    // Unassigned role -> 403
-    const forbiddenSelect = await fetch(`${base}/mock/auth/select-role`, {
+    // Session endpoint reflects selected role
+    const currentSession = await fetch(`${base}/auth/session`);
+    assert.equal(currentSession.status, 200);
+    const sessionBody = await currentSession.json();
+    assert.equal(sessionBody.user_id, 4);
+    assert.equal(sessionBody.active_role, 'ACADEMIC_MANAGER');
+
+    // Unassigned role -> 403 ROLE_NOT_ASSIGNED
+    const forbiddenSelect = await fetch(`${base}/auth/select-role`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId: 'teacher', role: 'admin' }),
+        body: JSON.stringify({ role_code: 'TEACHER' }),
     });
     assert.equal(forbiddenSelect.status, 403);
+    assert.equal((await forbiddenSelect.json()).code, 'ROLE_NOT_ASSIGNED');
 
-    // 4. Locked login -> 200 status locked; session check -> 401
-    const lockedLogin = await fetch(`${base}/mock/auth/login`, {
+    // 5. Locked login -> 403 ACCOUNT_LOCKED
+    const lockedLogin = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -368,24 +401,10 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
-    assert.equal(lockedLogin.status, 200);
-    assert.equal((await lockedLogin.json()).status, 'locked');
+    assert.equal(lockedLogin.status, 403);
+    assert.equal((await lockedLogin.json()).code, 'ACCOUNT_LOCKED');
 
-    const lockedSession = await fetch(
-        `${base}/mock/session?account_id=locked&role=teacher&context_id=hk1`,
-    );
-    assert.equal(lockedSession.status, 401);
-
-    // 5. Valid session validation
-    const validSession = await fetch(
-        `${base}/mock/session?account_id=manager&role=manager&context_id=hk1`,
-    );
-    assert.equal(validSession.status, 200);
-    const validSessionBody = await validSession.json();
-    assert.equal(validSessionBody.account.id, 'manager');
-    assert.equal(validSessionBody.contexts.length, 3);
-
-    // 6. Admin overview
+    // 6. Admin overview counts canonical roles
     const adminOverview = await fetch(
         `${base}/mock/admin/overview?context_id=hk1`,
     );
@@ -395,6 +414,7 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
     assert.equal(adminBody.stats.accounts_total, 7);
     assert.equal(adminBody.stats.accounts_active, 6);
     assert.equal(adminBody.stats.accounts_locked, 1);
+    assert.equal(adminBody.role_counts.ADMINISTRATOR, 2);
 
     // 7. Teacher IDs match the directory/snapshot, scoped to the correct school.
     const missingTeacherHk1 = await fetch(
@@ -411,15 +431,16 @@ test('MSW mock auth, session, admin, and teacher handlers honor contracts and sc
     assert.equal(thcsBody.teacher.id, 201);
     assert.equal(thcsBody.context_id, 'thcs-demo');
 
-    // 8. Logout -> 204
-    const logoutRes = await fetch(`${base}/mock/auth/logout`, {
+    // 8. Logout -> 204 and clears active mock session
+    const logoutRes = await fetch(`${base}/auth/logout`, {
         method: 'POST',
     });
     assert.equal(logoutRes.status, 204);
+    assert.equal((await fetch(`${base}/auth/session`)).status, 401);
 
     // 9. Scenario unavailable -> 503
     mockStore.setScenario('unavailable');
-    const errRes = await fetch(`${base}/mock/auth/login`, {
+    const errRes = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

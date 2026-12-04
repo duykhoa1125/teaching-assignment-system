@@ -3,7 +3,11 @@ import {
     type NavigationItem,
 } from '../../app/layouts/navigation.ts';
 import type { PrototypeIconName } from '../../shared/ui/prototype-glyphs.ts';
-import type { AuthAccount, AuthRole, MockSessionRecord } from './types.ts';
+import type {
+    AuthAccount,
+    AuthRole,
+    MockSessionRecord,
+} from './types.ts';
 
 export const AUTH_IDLE_MS = 30 * 60 * 1000;
 export const AUTH_TOUCH_THROTTLE_MS = 15_000;
@@ -38,7 +42,7 @@ const teacherNav: NavigationItem[] = [
 ];
 
 export const roleDefinitions: Record<AuthRole, RoleDefinition> = {
-    admin: {
+    ADMINISTRATOR: {
         name: 'Administrator',
         label: 'Quản trị viên',
         space: 'Không gian quản trị',
@@ -47,7 +51,7 @@ export const roleDefinitions: Record<AuthRole, RoleDefinition> = {
         description: 'Tài khoản, danh mục và phạm vi truy cập.',
         nav: adminNav,
     },
-    manager: {
+    ACADEMIC_MANAGER: {
         name: 'Academic Manager',
         label: 'Quản lý đào tạo',
         space: 'Không gian điều phối',
@@ -56,7 +60,7 @@ export const roleDefinitions: Record<AuthRole, RoleDefinition> = {
         description: 'Chuẩn bị, phân công và hoàn thiện phương án.',
         nav: navigation,
     },
-    teacher: {
+    TEACHER: {
         name: 'Teacher',
         label: 'Giáo viên',
         space: 'Không gian cá nhân',
@@ -100,7 +104,17 @@ export const phaseDisplayLabels: Record<string, string> = {
 };
 
 export function isAuthRole(value: unknown): value is AuthRole {
-    return value === 'admin' || value === 'manager' || value === 'teacher';
+    return (
+        value === 'ADMINISTRATOR' ||
+        value === 'ACADEMIC_MANAGER' ||
+        value === 'TEACHER'
+    );
+}
+
+export function hasSchoolScope(
+    account: Pick<AuthAccount, 'school_id'> | null | undefined,
+): boolean {
+    return !account || account.school_id > 0;
 }
 
 export function isSessionRecordValid(
@@ -109,7 +123,10 @@ export function isSessionRecordValid(
     now = Date.now(),
 ): boolean {
     if (!session || !account) return false;
-    if (account.status !== 'active' || !account.roles.includes(session.role)) {
+    if (
+        account.status !== 'ACTIVE' ||
+        !account.roles.includes(session.activeRole)
+    ) {
         return false;
     }
     if (
@@ -119,9 +136,6 @@ export function isSessionRecordValid(
     ) {
         return false;
     }
-    const today = new Date(now).toISOString().slice(0, 10);
-    if (account.from && account.from > today) return false;
-    if (account.to && account.to < today) return false;
     return true;
 }
 
@@ -131,15 +145,19 @@ export function roleAllowsPath(role: AuthRole, pathname: string): boolean {
 }
 
 export function activeHomePath(
-    account: AuthAccount | null | undefined,
+    account: Pick<AuthAccount, 'school_id'> | null | undefined,
     role: AuthRole,
 ): string {
-    if (account && !account.school) return '/no-scope';
+    if (account && account.school_id <= 0) return '/no-scope';
     return roleDefinitions[role].home;
 }
 
 export function inferRoleForPath(pathname: string): AuthRole | null {
-    for (const role of ['admin', 'manager', 'teacher'] as const) {
+    for (const role of [
+        'ADMINISTRATOR',
+        'ACADEMIC_MANAGER',
+        'TEACHER',
+    ] as const) {
         if (roleDefinitions[role].nav.some((item) => item.path === pathname)) {
             return role;
         }
@@ -149,7 +167,11 @@ export function inferRoleForPath(pathname: string): AuthRole | null {
 
 export function rolePageTitle(pathname: string): string {
     if (specialPageTitles[pathname]) return specialPageTitles[pathname];
-    for (const role of ['admin', 'manager', 'teacher'] as const) {
+    for (const role of [
+        'ADMINISTRATOR',
+        'ACADEMIC_MANAGER',
+        'TEACHER',
+    ] as const) {
         const match = roleDefinitions[role].nav.find(
             (item) => item.path === pathname,
         );
@@ -166,18 +188,16 @@ export type RouteAccessOutcome =
 export function evaluateRouteAccess(
     pathname: string,
     role: AuthRole,
-    hasSchoolScope: boolean,
-    isMockMode: boolean,
+    accountHasSchoolScope: boolean,
 ): RouteAccessOutcome {
     if (
-        !isMockMode ||
         ['/login', '/dev/ui', '/settings', '/forbidden', '/no-scope'].includes(
             pathname,
         )
     ) {
         return { status: 'allow' };
     }
-    if (!hasSchoolScope) {
+    if (!accountHasSchoolScope) {
         return { status: 'no-scope' };
     }
     if (!roleAllowsPath(role, pathname)) {
@@ -196,15 +216,9 @@ export function evaluateRouteAccess(
 export function resolveGuardedPageTitle(
     pathname: string,
     role: AuthRole,
-    hasSchoolScope: boolean,
-    isMockMode: boolean,
+    accountHasSchoolScope: boolean,
 ): string {
-    const access = evaluateRouteAccess(
-        pathname,
-        role,
-        hasSchoolScope,
-        isMockMode,
-    );
+    const access = evaluateRouteAccess(pathname, role, accountHasSchoolScope);
     if (access.status === 'no-scope') {
         return rolePageTitle('/no-scope');
     }
@@ -216,37 +230,38 @@ export function resolveGuardedPageTitle(
 
 export function roleSearchDestinations(
     role: AuthRole,
-    hasSchoolScope: boolean,
+    accountHasSchoolScope: boolean,
 ): NavigationItem[] {
     const settingsItem: NavigationItem = {
         path: '/settings',
         label: 'Cài đặt cá nhân',
         icon: 'settings',
     };
-    if (!hasSchoolScope) return [settingsItem];
+    if (!accountHasSchoolScope) return [settingsItem];
     return [...roleDefinitions[role].nav, settingsItem];
 }
 
-export function accountPortraitSpec(account: AuthAccount | null | undefined): {
+export function accountPortraitSpec(
+    account:
+        | Pick<AuthAccount, 'user_id' | 'teacher_id' | 'active_role'>
+        | null
+        | undefined,
+): {
     portraitKey: 'manager' | number;
     colorIndex: number;
 } {
     if (!account) {
         return { portraitKey: 'manager', colorIndex: 0 };
     }
-    if (account.portraitId === 'manager') {
-        return { portraitKey: 'manager', colorIndex: 0 };
-    }
-    if (account.teacherId !== undefined) {
-        const portrait =
-            typeof account.portraitId === 'number'
-                ? account.portraitId
-                : account.teacherId;
+    if (account.teacher_id !== null && account.teacher_id !== undefined) {
         return {
-            portraitKey: portrait,
-            colorIndex: (Math.abs(portrait) - 1) % 6,
+            portraitKey: account.teacher_id,
+            colorIndex: (Math.abs(account.teacher_id) - 1) % 6,
         };
     }
-    const id = account.portraitId ?? 1;
-    return { portraitKey: id, colorIndex: 1 };
+    if (account.active_role === 'ACADEMIC_MANAGER') {
+        return { portraitKey: 'manager', colorIndex: 0 };
+    }
+    const id = Math.max(1, Math.abs(account.user_id));
+    return { portraitKey: ((id - 1) % 12) + 1, colorIndex: (id - 1) % 6 };
 }

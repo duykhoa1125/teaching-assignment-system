@@ -106,7 +106,7 @@ export function DocumentsPage() {
     }
 
     const gov = govQuery.data;
-    const actorName = account?.name ?? 'Nguyễn Minh Khoa';
+    const actorName = account?.display_name ?? 'Nguyễn Minh Khoa';
     const previewSnapshot = gov.preview_snapshot
         ? { ...gov.preview_snapshot, by: actorName }
         : null;

@@ -8,13 +8,14 @@ import {
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { clearCachedCsrfToken, subscribeUnauthorized } from '@/shared/api/csrf';
 import { ApiError } from '@/shared/api/http';
 import { clearActiveToasts } from '@/shared/ui/toast-bus';
 import { useToast } from '@/shared/ui/toast-context';
 import { readWorkspacePreview } from '@/features/workspace/api';
 import type { WorkspaceContext } from '@/features/workspace/types';
 import { sessionApi } from './api';
-import { useMockSessionQuery } from './queries';
+import { sessionQueryKeys, useAuthSessionQuery } from './queries';
 import {
     activeHomePath,
     AUTH_CHECK_INTERVAL_MS,
@@ -35,9 +36,8 @@ import {
 import type {
     AuthAccount,
     AuthRole,
+    AuthSessionResponse,
     ForbiddenTarget,
-    LoginResponse,
-    MockSessionRecord,
 } from './types';
 import {
     SessionContext,
@@ -47,19 +47,18 @@ import {
 
 const IS_MOCK_MODE = import.meta.env.VITE_DATA_SOURCE === 'mock';
 
-function readInitialMockState(): {
-    session: MockSessionRecord | null;
+function readInitialAuthMeta(): {
+    hasMockMeta: boolean;
     notice: string;
-    draft: string;
     contextId: string;
 } {
     if (!IS_MOCK_MODE) {
-        return { session: null, notice: '', draft: '', contextId: 'hk1' };
+        return { hasMockMeta: false, notice: '', contextId: 'hk1' };
     }
     const stored = readStoredSession();
     const contextId = readStoredContextId();
     if (!stored) {
-        return { session: null, notice: '', draft: '', contextId };
+        return { hasMockMeta: false, notice: '', contextId };
     }
     const now = Date.now();
     if (
@@ -69,13 +68,12 @@ function readInitialMockState(): {
     ) {
         clearStoredSession();
         return {
-            session: null,
+            hasMockMeta: false,
             notice: 'Phiên làm việc đã hết hạn. Đăng nhập lại để tiếp tục.',
-            draft: '',
             contextId,
         };
     }
-    return { session: stored, notice: '', draft: '', contextId };
+    return { hasMockMeta: true, notice: '', contextId };
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
@@ -84,19 +82,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const client = useQueryClient();
     const notify = useToast();
 
-    const initial = useMemo(() => readInitialMockState(), []);
-    const [session, setSession] = useState<MockSessionRecord | null>(
-        initial.session,
-    );
-    const [optimisticAccount, setOptimisticAccount] =
-        useState<AuthAccount | null>(null);
+    const initial = useMemo(() => readInitialAuthMeta(), []);
     const [preloadedContexts, setPreloadedContexts] = useState<
         WorkspaceContext[]
     >([]);
     const [contextId, setContextId] = useState<string>(initial.contextId);
     const [authView, setAuthView] = useState<AuthScreenView>('login');
     const [authNotice, setAuthNotice] = useState<string>(initial.notice);
-    const [loginDraft, setLoginDraft] = useState<string>(initial.draft);
+    const [loginDraft, setLoginDraft] = useState<string>('');
     const [pendingAccount, setPendingAccount] = useState<AuthAccount | null>(
         null,
     );
@@ -108,20 +101,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const lastWriteRef = useRef<number>(0);
     const loggingOutRef = useRef<boolean>(false);
 
-    const sessionQuery = useMockSessionQuery(
-        session?.accountId ?? null,
-        session?.role ?? null,
-        contextId,
-        IS_MOCK_MODE && Boolean(session),
-    );
+    const sessionQueryEnabled =
+        pathname !== '/dev/ui' &&
+        (IS_MOCK_MODE ? initial.hasMockMeta || authView === 'login' : true);
+    const sessionQuery = useAuthSessionQuery(sessionQueryEnabled);
 
     const account =
-        IS_MOCK_MODE && session
-            ? (sessionQuery.data?.account ?? optimisticAccount)
+        sessionQuery.data && sessionQuery.data.status === 'ACTIVE'
+            ? sessionQuery.data
             : null;
-    const contexts = sessionQuery.data?.contexts ?? preloadedContexts;
+    const contexts = preloadedContexts;
 
-    // Preload mock layout contexts even before login or when on /dev/ui.
+    // Preload mock layout contexts ONLY in mock mode.
     useEffect(() => {
         if (!IS_MOCK_MODE || preloadedContexts.length > 0) return;
         let cancelled = false;
@@ -130,7 +121,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
                 if (!cancelled) setPreloadedContexts(preview.contexts);
             })
             .catch(() => {
-                // Handled gracefully when layout or session reloads.
+                // Handled gracefully when layout reloads.
             });
         return () => {
             cancelled = true;
@@ -142,23 +133,24 @@ export function SessionProvider({ children }: PropsWithChildren) {
         client.removeQueries({
             predicate: (query) =>
                 query.queryKey[0] !== 'mock-layout' &&
-                query.queryKey[0] !== 'mock-session',
+                query.queryKey[0] !== 'auth-session',
         });
     }, [client]);
 
     const logout = useCallback(
         async (reason: 'logout' | 'expired' = 'logout') => {
-            if (!IS_MOCK_MODE || loggingOutRef.current) return;
+            if (loggingOutRef.current) return;
             loggingOutRef.current = true;
             try {
-                if (account?.login) setLoginDraft(account.login);
+                if (account?.login_name) setLoginDraft(account.login_name);
                 clearActiveToasts();
+                clearCachedCsrfToken();
                 setModal(null);
                 setPendingAccount(null);
                 setDeniedTarget(null);
-                clearStoredSession();
-                setSession(null);
-                setOptimisticAccount(null);
+                if (IS_MOCK_MODE) clearStoredSession();
+                client.setQueryData(sessionQueryKeys.session, null);
+                client.removeQueries({ queryKey: sessionQueryKeys.session });
                 setAuthView('login');
                 setAuthNotice(
                     reason === 'expired'
@@ -166,63 +158,74 @@ export function SessionProvider({ children }: PropsWithChildren) {
                         : 'Bạn đã đăng xuất khỏi TASS.',
                 );
                 await clearBusinessQueries();
-                void sessionApi.logout().catch(() => {});
-                if (pathname !== '/dev/ui') {
+                await sessionApi.logout().catch(() => {});
+                if (pathname !== '/dev/ui' && pathname !== '/login') {
                     navigate('/login', { replace: true });
                 }
             } finally {
                 loggingOutRef.current = false;
             }
         },
-        [account?.login, clearBusinessQueries, navigate, pathname],
+        [account?.login_name, clearBusinessQueries, client, navigate, pathname],
     );
 
-    // Handle 401 or invalidated account/role from /api/mock/session without locking /dev/ui.
+    // Subscribe to HTTP 401 unauthorized events from any feature request.
     useEffect(() => {
-        if (!IS_MOCK_MODE) return;
+        return subscribeUnauthorized(() => {
+            if (account || pathname !== '/login') {
+                void logout('expired');
+            }
+        });
+    }, [account, logout, pathname]);
+
+    // Handle 401 or invalidated account/role from GET /api/auth/session.
+    useEffect(() => {
         const err = sessionQuery.error;
         if (err instanceof ApiError && err.status === 401) {
-            void logout('expired');
+            if (account) {
+                void logout('expired');
+            } else if (IS_MOCK_MODE) {
+                clearStoredSession();
+            }
             return;
         }
-        if (
-            session &&
-            sessionQuery.data &&
-            !isSessionRecordValid(
-                session,
-                sessionQuery.data.account,
-                Date.now(),
-            )
-        ) {
-            void logout('expired');
+        if (IS_MOCK_MODE && sessionQuery.data) {
+            const meta = readStoredSession();
+            if (meta && !isSessionRecordValid(meta, sessionQuery.data)) {
+                void logout('expired');
+            }
         }
-    }, [sessionQuery.error, sessionQuery.data, session, logout]);
+    }, [sessionQuery.error, sessionQuery.data, account, logout]);
 
-    // Touch session on user activity (throttled 15s) and expire after 30 minutes idle.
+    // Mock-mode client idle tracker (real API mode uses server session timeout 30m).
     useEffect(() => {
-        if (!IS_MOCK_MODE || !session) return;
-        if (!lastWriteRef.current) lastWriteRef.current = Date.now();
+        if (!IS_MOCK_MODE || !account) return;
+        const initialMeta = readStoredSession();
+        if (!lastWriteRef.current) {
+            lastWriteRef.current = initialMeta?.lastActivity ?? Date.now();
+        }
         const touch = () => {
             const now = Date.now();
+            const currentMeta = readStoredSession();
             if (
-                !Number.isFinite(session.lastActivity) ||
-                now - session.lastActivity >= AUTH_IDLE_MS
+                !currentMeta ||
+                !Number.isFinite(currentMeta.lastActivity) ||
+                now - currentMeta.lastActivity >= AUTH_IDLE_MS
             ) {
                 void logout('expired');
                 return;
             }
             if (now - lastWriteRef.current > AUTH_TOUCH_THROTTLE_MS) {
-                const updated: MockSessionRecord = {
-                    ...session,
+                writeStoredSession({
+                    userId: account.user_id,
+                    activeRole: account.active_role,
                     lastActivity: now,
-                };
-                writeStoredSession(updated);
+                });
                 lastWriteRef.current = now;
-                setSession(updated);
             }
         };
         const checkExpiry = () => {
-            const stored = readStoredSession() ?? session;
+            const stored = readStoredSession();
             if (
                 !stored ||
                 !Number.isFinite(stored.lastActivity) ||
@@ -244,7 +247,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             document.removeEventListener('visibilitychange', onVisibility);
             window.clearInterval(timer);
         };
-    }, [session, logout]);
+    }, [account, logout]);
 
     // Subscribe to /dev/ui "Reset mock" so session + context reset in sync with mockStore.
     useEffect(() => {
@@ -253,25 +256,27 @@ export function SessionProvider({ children }: PropsWithChildren) {
             setModal(null);
             setPendingAccount(null);
             setDeniedTarget(null);
-            setSession(null);
-            setOptimisticAccount(null);
+            client.setQueryData(sessionQueryKeys.session, null);
+            client.removeQueries({ queryKey: sessionQueryKeys.session });
             setContextId('hk1');
             setAuthView('login');
             setAuthNotice('');
             setLoginDraft('');
         });
-    }, []);
+    }, [client]);
 
     const applyAuthenticated = useCallback(
-        async (
-            nextAccount: AuthAccount,
-            nextSession: MockSessionRecord,
-            redirectHome = true,
-        ) => {
-            writeStoredSession(nextSession);
-            lastWriteRef.current = Date.now();
-            setOptimisticAccount(nextAccount);
-            setSession(nextSession);
+        async (nextSession: AuthSessionResponse, redirectHome = true) => {
+            if (IS_MOCK_MODE) {
+                const now = Date.now();
+                writeStoredSession({
+                    userId: nextSession.user_id,
+                    activeRole: nextSession.active_role,
+                    lastActivity: now,
+                });
+                lastWriteRef.current = now;
+            }
+            client.setQueryData(sessionQueryKeys.session, nextSession);
             setPendingAccount(null);
             setDeniedTarget(null);
             setAuthView('login');
@@ -279,35 +284,82 @@ export function SessionProvider({ children }: PropsWithChildren) {
             setModal(null);
             await clearBusinessQueries();
             if (redirectHome) {
-                navigate(activeHomePath(nextAccount, nextSession.role), {
-                    replace: true,
-                });
+                navigate(
+                    activeHomePath(nextSession, nextSession.active_role),
+                    { replace: true },
+                );
             }
         },
-        [clearBusinessQueries, navigate],
+        [clearBusinessQueries, client, navigate],
     );
 
+    const updateSession = useCallback(
+        (nextSession: AuthSessionResponse) => {
+            if (IS_MOCK_MODE) {
+                writeStoredSession({
+                    userId: nextSession.user_id,
+                    activeRole: nextSession.active_role,
+                    lastActivity: Date.now(),
+                });
+            }
+            client.setQueryData(sessionQueryKeys.session, nextSession);
+        },
+        [client],
+    );
+
+    const refreshSession = useCallback(async () => {
+        try {
+            const refreshed = await sessionApi.readSession();
+            updateSession(refreshed);
+            return refreshed;
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 401) {
+                await logout('expired');
+            }
+            return null;
+        }
+    }, [logout, updateSession]);
+
     const login = useCallback(
-        async (rawLogin: string, password: string): Promise<LoginResponse> => {
-            const result = await sessionApi.login({
-                login: rawLogin,
-                password,
-            });
+        async (
+            rawLogin: string,
+            password: string,
+        ): Promise<AuthSessionResponse | null> => {
             setLoginDraft(rawLogin.trim().toLowerCase());
-            if (result.status === 'locked') {
-                setPendingAccount(null);
-                setAuthView('locked');
-                setAuthNotice('');
+            try {
+                const result = await sessionApi.login({
+                    login: rawLogin,
+                    password,
+                });
+                if (result.roles.length > 1) {
+                    if (IS_MOCK_MODE) {
+                        writeStoredSession({
+                            userId: result.user_id,
+                            activeRole: result.active_role,
+                            lastActivity: Date.now(),
+                        });
+                    }
+                    setPendingAccount(result);
+                    setAuthView('choose');
+                    setAuthNotice('');
+                    return result;
+                }
+                await applyAuthenticated(result, true);
                 return result;
+            } catch (error) {
+                if (
+                    error instanceof ApiError &&
+                    error.status === 403 &&
+                    (error.code === 'ACCOUNT_LOCKED' ||
+                        error.code === 'ACCOUNT_DISABLED')
+                ) {
+                    setPendingAccount(null);
+                    setAuthView('locked');
+                    setAuthNotice(error.message);
+                    return null;
+                }
+                throw error;
             }
-            if (result.status === 'choose_role') {
-                setPendingAccount(result.account);
-                setAuthView('choose');
-                setAuthNotice('');
-                return result;
-            }
-            await applyAuthenticated(result.account, result.session, true);
-            return result;
         },
         [applyAuthenticated],
     );
@@ -316,19 +368,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
         async (targetRole: AuthRole) => {
             if (!pendingAccount) return;
             const result = await sessionApi.selectRole({
-                accountId: pendingAccount.id,
-                role: targetRole,
+                role_code: targetRole,
             });
-            if (result.status === 'authenticated') {
-                await applyAuthenticated(result.account, result.session, true);
-            }
+            await applyAuthenticated(result, true);
         },
         [applyAuthenticated, pendingAccount],
     );
 
     const switchRole = useCallback(
         async (targetRole: AuthRole) => {
-            if (!session || !account) return;
+            if (!account) return;
             if (!account.roles.includes(targetRole)) {
                 setModal(null);
                 setDeniedTarget({
@@ -339,14 +388,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
                 return;
             }
             const result = await sessionApi.selectRole({
-                accountId: account.id,
-                role: targetRole,
+                role_code: targetRole,
             });
-            if (result.status === 'authenticated') {
-                await applyAuthenticated(result.account, result.session, true);
-            }
+            await applyAuthenticated(result, true);
         },
-        [account, applyAuthenticated, navigate, session],
+        [account, applyAuthenticated, navigate],
     );
 
     const switchContext = useCallback(
@@ -356,16 +402,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
             if (IS_MOCK_MODE) writeStoredContextId(nextContextId);
             setContextId(nextContextId);
             setModal(null);
-            const activeRole: AuthRole = session?.role ?? 'manager';
-            if (IS_MOCK_MODE && account && session) {
-                const target = roleAllowsPath(activeRole, pathname)
+            const currentRole: AuthRole =
+                account?.active_role ?? 'ACADEMIC_MANAGER';
+            if (account) {
+                const target = roleAllowsPath(currentRole, pathname)
                     ? pathname === '/teachers' ||
                       pathname === '/' ||
                       pathname.startsWith('/admin') ||
                       pathname.startsWith('/teacher')
-                        ? activeHomePath(account, activeRole)
+                        ? activeHomePath(account, currentRole)
                         : pathname
-                    : activeHomePath(account, activeRole);
+                    : activeHomePath(account, currentRole);
                 if (pathname !== target) {
                     navigate(target);
                 }
@@ -386,7 +433,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             navigate,
             notify,
             pathname,
-            session,
         ],
     );
 
@@ -405,18 +451,15 @@ export function SessionProvider({ children }: PropsWithChildren) {
         setAuthNotice('');
     }, []);
 
-    const activeRole: AuthRole = IS_MOCK_MODE
-        ? (session?.role ?? 'manager')
-        : 'manager';
+    const activeRole: AuthRole = account?.active_role ?? 'ACADEMIC_MANAGER';
     const activeContext = contexts.find((item) => item.id === contextId);
-    const isAuthenticated = IS_MOCK_MODE ? Boolean(session) : true;
+    const isAuthenticated = Boolean(account);
     const isValidatingSession =
-        IS_MOCK_MODE && Boolean(session) && sessionQuery.isPending && !account;
+        sessionQueryEnabled && sessionQuery.isPending && !account;
 
     const value = useMemo<SessionContextValue>(
         () => ({
             isMockMode: IS_MOCK_MODE,
-            session,
             account,
             role: activeRole,
             contexts,
@@ -435,6 +478,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             login,
             choosePendingRole,
             switchRole,
+            updateSession,
+            refreshSession,
             logout,
             switchContext,
             triggerForbidden,
@@ -442,7 +487,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             setModal,
         }),
         [
-            session,
             account,
             activeRole,
             contexts,
@@ -459,6 +503,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             login,
             choosePendingRole,
             switchRole,
+            updateSession,
+            refreshSession,
             logout,
             switchContext,
             triggerForbidden,

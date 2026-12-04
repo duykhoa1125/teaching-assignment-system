@@ -109,10 +109,6 @@ export function LoginPage() {
     const [busy, setBusy] = useState(false);
     const submitButtonRef = useRef<HTMLButtonElement>(null);
 
-    if (!isMockMode) {
-        return <Navigate to="/" replace />;
-    }
-
     if (isAuthenticated && !isValidatingSession && account) {
         return <Navigate to={activeHomePath(account, role)} replace />;
     }
@@ -125,7 +121,11 @@ export function LoginPage() {
         const trimmed = loginDraft.trim().toLowerCase();
         setLoginDraft(trimmed);
         if (!trimmed || !passwordValue) {
-            setErrorMessage('Nhập tài khoản và mật khẩu demo để tiếp tục.');
+            setErrorMessage(
+                isMockMode
+                    ? 'Nhập tài khoản và mật khẩu demo để tiếp tục.'
+                    : 'Nhập tên đăng nhập (hoặc email) và mật khẩu để tiếp tục.',
+            );
             return;
         }
         setBusy(true);
@@ -253,16 +253,17 @@ export function LoginPage() {
                                             được tạm khóa.
                                         </h1>
                                         <p>
-                                            Liên hệ quản trị viên nhà trường để
-                                            được kiểm tra và hỗ trợ mở lại tài
-                                            khoản.
+                                            {authNotice ||
+                                                'Liên hệ quản trị viên nhà trường để được kiểm tra và hỗ trợ mở lại tài khoản.'}
                                         </p>
                                     </div>
                                     <div className="auth-support">
                                         <Icon name="mail" />
                                         <div>
                                             <strong>
-                                                Quản trị THPT An Hòa
+                                                {isMockMode
+                                                    ? 'Quản trị THPT An Hòa'
+                                                    : 'Quản trị viên nhà trường'}
                                             </strong>
                                             <small>
                                                 Cung cấp tên tài khoản khi cần
@@ -279,10 +280,12 @@ export function LoginPage() {
                                         Dùng tài khoản khác{' '}
                                         <Icon name="arrow" />
                                     </button>
-                                    <p className="auth-local-note">
-                                        Trạng thái này được mô phỏng bằng tài
-                                        khoản trải nghiệm.
-                                    </p>
+                                    {isMockMode ? (
+                                        <p className="auth-local-note">
+                                            Trạng thái này được mô phỏng bằng
+                                            tài khoản trải nghiệm.
+                                        </p>
+                                    ) : null}
                                 </>
                             ) : authView === 'choose' && pendingAccount ? (
                                 <>
@@ -304,8 +307,8 @@ export function LoginPage() {
                                                 }
                                             />
                                             <span>
-                                                {pendingAccount.name} ·{' '}
-                                                {pendingAccount.login}
+                                                {pendingAccount.display_name} ·{' '}
+                                                {pendingAccount.login_name}
                                             </span>
                                         </p>
                                     </div>
@@ -360,7 +363,9 @@ export function LoginPage() {
                                 <>
                                     <div className="auth-form-heading">
                                         <div className="eyebrow">
-                                            THPT AN HÒA / 2026–2027
+                                            {isMockMode
+                                                ? 'THPT AN HÒA / 2026–2027'
+                                                : 'HỆ THỐNG PHÂN CÔNG TASS'}
                                         </div>
                                         <h1>Chào mừng trở lại.</h1>
                                         <p>
@@ -390,14 +395,20 @@ export function LoginPage() {
                                             className="field"
                                             htmlFor="auth-login"
                                         >
-                                            Tài khoản demo
+                                            {isMockMode
+                                                ? 'Tài khoản demo'
+                                                : 'Tên đăng nhập hoặc email'}
                                             <input
                                                 id="auth-login"
                                                 name="login"
                                                 autoComplete="username"
                                                 spellCheck={false}
                                                 inputMode="email"
-                                                placeholder="quanly@tass.demo"
+                                                placeholder={
+                                                    isMockMode
+                                                        ? 'quanly@tass.demo'
+                                                        : 'ten.dang.nhap hoặc email'
+                                                }
                                                 value={loginDraft}
                                                 onChange={(event) => {
                                                     setLoginDraft(
@@ -425,7 +436,9 @@ export function LoginPage() {
                                             className="field"
                                             htmlFor="auth-password"
                                         >
-                                            Mật khẩu demo
+                                            {isMockMode
+                                                ? 'Mật khẩu demo'
+                                                : 'Mật khẩu'}
                                             <span className="auth-password">
                                                 <input
                                                     id="auth-password"
@@ -435,8 +448,16 @@ export function LoginPage() {
                                                             ? 'text'
                                                             : 'password'
                                                     }
-                                                    autoComplete="off"
-                                                    placeholder="Nhập mật khẩu demo"
+                                                    autoComplete={
+                                                        isMockMode
+                                                            ? 'off'
+                                                            : 'current-password'
+                                                    }
+                                                    placeholder={
+                                                        isMockMode
+                                                            ? 'Nhập mật khẩu demo'
+                                                            : 'Nhập mật khẩu'
+                                                    }
                                                     value={passwordValue}
                                                     onChange={(event) => {
                                                         setPasswordValue(
@@ -464,8 +485,8 @@ export function LoginPage() {
                                                     data-auth="password"
                                                     aria-label={
                                                         showPassword
-                                                            ? 'Ẩn mật khẩu demo'
-                                                            : 'Hiện mật khẩu demo'
+                                                            ? 'Ẩn mật khẩu'
+                                                            : 'Hiện mật khẩu'
                                                     }
                                                     onClick={() =>
                                                         setShowPassword(
@@ -496,85 +517,117 @@ export function LoginPage() {
                                         </button>
                                     </form>
 
-                                    <div className="auth-divider">
-                                        <span>Chọn nhanh tài khoản</span>
-                                    </div>
+                                    {isMockMode ? (
+                                        <>
+                                            <div className="auth-divider">
+                                                <span>Chọn nhanh tài khoản</span>
+                                            </div>
 
-                                    <div className="auth-quick">
-                                        {QUICK_ACCOUNTS.map((preset) => (
-                                            <button
-                                                key={preset.id}
-                                                type="button"
-                                                data-auth-account={preset.id}
-                                                className={
-                                                    normalizedDraft ===
-                                                    preset.login
-                                                        ? 'selected'
-                                                        : undefined
-                                                }
-                                                onClick={() =>
-                                                    handleQuickAccount(
-                                                        preset.login,
-                                                    )
-                                                }
-                                            >
-                                                <Icon name={preset.icon} />
-                                                <span>{preset.label}</span>
-                                            </button>
-                                        ))}
-                                    </div>
+                                            <div className="auth-quick">
+                                                {QUICK_ACCOUNTS.map(
+                                                    (preset) => (
+                                                        <button
+                                                            key={preset.id}
+                                                            type="button"
+                                                            data-auth-account={
+                                                                preset.id
+                                                            }
+                                                            className={
+                                                                normalizedDraft ===
+                                                                preset.login
+                                                                    ? 'selected'
+                                                                    : undefined
+                                                            }
+                                                            onClick={() =>
+                                                                handleQuickAccount(
+                                                                    preset.login,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Icon
+                                                                name={
+                                                                    preset.icon
+                                                                }
+                                                            />
+                                                            <span>
+                                                                {preset.label}
+                                                            </span>
+                                                        </button>
+                                                    ),
+                                                )}
+                                            </div>
 
-                                    <div className="auth-demo-hint">
-                                        <span>
-                                            Mật khẩu chung:{' '}
-                                            <b className="mono">demo2026</b>
-                                        </span>
-                                        <span>Chọn tài khoản để điền sẵn.</span>
-                                    </div>
+                                            <div className="auth-demo-hint">
+                                                <span>
+                                                    Mật khẩu chung:{' '}
+                                                    <b className="mono">
+                                                        demo2026
+                                                    </b>
+                                                </span>
+                                                <span>
+                                                    Chọn tài khoản để điền sẵn.
+                                                </span>
+                                            </div>
 
-                                    <details className="auth-other">
-                                        <summary>
-                                            Các tài khoản trải nghiệm khác{' '}
-                                            <Icon name="down" />
-                                        </summary>
-                                        <div>
-                                            {OTHER_ACCOUNTS.map((preset) => (
-                                                <button
-                                                    key={preset.id}
-                                                    type="button"
-                                                    data-auth-account={
-                                                        preset.id
-                                                    }
-                                                    onClick={() =>
-                                                        handleQuickAccount(
-                                                            preset.login,
-                                                        )
-                                                    }
-                                                >
-                                                    <strong>
-                                                        {preset.label}
-                                                    </strong>
-                                                    <small>
-                                                        {preset.description}
-                                                    </small>
-                                                    <Icon name="arrow" />
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </details>
+                                            <details className="auth-other">
+                                                <summary>
+                                                    Các tài khoản trải nghiệm
+                                                    khác <Icon name="down" />
+                                                </summary>
+                                                <div>
+                                                    {OTHER_ACCOUNTS.map(
+                                                        (preset) => (
+                                                            <button
+                                                                key={preset.id}
+                                                                type="button"
+                                                                data-auth-account={
+                                                                    preset.id
+                                                                }
+                                                                onClick={() =>
+                                                                    handleQuickAccount(
+                                                                        preset.login,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <strong>
+                                                                    {
+                                                                        preset.label
+                                                                    }
+                                                                </strong>
+                                                                <small>
+                                                                    {
+                                                                        preset.description
+                                                                    }
+                                                                </small>
+                                                                <Icon name="arrow" />
+                                                            </button>
+                                                        ),
+                                                    )}
+                                                </div>
+                                            </details>
 
-                                    <p className="auth-local-note">
-                                        <Icon name="shield" />
-                                        Đăng nhập mô phỏng trong bản HTML. Không
-                                        dùng mật khẩu thật.
-                                    </p>
+                                            <p className="auth-local-note">
+                                                <Icon name="shield" />
+                                                Đăng nhập mô phỏng trong bản
+                                                HTML. Không dùng mật khẩu thật.
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <p className="auth-local-note">
+                                            <Icon name="shield" />
+                                            Phiên đăng nhập được bảo vệ bằng
+                                            cookie HttpOnly và CSRF token.
+                                        </p>
+                                    )}
                                 </>
                             )}
                         </div>
 
                         <footer className="auth-footer">
                             <span>
-                                Không gian trải nghiệm · Dữ liệu minh họa
+                                {isMockMode
+                                    ? 'Không gian trải nghiệm · Dữ liệu minh họa'
+                                    : 'TASS Studio · Kết nối máy chủ nhà trường'}
                             </span>
                             <span>© 2026 TASS</span>
                         </footer>

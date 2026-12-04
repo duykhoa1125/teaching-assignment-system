@@ -124,7 +124,7 @@ export function AdminRulesPage() {
             version,
             from,
             to,
-            actor_name: account?.name ?? 'Lê Hải An',
+            actor_name: account?.display_name ?? 'Lê Hải An',
         };
         const err = validateRuleDraft(payload, rules, editingId);
         if (err) {

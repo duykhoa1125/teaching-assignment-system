@@ -3,16 +3,14 @@ import type { WorkspaceContext } from '@/features/workspace/types';
 import type {
     AuthAccount,
     AuthRole,
+    AuthSessionResponse,
     ForbiddenTarget,
-    LoginResponse,
-    MockSessionRecord,
 } from './types';
 
 export type AuthScreenView = 'login' | 'choose' | 'locked';
 
 export type SessionContextValue = {
     isMockMode: boolean;
-    session: MockSessionRecord | null;
     account: AuthAccount | null;
     role: AuthRole;
     contexts: WorkspaceContext[];
@@ -28,9 +26,11 @@ export type SessionContextValue = {
     setAuthNotice: (message: string) => void;
     setLoginDraft: (value: string) => void;
     resetAuthScreen: () => void;
-    login: (login: string, password: string) => Promise<LoginResponse>;
+    login: (login: string, password: string) => Promise<AuthSessionResponse | null>;
     choosePendingRole: (role: AuthRole) => Promise<void>;
     switchRole: (role: AuthRole) => Promise<void>;
+    updateSession: (nextSession: AuthSessionResponse) => void;
+    refreshSession: () => Promise<AuthSessionResponse | null>;
     logout: (reason?: 'logout' | 'expired') => Promise<void>;
     switchContext: (nextContextId: string) => Promise<void>;
     triggerForbidden: (target: ForbiddenTarget) => void;

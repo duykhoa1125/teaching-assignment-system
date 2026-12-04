@@ -165,7 +165,11 @@ export function AdminHomePage() {
     }
 
     const data = query.data;
-    const roleKeys: readonly AuthRole[] = ['admin', 'manager', 'teacher'];
+    const roleKeys: readonly AuthRole[] = [
+        'ADMINISTRATOR',
+        'ACADEMIC_MANAGER',
+        'TEACHER',
+    ];
 
     return (
         <>
@@ -423,15 +427,15 @@ function linkedTeacherText(
     accounts: readonly AuthAccount[],
     contextId: string,
 ): string {
-    const teacherId = accountItem.teacherId;
+    const teacherId = accountItem.teacher_id;
     if (!teacherId) return '';
     const isThcsContext = contextId === 'thcs-demo';
-    const belongsInContext = isThcsContext ? teacherId === 13 : teacherId < 13;
+    const belongsInContext = isThcsContext ? teacherId === 201 : teacherId < 200;
     if (!belongsInContext) {
         return `Liên kết Hồ sơ #${teacherId} tại đợt khác`;
     }
-    const matched = accounts.find((item) => item.teacherId === teacherId);
-    return `Liên kết ${matched?.name ?? `Hồ sơ #${teacherId}`}`;
+    const matched = accounts.find((item) => item.teacher_id === teacherId);
+    return `Liên kết ${matched?.display_name ?? `Hồ sơ #${teacherId}`}`;
 }
 
 export function AdminAccountsPage() {
@@ -505,7 +509,7 @@ export function AdminAccountsPage() {
     const normalized = searchText.trim().toLocaleLowerCase('vi');
     const filtered = normalized
         ? accounts.filter((item) =>
-              `${item.name} ${item.login}`
+              `${item.display_name} ${item.login_name}`
                   .toLocaleLowerCase('vi')
                   .includes(normalized),
           )
@@ -549,12 +553,13 @@ export function AdminAccountsPage() {
                                         accounts,
                                         contextId,
                                     );
+                                    const firstScope = item.manager_scopes[0];
                                     return (
-                                        <tr key={item.id}>
+                                        <tr key={item.user_id}>
                                             <td>
                                                 <PersonIdentity
-                                                    name={item.name}
-                                                    detail={item.login}
+                                                    name={item.display_name}
+                                                    detail={item.login_name}
                                                     portraitKey={
                                                         spec.portraitKey
                                                     }
@@ -577,16 +582,13 @@ export function AdminAccountsPage() {
                                                 </div>
                                             </td>
                                             <td>
-                                                {item.school
+                                                {item.school_id > 0
                                                     ? 'THPT An Hòa'
                                                     : 'Chưa cấp đơn vị'}
                                                 <small>
-                                                    {item.grades?.length
-                                                        ? `Khối ${item.grades.join(', ')}`
-                                                        : 'Tất cả khối được cấp'}{' '}
-                                                    ·{' '}
-                                                    {item.from ?? '2026-08-01'}{' '}
-                                                    → {item.to ?? '2027-07-31'}
+                                                    {firstScope
+                                                        ? `Khối ${item.manager_scopes.map((s) => s.grade_code).join(', ')} · ${firstScope.valid_from} → ${firstScope.valid_to ?? '2027-07-31'}`
+                                                        : 'Tất cả khối được cấp · 2026-08-01 → 2027-07-31'}
                                                 </small>
                                                 {linkNote ? (
                                                     <small>{linkNote}</small>
@@ -595,16 +597,16 @@ export function AdminAccountsPage() {
                                             <td>
                                                 <PillBadge
                                                     label={
-                                                        item.status === 'locked'
+                                                        item.status !== 'ACTIVE'
                                                             ? 'Tạm khóa'
-                                                            : item.school
+                                                            : item.school_id > 0
                                                               ? 'Hoạt động'
                                                               : 'Chưa có phạm vi'
                                                     }
                                                     tone={
-                                                        item.status === 'locked'
+                                                        item.status !== 'ACTIVE'
                                                             ? 'red'
-                                                            : item.school
+                                                            : item.school_id > 0
                                                               ? ''
                                                               : 'amber'
                                                     }

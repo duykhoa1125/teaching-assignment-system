@@ -26,7 +26,7 @@ import type {
 
 export function usePreparationData() {
     const { account, contextId, activeContext } = useSession();
-    const actorId = account?.id === 'manager' ? 2 : 1;
+    const actorId = account?.user_id ?? 1;
     const roundsQuery = useAssignmentRoundsQuery({ limit: 100, offset: 0 });
     const semestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
     const gradesQuery = useGradesQuery({ limit: 100, offset: 0 });

@@ -43,8 +43,13 @@ export function RolePageHeader({
 }) {
     const { isMockMode, account, activeContext } = useSession();
     const round = activeContext?.round ?? 'PC-01';
-    const scopeLabel =
-        !isMockMode || account?.school ? 'THPT An Hòa' : 'TÀI KHOẢN CÁ NHÂN';
+    const scopeLabel = !isMockMode
+        ? account && account.school_id > 0
+            ? `Trường #${account.school_id}`
+            : 'TÀI KHOẢN CÁ NHÂN'
+        : account && account.school_id > 0
+          ? 'THPT An Hòa'
+          : 'TÀI KHOẢN CÁ NHÂN';
 
     return (
         <div className="page-heading">
@@ -123,7 +128,7 @@ export function ActorIdentity({
     const normalized = actor.trim().normalize('NFC').toLocaleLowerCase('vi');
     const matched = accounts?.find(
         (item) =>
-            item.name.trim().normalize('NFC').toLocaleLowerCase('vi') ===
+            item.display_name.trim().normalize('NFC').toLocaleLowerCase('vi') ===
             normalized,
     );
     if (matched) {
