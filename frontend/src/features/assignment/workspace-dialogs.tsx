@@ -155,7 +155,9 @@ export function WorkspaceDialogs({
                             }}
                         >
                             {configOptions.length === 0 ? (
-                                <option value="">Chưa có cấu hình tối ưu</option>
+                                <option value="">
+                                    Chưa có cấu hình tối ưu
+                                </option>
                             ) : (
                                 configOptions.map((option) => (
                                     <option key={option.id} value={option.id}>

@@ -107,6 +107,8 @@ test('account-security validators enforce backend username, email, password rule
 
     assert.ok(validateLinkEmail(''));
     assert.ok(validateLinkEmail('not-an-email'));
+    assert.ok(validateLinkEmail('bad@localhost'));
+    assert.ok(validateLinkEmail('invalid dot@school.edu.vn'));
     assert.equal(validateLinkEmail('teacher@school.edu.vn'), null);
 
     const badPass = validateChangePassword({

@@ -433,7 +433,9 @@ export function SolverRunsPage() {
                             }
                         >
                             {configOptions.length === 0 ? (
-                                <option value="">Chưa có cấu hình tối ưu</option>
+                                <option value="">
+                                    Chưa có cấu hình tối ưu
+                                </option>
                             ) : (
                                 configOptions.map((item) => (
                                     <option key={item.id} value={item.id}>

@@ -2,15 +2,12 @@
 
 **Quy tắc giao diện (17/11/2026):** không còn yêu cầu khớp hoàn toàn prototype vì người dùng đã chỉnh sửa giao diện đẹp hơn. Lấy giao diện hiện tại và các chỉnh sửa đã được duyệt làm chuẩn; prototype là tài liệu tham khảo gốc. Giữ các cải tiến, kiểm chứng responsive, khả năng truy cập và tương tác theo [quy trình frontend](../docs/FRONTEND_DEVELOPMENT.md).
 
-Cập nhật **04/12/2026** (hoàn tất `FE-10` theo lộ trình tích hợp 5 chặng). React/TypeScript/Vite với React Router, TanStack Query và MSW. Chế độ `api` kết nối trực tiếp Spring Boot (`/api/auth/*`, `/api/admin/accounts*`, 15 danh mục + hồ sơ giáo viên, 5 nguồn chuẩn bị + readiness, cấu hình tối ưu/bộ quy tắc, phân công/solver/tải/validation), đồng thời chế độ `mock` tiếp tục chạy độc lập với MSW. Xem [kế hoạch FE-10](docs/FE10_INTEGRATION_PLAN.md) và [hướng dẫn QA FE-10](docs/FE10_QA_GUIDE.md).
+Cập nhật **05/12/2026** (hoàn tất `FE-10`, nghiệm thu full-stack Docker/PostgreSQL `FE-11` và bổ sung CRUD 5 bảng con hồ sơ giáo viên + `GET /api/rule-definitions`). React/TypeScript/Vite với React Router, TanStack Query và MSW. Chế độ `api` kết nối trực tiếp Spring Boot (`/api/auth/*`, `/api/admin/accounts*`, 15 danh mục + hồ sơ giáo viên & 5 bảng con, 5 nguồn chuẩn bị + readiness, `/api/optimization-configs`, `/api/rule-set-versions`, `/api/rule-definitions`, phân công/solver/tải/validation), đồng thời chế độ `mock` chạy độc lập với MSW. Xem [kế hoạch FE-10](docs/FE10_INTEGRATION_PLAN.md) và [hướng dẫn QA FE-10](docs/FE10_QA_GUIDE.md).
 
 ## Phạm vi hiện có
 
-- Session mô phỏng, đăng nhập/đăng xuất, chọn vai trò, phạm vi và ngữ cảnh học kỳ/đợt.
-- Tổng quan, CRUD giáo viên/danh mục/năm học/học kỳ/đợt; chuẩn bị dữ liệu, nhu cầu và readiness.
-- Workspace DRAFT, sửa/khóa, snapshot/revision; submit/poll/cancel solver mô phỏng, validation, tải và thống kê.
-- Phản hồi, lịch sử, phát hành PDF mô phỏng, nguồn/bí danh/quy tắc/nhật ký và cổng giáo viên theo bản phát hành.
-- Component dùng chung, skeleton, dropdown, tooltip, focus và toast tại `/dev/ui`.
+- **Giai đoạn 1 (đã tích hợp cả `api` và `mock`):** Đăng nhập/đăng xuất/CSRF, chọn vai trò, self-service đổi tên đăng nhập/liên kết email/đổi mật khẩu (`/settings`), quản trị tài khoản (`/admin/accounts`), CRUD danh mục/giáo viên & 5 bảng con hồ sơ (`teacher_employment`, `teaching_qualification`, `teaching_experience`, `teacher_workload_basis`, `teacher_duty`), chuẩn bị đợt/nhu cầu/readiness, workspace `DRAFT` sửa/khóa, submit/poll/cancel solver OR-Tools CP-SAT, validation, tải/thống kê và cổng giáo viên `/teacher`.
+- **Giai đoạn 2 (hiển thị `Stage2Placeholder` khi chạy `api`, khả dụng thử nghiệm ở `mock`):** Tổng quan điều hành theo học kỳ, phản hồi theo phiên bản, lịch sử snapshot, phát hành PDF chính thức (`export_record`), nguồn/bí danh, cấu hình quy tắc quản trị, nhật ký audit và `/dev/ui`.
 
 Font, SVG và tài nguyên gốc được giữ từ demo; các ngoại lệ giao diện đã duyệt được ghi tại [UI](docs/UI.md). Prototype nguyên byte. Build/test đạt không có nghĩa mọi màn hình, responsive và hiệu ứng đã khớp hoặc được nghiệm thu.
 
@@ -18,7 +15,7 @@ Font, SVG và tài nguyên gốc được giữ từ demo; các ngoại lệ gia
 
 Dev mặc định mock; MSW chặn request qua HTTP client. Dữ liệu nguồn/danh bạ/phương án/governance lưu trong sessionStorage có phiên bản; reload giữ dữ liệu trong cùng tab, Reset mock khôi phục fixture. Nếu storage bị chặn thì chỉ lưu bộ nhớ; chưa đồng bộ hai tab.
 
-Auth, solver, validation và phát hành PDF hiện là mô phỏng. Các hợp đồng `/api/mock/*` không đại diện endpoint backend đã có. API mode không tự bật mock khi request lỗi. Backend/PostgreSQL không cần cho phát triển UI mock.
+MSW mô phỏng đầy đủ các hợp đồng API ở chế độ `mock` (bao gồm cả auth/tài khoản, solver cục bộ và các màn hình dự kiến `/api/mock/*` của Giai đoạn 2). Khi chạy `api` (`npm run dev:api` hoặc build Docker/Nginx), các route Giai đoạn 2 hiển thị `Stage2Placeholder` thay vì gọi endpoint `/api/mock/*`, và API mode không tự bật mock khi request lỗi. Backend/PostgreSQL không cần khi chạy `npm run dev` (`mock`).
 
 Bước hiện tại: đã hoàn tất kiến trúc chuyển đổi thẳng theo hợp đồng backend thật qua 5 chặng (`FE10-1`..`FE10-5`), tách bạch ranh giới Giai đoạn 1 vs Giai đoạn 2 qua `shared/config/capabilities.ts` và duy trì chuyển đổi linh hoạt giữa `npm run dev` (`mock`) và `npm run dev:api` / `npm run build` (`api`). Quy trình nạp dataset sạch `FE09_UNIFORM_V1` và ma trận QA full stack được ghi tại [hướng dẫn QA FE-10](docs/FE10_QA_GUIDE.md); xem thêm [quy trình](../docs/FRONTEND_DEVELOPMENT.md), [mock](docs/MOCKS.md) và [QA FE-08](docs/FE08_QA.md).
 

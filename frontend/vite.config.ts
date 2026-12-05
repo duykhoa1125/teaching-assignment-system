@@ -29,6 +29,26 @@ export default defineConfig(({ mode, command }) => {
             },
         ],
         define: { 'import.meta.env.VITE_DATA_SOURCE': JSON.stringify(source) },
+        build: {
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        groups: [
+                            {
+                                name: 'vendor-react',
+                                test: /node_modules[\\/](react|react-dom|react-router)/,
+                                priority: 2,
+                            },
+                            {
+                                name: 'vendor',
+                                test: /node_modules/,
+                                priority: 1,
+                            },
+                        ],
+                    },
+                },
+            },
+        },
         resolve: {
             alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
         },

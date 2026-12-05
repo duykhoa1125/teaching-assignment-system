@@ -1,7 +1,8 @@
 import { ApiError } from '../../shared/api/http.ts';
 
 export const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN =
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
 export function normalizeUsernameInput(raw: string): string {
     return raw.trim().toLowerCase();
@@ -99,7 +100,9 @@ export function formatSecurityApiError(error: unknown): string {
             case 'SESSION_EXPIRED':
                 return 'Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.';
             default:
-                return error.message || 'Không thể cập nhật thiết lập tài khoản.';
+                return (
+                    error.message || 'Không thể cập nhật thiết lập tài khoản.'
+                );
         }
     }
     if (error instanceof Error && error.message.trim()) {

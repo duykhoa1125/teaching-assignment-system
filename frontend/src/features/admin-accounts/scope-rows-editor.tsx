@@ -89,10 +89,7 @@ export function ScopeRowsEditor({
                                 >
                                     <option value="">Chọn khối…</option>
                                     {grades.map((grade) => (
-                                        <option
-                                            key={grade.id}
-                                            value={grade.id}
-                                        >
+                                        <option key={grade.id} value={grade.id}>
                                             {grade.name} ({grade.grade_code})
                                         </option>
                                     ))}

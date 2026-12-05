@@ -1873,16 +1873,15 @@ const preparationMethods = {
     listOptimizationConfigs(
         confirmedOnly = true,
     ): OptimizationConfigOptionDto[] {
-        const items: OptimizationConfigOptionDto[] = OPTIMIZATION_CONFIG_OPTIONS.map(
-            (opt) => ({
+        const items: OptimizationConfigOptionDto[] =
+            OPTIMIZATION_CONFIG_OPTIONS.map((opt) => ({
                 id: opt.id,
                 config_code: opt.code,
                 version_no: 1,
                 time_limit_seconds: 30,
                 confirmed: true,
                 confirmed_at: '2026-08-20T09:00:00+07:00',
-            }),
-        );
+            }));
         items.push({
             id: 99,
             config_code: 'DRAFT_EXPERIMENTAL',

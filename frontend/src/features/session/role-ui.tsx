@@ -9,7 +9,7 @@ import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
 import { useSession } from './use-session';
-import { accountPortraitSpec } from './roles';
+import { accountPortraitSpec, resolveMockSchoolLabel } from './roles';
 import type { AuthAccount } from './types';
 
 export type PillTone = '' | 'gray' | 'amber' | 'red' | 'purple';
@@ -48,7 +48,7 @@ export function RolePageHeader({
             ? (activeContext?.school ?? `Trường #${account.school_id}`)
             : 'TÀI KHOẢN CÁ NHÂN'
         : account && account.school_id > 0
-          ? 'THPT An Hòa'
+          ? (activeContext?.school ?? resolveMockSchoolLabel(account.school_id))
           : 'TÀI KHOẢN CÁ NHÂN';
 
     return (

@@ -114,6 +114,12 @@ export function hasSchoolScope(
     return !account || account.school_id > 0;
 }
 
+export function resolveMockSchoolLabel(schoolId: number): string {
+    if (schoolId === 1) return 'THPT An Hòa';
+    if (schoolId === 2) return 'THPT Bình Minh (mẫu)';
+    return schoolId > 0 ? `Trường #${schoolId}` : 'Nhà trường';
+}
+
 export function isSessionRecordValid(
     session: MockSessionRecord | null | undefined,
     account: AuthAccount | null | undefined,

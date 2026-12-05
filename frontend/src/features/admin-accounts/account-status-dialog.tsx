@@ -138,7 +138,9 @@ export function UpdateAccountStatusDialog({
                         disabled={mutation.isPending || blocksSelfDeactivation}
                         aria-busy={mutation.isPending || undefined}
                     >
-                        {mutation.isPending ? 'Đang cập nhật…' : 'Lưu trạng thái'}
+                        {mutation.isPending
+                            ? 'Đang cập nhật…'
+                            : 'Lưu trạng thái'}
                     </button>
                 </div>
             </form>

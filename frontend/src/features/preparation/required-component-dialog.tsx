@@ -152,10 +152,13 @@ export function RequiredComponentDialog({
                             })
                         }
                     >
-                        <option value="">Tự liên kết hoặc chưa gắn nhu cầu</option>
+                        <option value="">
+                            Tự liên kết hoặc chưa gắn nhu cầu
+                        </option>
                         {matchingDemands.map((d) => (
                             <option key={d.id} value={d.id}>
-                                Demand #{d.id} · {d.periods_per_week} tiết/tuần ({d.valid_from} → {d.valid_to})
+                                Demand #{d.id} · {d.periods_per_week} tiết/tuần
+                                ({d.valid_from} → {d.valid_to})
                             </option>
                         ))}
                     </SelectField>

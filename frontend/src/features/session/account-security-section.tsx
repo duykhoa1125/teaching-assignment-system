@@ -387,8 +387,13 @@ export function AccountSecuritySection() {
                 busy={busy}
                 variant="prototype"
             >
-                <form className={styles.formStack} onSubmit={handleUsernameSubmit}>
-                    <div className={`${styles.noticeBox} ${styles.noticeWarning}`}>
+                <form
+                    className={styles.formStack}
+                    onSubmit={handleUsernameSubmit}
+                >
+                    <div
+                        className={`${styles.noticeBox} ${styles.noticeWarning}`}
+                    >
                         <Icon name="warning" size={16} />
                         <span>
                             Thao tác này không thể hoàn tác. Tên mới dài 3–100
@@ -464,7 +469,9 @@ export function AccountSecuritySection() {
                 variant="prototype"
             >
                 <form className={styles.formStack} onSubmit={handleEmailSubmit}>
-                    <div className={`${styles.noticeBox} ${styles.noticeWarning}`}>
+                    <div
+                        className={`${styles.noticeBox} ${styles.noticeWarning}`}
+                    >
                         <Icon name="warning" size={16} />
                         <span>
                             Email cá nhân chỉ được liên kết{' '}
@@ -544,8 +551,9 @@ export function AccountSecuritySection() {
                     <div className={styles.noticeBox}>
                         <Icon name="shield" size={16} />
                         <span>
-                            Phiên làm việc hiện tại sẽ được giữ nguyên; các phiên
-                            đăng nhập khác của tài khoản sẽ tự động đăng xuất.
+                            Phiên làm việc hiện tại sẽ được giữ nguyên; các
+                            phiên đăng nhập khác của tài khoản sẽ tự động đăng
+                            xuất.
                         </span>
                     </div>
 

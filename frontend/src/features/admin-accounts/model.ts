@@ -1,10 +1,7 @@
 import type { PillTone } from '../session/role-ui.tsx';
 import type { AccountStatus, AuthRole } from '../session/types.ts';
 import { ApiError } from '../../shared/api/http.ts';
-import type {
-    AdminAccountListFilters,
-    ManagerScopeInput,
-} from './types.ts';
+import type { AdminAccountListFilters, ManagerScopeInput } from './types.ts';
 
 export const ADMIN_ACCOUNT_PAGE_SIZE = 20;
 export const LOGIN_NAME_PATTERN = /^[a-z0-9._-]+$/;

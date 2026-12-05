@@ -52,7 +52,6 @@ export function useTeacherPersonalQuery(
                 },
                 signal,
             ),
-        enabled:
-            enabled && teacherId !== null && teacherId !== undefined,
+        enabled: enabled && teacherId !== null && teacherId !== undefined,
     });
 }

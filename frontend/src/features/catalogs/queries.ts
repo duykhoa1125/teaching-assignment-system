@@ -81,10 +81,7 @@ export function useEducationLevelsQuery(
     });
 }
 
-export function useGradesQuery(
-    filters: GradeFilters = {},
-    enabled = true,
-) {
+export function useGradesQuery(filters: GradeFilters = {}, enabled = true) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',
@@ -113,10 +110,7 @@ export function useClassesQuery(
     });
 }
 
-export function useSubjectsQuery(
-    filters: SubjectFilters = {},
-    enabled = true,
-) {
+export function useSubjectsQuery(filters: SubjectFilters = {}, enabled = true) {
     return useQuery({
         placeholderData: retainScopedList(filters, [
             'school_id',

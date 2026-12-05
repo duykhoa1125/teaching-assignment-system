@@ -19,6 +19,7 @@ import {
     filterRoleNavigation,
     hasSchoolScope as checkSchoolScope,
     resolveGuardedPageTitle,
+    resolveMockSchoolLabel,
     roleDefinitions,
     roleSearchDestinations,
 } from '@/features/session/roles';
@@ -275,11 +276,11 @@ export function AppLayout() {
     }, [mobileOpen, quick, modal, setModal]);
 
     const schoolDisplayName = isMockMode
-        ? 'THPT An Hòa'
+        ? resolveMockSchoolLabel(account?.school_id ?? 1)
         : account && account.school_id > 0
           ? `Trường #${account.school_id}`
           : 'Nhà trường';
-    const workspaceLabel = `${context?.school ?? (isMockMode ? 'THPT An Hòa' : account && account.school_id > 0 ? `Trường #${account.school_id}` : 'Chưa chọn trường')} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
+    const workspaceLabel = `${context?.school ?? (account && account.school_id > 0 ? schoolDisplayName : 'Chưa chọn trường')} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
     const accountLabel = `${account?.display_name ?? 'Chưa đăng nhập'} · ${roleDef.label}`;
 
     return (
@@ -370,9 +371,7 @@ export function AppLayout() {
                                 ? 'Chưa có đơn vị'
                                 : (context?.school ??
                                   (account && account.school_id > 0
-                                      ? isMockMode
-                                          ? 'THPT An Hòa'
-                                          : `Trường #${account.school_id}`
+                                      ? schoolDisplayName
                                       : 'Chưa chọn trường'))}
                         </strong>
                         <small>
@@ -771,9 +770,7 @@ export function AppLayout() {
                     role === 'TEACHER'
                         ? (context?.label ?? 'Học kỳ hiện tại')
                         : role === 'ADMINISTRATOR'
-                          ? isMockMode
-                              ? 'THPT An Hòa'
-                              : `Trường #${account?.school_id ?? 1}`
+                          ? (context?.school ?? schoolDisplayName)
                           : 'Phương án đang làm việc'
                 }
             >
@@ -874,9 +871,7 @@ export function AppLayout() {
                             <h3>{account?.login_name ?? '—'}</h3>
                             <p>
                                 {hasSchoolScope
-                                    ? isMockMode
-                                        ? 'THPT An Hòa'
-                                        : `Trường #${account?.school_id ?? 1}`
+                                    ? (context?.school ?? schoolDisplayName)
                                     : 'Chưa có phạm vi truy cập'}
                             </p>
                             {isMockMode ? (
@@ -962,9 +957,7 @@ export function AppLayout() {
                         <div>
                             <small>Phạm vi</small>
                             {hasSchoolScope
-                                ? isMockMode
-                                    ? 'THPT An Hòa'
-                                    : `Trường #${account?.school_id ?? 1}`
+                                ? (context?.school ?? schoolDisplayName)
                                 : 'Chưa được gán'}
                         </div>
                         <div>
@@ -1049,9 +1042,7 @@ export function AppLayout() {
                             </strong>
                             <p>
                                 {hasSchoolScope
-                                    ? isMockMode
-                                        ? 'THPT An Hòa'
-                                        : `Trường #${account?.school_id ?? 1}`
+                                    ? (context?.school ?? schoolDisplayName)
                                     : 'Chưa được cấp đơn vị'}
                             </p>
                         </div>

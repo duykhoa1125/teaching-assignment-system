@@ -103,9 +103,7 @@ export function useScopeEditor(data: PreparationData) {
                     subject_id: row.subject_id,
                     confirmed_by: confirming ? actorId : null,
                     confirmed_at:
-                        confirming && actorId
-                            ? new Date().toISOString()
-                            : null,
+                        confirming && actorId ? new Date().toISOString() : null,
                 },
             });
             toast({

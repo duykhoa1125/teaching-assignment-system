@@ -1,7 +1,11 @@
 import { Link } from 'react-router';
 import { AccountSecuritySection } from '@/features/session/account-security-section';
 import { RolePageHeader, PillBadge } from '@/features/session/role-ui';
-import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
+import {
+    accountPortraitSpec,
+    resolveMockSchoolLabel,
+    roleDefinitions,
+} from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
@@ -89,10 +93,12 @@ export function SettingsPage() {
                         <span>Phạm vi trường</span>
                         <strong>
                             {account.school_id > 0
-                                ? isMockMode
-                                    ? 'THPT An Hòa'
-                                    : (activeContext?.school ??
-                                      `Trường #${account.school_id}`)
+                                ? (activeContext?.school ??
+                                  (isMockMode
+                                      ? resolveMockSchoolLabel(
+                                            account.school_id,
+                                        )
+                                      : `Trường #${account.school_id}`))
                                 : 'Chưa được gán'}
                         </strong>
                     </div>

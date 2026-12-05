@@ -201,7 +201,10 @@ test('Architecture boundaries: Stage 1 features/pages stay decoupled from mocks 
                     !content.includes('../../mocks'),
                 `Unexpected mock import in ${file}`,
             );
-            if (!file.endsWith('features\\preparation\\model.ts') && !file.endsWith('features/preparation/model.ts')) {
+            if (
+                !file.endsWith('features\\preparation\\model.ts') &&
+                !file.endsWith('features/preparation/model.ts')
+            ) {
                 assert.ok(
                     !content.includes('OPTIMIZATION_CONFIG_OPTIONS') &&
                         !content.includes('RULE_SET_VERSION_OPTIONS'),
@@ -216,7 +219,10 @@ test('Architecture boundaries: Stage 1 features/pages stay decoupled from mocks 
         'src/shared/ui/stage2-placeholder.tsx',
     ]) {
         const text = readFileSync(resolve(frontendDir, rel), 'utf8');
-        assert.ok(!text.includes('lucide-react'), `Unexpected lucide-react in ${rel}`);
+        assert.ok(
+            !text.includes('lucide-react'),
+            `Unexpected lucide-react in ${rel}`,
+        );
     }
 
     const centralCapabilityPages = [
@@ -241,16 +247,22 @@ test('Architecture boundaries: Stage 1 features/pages stay decoupled from mocks 
 });
 
 test('MSW supports /optimization-configs, /rule-set-versions, PREPARING rounds, and demand_id links', async () => {
-    const configsConfirmed = await jsonFetch('/optimization-configs?confirmed_only=true');
+    const configsConfirmed = await jsonFetch(
+        '/optimization-configs?confirmed_only=true',
+    );
     assert.equal(configsConfirmed.status, 200);
     assert.equal(configsConfirmed.data.length, 2);
     assert.ok(configsConfirmed.data.every((item) => item.confirmed === true));
 
-    const configsAll = await jsonFetch('/optimization-configs?confirmed_only=false');
+    const configsAll = await jsonFetch(
+        '/optimization-configs?confirmed_only=false',
+    );
     assert.equal(configsAll.status, 200);
     assert.ok(configsAll.data.some((item) => item.confirmed === false));
 
-    const rulesThcs = await jsonFetch('/rule-set-versions?confirmed_only=true&institution_type=THCS');
+    const rulesThcs = await jsonFetch(
+        '/rule-set-versions?confirmed_only=true&institution_type=THCS',
+    );
     assert.equal(rulesThcs.status, 200);
     assert.ok(rulesThcs.data.length >= 1);
     assert.ok(rulesThcs.data.every((item) => item.institution_type === 'THCS'));

@@ -181,7 +181,9 @@ export function ResetAccountPasswordDialog({
                         disabled={mutation.isPending}
                         aria-busy={mutation.isPending || undefined}
                     >
-                        {mutation.isPending ? 'Đang đặt lại…' : 'Đặt lại mật khẩu'}
+                        {mutation.isPending
+                            ? 'Đang đặt lại…'
+                            : 'Đặt lại mật khẩu'}
                     </button>
                 </div>
             </form>
