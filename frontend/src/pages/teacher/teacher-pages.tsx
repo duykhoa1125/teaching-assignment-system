@@ -1,8 +1,12 @@
 import { StateIllustration } from '@/shared/ui/state-illustration';
 import './teacher-pages.css';
 import { Select } from '@/shared/ui/select';
-import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import {
+    useAcademicYearsQuery,
+    useSemestersQuery,
+} from '@/features/catalogs/queries';
 import {
     FEEDBACK_TYPE_LABELS,
     formatGovernanceDateTime,
@@ -11,6 +15,8 @@ import {
 import { useSubmitTeacherFeedbackMutation } from '@/features/governance/queries';
 import type { FeedbackKind } from '@/features/governance/types';
 import { useTeacherPersonalQuery } from '@/features/session/queries';
+import { useTeacherProfileQuery } from '@/features/teachers/queries';
+import { TeacherProfileSections } from '@/features/teachers/teacher-profile-sections';
 import {
     ActorIdentity,
     PillBadge,
@@ -22,10 +28,11 @@ import { useSession } from '@/features/session/use-session';
 import type { TeacherPersonalOverviewResponse } from '@/features/session/types';
 import { NoScopePage } from '@/pages/access/no-scope-page';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 function formatPeriods(value: number): string {
@@ -109,6 +116,171 @@ function PersonalUnreleasedPanel({
     );
 }
 
+function TeacherApiProfileView({
+    title,
+    description,
+}: {
+    title: string;
+    description: string;
+}) {
+    const { account } = useSession();
+    const [selectedSemesterId, setSelectedSemesterId] = useState<number | null>(
+        null,
+    );
+    const hasTeacher =
+        account?.teacher_id !== null && account?.teacher_id !== undefined;
+    const schoolId = account?.school_id ?? null;
+    const yearsQuery = useAcademicYearsQuery({
+        school_id: schoolId || undefined,
+        limit: 100,
+        offset: 0,
+    });
+    const semestersQuery = useSemestersQuery(
+        { limit: 100, offset: 0 },
+        hasTeacher,
+    );
+
+    const schoolSemesters = useMemo(() => {
+        const yearById = new Map(
+            (yearsQuery.data ?? [])
+                .filter((y) => !schoolId || y.school_id === schoolId)
+                .map((y) => [y.id, y] as const),
+        );
+        return (semestersQuery.data ?? [])
+            .filter(
+                (s) => yearById.size === 0 || yearById.has(s.academic_year_id),
+            )
+            .slice()
+            .sort(
+                (a, b) => b.starts_on.localeCompare(a.starts_on) || b.id - a.id,
+            )
+            .map((s) => ({
+                ...s,
+                yearCode: yearById.get(s.academic_year_id)?.year_code ?? '',
+            }));
+    }, [schoolId, semestersQuery.data, yearsQuery.data]);
+
+    const effectiveSemesterId =
+        selectedSemesterId !== null &&
+        schoolSemesters.some((s) => s.id === selectedSemesterId)
+            ? selectedSemesterId
+            : (schoolSemesters[0]?.id ?? null);
+
+    const profileQuery = useTeacherProfileQuery(
+        account?.teacher_id ?? null,
+        effectiveSemesterId,
+    );
+
+    if (!hasTeacher) {
+        return <NoScopePage />;
+    }
+
+    const termsLoading = yearsQuery.isPending || semestersQuery.isPending;
+
+    return (
+        <>
+            <RolePageHeader title={title} description={description} />
+            <div className="banner">
+                <Icon name="shield" size={18} />
+                <span>
+                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Lịch phân
+                    công đã phát hành và gửi phản hồi thuộc Giai đoạn 2.
+                </span>
+            </div>
+
+            <div className="mvp-toolbar teacher-profile-toolbar">
+                <span className="muted">
+                    Hồ sơ giáo viên #{account.teacher_id}
+                    {effectiveSemesterId
+                        ? ` · Học kỳ #${effectiveSemesterId}`
+                        : ''}
+                </span>
+                <div className="flex teacher-profile-semester-wrap">
+                    <Select
+                        id="teacher-profile-semester-select"
+                        name="semester_id"
+                        aria-label="Chọn học kỳ"
+                        disabled={termsLoading || schoolSemesters.length === 0}
+                        value={effectiveSemesterId ?? ''}
+                        onChange={(event) => {
+                            const nextId = Number(event.target.value);
+                            if (Number.isSafeInteger(nextId) && nextId > 0) {
+                                setSelectedSemesterId(nextId);
+                            }
+                        }}
+                    >
+                        {schoolSemesters.length === 0 ? (
+                            <option value="">
+                                {termsLoading
+                                    ? 'Đang tải danh sách học kỳ…'
+                                    : 'Chưa có học kỳ trong trường'}
+                            </option>
+                        ) : (
+                            schoolSemesters.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    HK{item.semester_no}
+                                    {item.yearCode
+                                        ? ` · ${item.yearCode}`
+                                        : ''}{' '}
+                                    ({item.starts_on} – {item.ends_on})
+                                </option>
+                            ))
+                        )}
+                    </Select>
+                </div>
+            </div>
+
+            {termsLoading ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="loading"
+                        title="Đang tải danh sách học kỳ…"
+                        detail="Đang xác định học kỳ của trường để mở hồ sơ cá nhân."
+                    />
+                </section>
+            ) : yearsQuery.isError || semestersQuery.isError ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="error"
+                        title="Không tải được danh sách học kỳ"
+                        detail="Vui lòng thử tải lại danh sách học kỳ của trường."
+                        actions={
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => {
+                                    void yearsQuery.refetch();
+                                    void semestersQuery.refetch();
+                                }}
+                            >
+                                Thử lại
+                            </button>
+                        }
+                    />
+                </section>
+            ) : schoolSemesters.length === 0 ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="empty"
+                        title="Trường chưa có học kỳ"
+                        detail="Quản trị viên cần tạo năm học và học kỳ trước khi xem hồ sơ công tác theo học kỳ."
+                    />
+                </section>
+            ) : (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <TeacherProfileSections
+                        profile={profileQuery.data}
+                        isPending={profileQuery.isPending}
+                        isError={profileQuery.isError}
+                        error={profileQuery.error}
+                        onRetry={() => void profileQuery.refetch()}
+                    />
+                </section>
+            )}
+        </>
+    );
+}
+
 function TeacherPersonalGuard({
     title,
     description,
@@ -125,31 +297,18 @@ function TeacherPersonalGuard({
     const { isMockMode, contextId, account } = useSession();
     const query = useTeacherPersonalQuery(
         contextId,
-        account?.teacherId,
+        account?.teacher_id,
         isMockMode,
         releaseId,
     );
 
     if (!isMockMode) {
         return (
-            <>
-                <RolePageHeader title={title} description={description} />
-                <EmptyState
-                    title="Không gian giáo viên chưa nối API thật"
-                    action={
-                        <Link to="/teachers" className="button">
-                            Mở Đội ngũ giáo viên
-                        </Link>
-                    }
-                >
-                    Phân công cá nhân mô phỏng chỉ khả dụng trong chế độ
-                    `VITE_DATA_SOURCE=mock`.
-                </EmptyState>
-            </>
+            <TeacherApiProfileView title={title} description={description} />
         );
     }
 
-    if (account?.teacherId === undefined) {
+    if (account?.teacher_id === null || account?.teacher_id === undefined) {
         return <NoScopePage />;
     }
 
@@ -540,6 +699,22 @@ export function TeacherFeedbackPage() {
     const [text, setText] = useState('');
     const [formError, setFormError] = useState<string | null>(null);
 
+    if (!APP_CAPABILITIES.feedbackWorkflow) {
+        return (
+            <>
+                <RolePageHeader
+                    title="Phản hồi của tôi."
+                    description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
+                />
+                <Stage2Placeholder
+                    title="Phản hồi cá nhân thuộc Giai đoạn 2"
+                    actionTo="/teacher"
+                    actionLabel="Mở Hồ sơ của tôi"
+                />
+            </>
+        );
+    }
+
     return (
         <TeacherPersonalGuard
             title="Phản hồi của tôi."
@@ -590,7 +765,7 @@ export function TeacherFeedbackPage() {
                     try {
                         await submitMutation.mutateAsync({
                             context_id: contextId,
-                            teacher_id: account?.teacherId ?? teacher.id,
+                            teacher_id: account?.teacher_id ?? teacher.id,
                             release_id: releaseId ?? data.selected_release_id,
                             type,
                             title: title.trim(),

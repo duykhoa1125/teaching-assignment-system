@@ -9,15 +9,16 @@ import {
     useOutletContext,
 } from 'react-router';
 import { AppLayout } from '@/app/layouts/app-layout';
-import { pageTitle } from '@/app/layouts/navigation';
 import {
     activeHomePath,
     evaluateRouteAccess,
+    hasSchoolScope,
     resolveGuardedPageTitle,
 } from '@/features/session/roles';
 import { SessionProvider } from '@/features/session/session-context';
 import { useSession } from '@/features/session/use-session';
 import type { WorkspaceContext } from '@/features/workspace/types';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { ForbiddenPage } from '@/pages/access/forbidden-page';
 import { NoScopePage } from '@/pages/access/no-scope-page';
 import {
@@ -120,70 +121,34 @@ const UiPreviewPage =
           )
         : null;
 
-const LoginPage =
-    import.meta.env.VITE_DATA_SOURCE === 'mock'
-        ? lazy(() => import('@/pages/auth/login-page'))
-        : null;
-
-const titles: Record<string, string> = {
-    '/': 'Tổng quan',
-    '/teachers': 'Giáo viên',
-    '/preparation': 'Chuẩn bị dữ liệu',
-    '/demands': 'Nhu cầu giảng dạy',
-    '/checks': 'Trung tâm kiểm tra',
-    '/assignment': 'Phân công giảng dạy',
-    '/solver-runs': 'Lượt sinh đề xuất',
-    '/workload': 'Tải & định mức',
-    '/statistics': 'Thống kê',
-    '/feedback': 'Phản hồi',
-    '/history': 'Lịch sử phiên bản',
-    '/documents': 'Tài liệu đã phát hành',
-    '/sources': 'Nguồn & đối soát',
-    '/admin': 'Tổng quan quản trị',
-    '/admin/accounts': 'Tài khoản & vai trò',
-    '/admin/teachers': 'Hồ sơ giáo viên',
-    '/admin/catalogs': 'Danh mục môn · lớp · khối',
-    '/admin/periods': 'Năm học · học kỳ · đợt',
-    '/admin/rules': 'Bộ quy tắc',
-    '/admin/access': 'Phạm vi & quyền',
-    '/admin/sources': 'Nguồn & bí danh',
-    '/admin/audit': 'Nhật ký quản trị',
-    ...(UiPreviewPage ? { '/dev/ui': 'Thư viện giao diện' } : {}),
-};
+const LoginPage = lazy(() => import('@/pages/auth/login-page'));
 
 function RouteEffects() {
     const { pathname } = useLocation();
-    const { isMockMode, account, role } = useSession();
-    const hasSchoolScope = !account || Boolean(account.school);
+    const { account, role } = useSession();
+    const scoped = hasSchoolScope(account);
 
     useEffect(() => {
-        const title = isMockMode
-            ? resolveGuardedPageTitle(
-                  pathname,
-                  role,
-                  hasSchoolScope,
-                  isMockMode,
-              )
-            : (titles[pathname] ?? pageTitle(pathname));
+        const title = resolveGuardedPageTitle(pathname, role, scoped);
         document.title = `${title} · TASS Studio`;
         document.getElementById('main-content')?.focus({ preventScroll: true });
         window.scrollTo(0, 0);
-    }, [hasSchoolScope, isMockMode, pathname, role]);
+    }, [scoped, pathname, role]);
     return null;
 }
 
-function RequireMockSession() {
+function RequireSession() {
     const { pathname } = useLocation();
-    const { isMockMode, isAuthenticated, isValidatingSession } = useSession();
+    const { isAuthenticated, isValidatingSession } = useSession();
 
-    if (!isMockMode || pathname === '/dev/ui') {
+    if (pathname === '/dev/ui') {
         return <Outlet />;
-    }
-    if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
     }
     if (isValidatingSession) {
         return <LoadingState label="Đang khôi phục phiên làm việc…" />;
+    }
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />;
     }
     return <Outlet />;
 }
@@ -191,14 +156,8 @@ function RequireMockSession() {
 function RoleGuardOutlet() {
     const context = useOutletContext<WorkspaceContext | undefined>();
     const { pathname } = useLocation();
-    const { isMockMode, account, role } = useSession();
-    const hasSchoolScope = !account || Boolean(account.school);
-    const access = evaluateRouteAccess(
-        pathname,
-        role,
-        hasSchoolScope,
-        isMockMode,
-    );
+    const { account, role } = useSession();
+    const access = evaluateRouteAccess(pathname, role, hasSchoolScope(account));
 
     if (access.status === 'no-scope') {
         return <NoScopePage />;
@@ -222,14 +181,16 @@ function LoginRoute() {
     const { account, isAuthenticated, isValidatingSession, role } =
         useSession();
 
-    if (!LoginPage) {
-        return <Navigate to="/" replace />;
-    }
     if (isValidatingSession) {
         return <LoadingState label="Đang khôi phục phiên làm việc…" />;
     }
     if (isAuthenticated && account) {
-        return <Navigate to={activeHomePath(account, role)} replace />;
+        return (
+            <Navigate
+                to={activeHomePath(account, role, APP_CAPABILITIES)}
+                replace
+            />
+        );
     }
     return (
         <Suspense fallback={<LoadingState />}>
@@ -244,10 +205,8 @@ export function AppRouter() {
             <SessionProvider>
                 <RouteEffects />
                 <Routes>
-                    {LoginPage && (
-                        <Route path="login" element={<LoginRoute />} />
-                    )}
-                    <Route element={<RequireMockSession />}>
+                    <Route path="login" element={<LoginRoute />} />
+                    <Route element={<RequireSession />}>
                         <Route element={<AppLayout />}>
                             <Route element={<RoleGuardOutlet />}>
                                 <Route index element={<OverviewPage />} />

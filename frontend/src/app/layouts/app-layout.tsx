@@ -16,12 +16,15 @@ import { useTeacherPersonalQuery } from '@/features/session/queries';
 import { PillBadge, RoleStateCard } from '@/features/session/role-ui';
 import {
     accountPortraitSpec,
+    filterRoleNavigation,
+    hasSchoolScope as checkSchoolScope,
     resolveGuardedPageTitle,
     roleDefinitions,
     roleSearchDestinations,
 } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import type { AuthRole } from '@/features/session/types';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { ShellModal } from './shell-modal';
 import { ShellSearch } from './shell-search';
 import './shell-interactions.css';
@@ -118,12 +121,12 @@ export function AppLayout() {
 
     const teacherNotificationsQuery = useTeacherPersonalQuery(
         contextId,
-        account?.teacherId,
-        isMockMode && role === 'teacher' && modal === 'notifications',
+        account?.teacher_id,
+        isMockMode && role === 'TEACHER' && modal === 'notifications',
     );
 
     const roleDef = roleDefinitions[role];
-    const hasSchoolScope = !isMockMode || Boolean(account?.school);
+    const hasSchoolScope = checkSchoolScope(account);
     const progress = context?.total
         ? Math.round((context.assigned / context.total) * 100)
         : 0;
@@ -271,8 +274,13 @@ export function AppLayout() {
         };
     }, [mobileOpen, quick, modal, setModal]);
 
-    const workspaceLabel = `${context?.school ?? 'THPT An Hòa'} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
-    const accountLabel = `${account?.name ?? 'Nguyễn Minh Khoa'} · ${roleDef.label}`;
+    const schoolDisplayName = isMockMode
+        ? 'THPT An Hòa'
+        : account && account.school_id > 0
+          ? `Trường #${account.school_id}`
+          : 'Nhà trường';
+    const workspaceLabel = `${context?.school ?? (isMockMode ? 'THPT An Hòa' : account && account.school_id > 0 ? `Trường #${account.school_id}` : 'Chưa chọn trường')} · ${context?.label ?? 'Chọn học kỳ và đợt phân công'}`;
+    const accountLabel = `${account?.display_name ?? 'Chưa đăng nhập'} · ${roleDef.label}`;
 
     return (
         <div
@@ -344,10 +352,7 @@ export function AppLayout() {
                     title={sidebarCollapsed ? undefined : workspaceLabel}
                     aria-haspopup="dialog"
                     aria-expanded={Boolean(quick)}
-                    disabled={
-                        contexts.length === 0 ||
-                        (isMockMode && Boolean(account && !account.school))
-                    }
+                    disabled={contexts.length === 0 || !hasSchoolScope}
                     onMouseEnter={(event) =>
                         showRailTip(event.currentTarget, workspaceLabel)
                     }
@@ -361,17 +366,22 @@ export function AppLayout() {
                     </span>
                     <span className="grow stack">
                         <strong>
-                            {isMockMode && account && !account.school
+                            {!hasSchoolScope
                                 ? 'Chưa có đơn vị'
-                                : (context?.school ?? 'THPT An Hòa')}
+                                : (context?.school ??
+                                  (account && account.school_id > 0
+                                      ? isMockMode
+                                          ? 'THPT An Hòa'
+                                          : `Trường #${account.school_id}`
+                                      : 'Chưa chọn trường'))}
                         </strong>
                         <small>
-                            {isMockMode && account && !account.school
+                            {!hasSchoolScope
                                 ? 'Liên hệ quản trị viên'
                                 : (context?.label ??
                                   (isMockMode
                                       ? 'Đang tải học kỳ…'
-                                      : 'Năm học 2026–2027'))}
+                                      : 'Ngữ cảnh học kỳ'))}
                         </small>
                     </span>
                     <Icon name="down" />
@@ -382,76 +392,82 @@ export function AppLayout() {
                     aria-label={roleDef.space}
                     onScroll={() => setRailTip(null)}
                 >
-                    {roleDef.nav.map((item, index) => {
-                        const itemCount =
-                            role === 'manager' && hasSchoolScope
-                                ? item.count === 'unassigned' && unassigned > 0
-                                    ? unassigned
-                                    : item.count === 'feedback' &&
-                                        context?.feedback
-                                      ? context.feedback
-                                      : undefined
-                                : undefined;
-                        return (
-                            <Fragment key={item.path}>
-                                {item.group && (
-                                    <div className="mvp-nav-group">
-                                        <span>{item.group}</span>
-                                    </div>
-                                )}
-                                <button
-                                    type="button"
-                                    aria-label={item.label}
-                                    title={
-                                        sidebarCollapsed
-                                            ? undefined
-                                            : item.label
-                                    }
-                                    style={
-                                        { '--nav-i': index } as CSSProperties
-                                    }
-                                    className={
-                                        pathname === item.path ? 'active' : ''
-                                    }
-                                    aria-current={
-                                        pathname === item.path
-                                            ? 'page'
-                                            : undefined
-                                    }
-                                    disabled={
-                                        isMockMode &&
-                                        Boolean(account && !account.school)
-                                    }
-                                    onMouseEnter={(event) =>
-                                        showRailTip(
-                                            event.currentTarget,
-                                            item.label,
-                                            itemCount,
-                                        )
-                                    }
-                                    onFocus={(event) =>
-                                        showRailTip(
-                                            event.currentTarget,
-                                            item.label,
-                                            itemCount,
-                                        )
-                                    }
-                                    onClick={() => go(item.path)}
-                                >
-                                    <Icon name={item.icon} />
-                                    <span>{item.label}</span>
-                                    {itemCount !== undefined && (
-                                        <span className="count">
-                                            {itemCount}
-                                        </span>
+                    {filterRoleNavigation(role, APP_CAPABILITIES).map(
+                        (item, index) => {
+                            const itemCount =
+                                role === 'ACADEMIC_MANAGER' && hasSchoolScope
+                                    ? item.count === 'unassigned' &&
+                                      unassigned > 0
+                                        ? unassigned
+                                        : item.count === 'feedback' &&
+                                            context?.feedback
+                                          ? context.feedback
+                                          : undefined
+                                    : undefined;
+                            return (
+                                <Fragment key={item.path}>
+                                    {item.group && (
+                                        <div className="mvp-nav-group">
+                                            <span>{item.group}</span>
+                                        </div>
                                     )}
-                                </button>
-                            </Fragment>
-                        );
-                    })}
+                                    <button
+                                        type="button"
+                                        aria-label={item.label}
+                                        title={
+                                            sidebarCollapsed
+                                                ? undefined
+                                                : item.label
+                                        }
+                                        style={
+                                            {
+                                                '--nav-i': index,
+                                            } as CSSProperties
+                                        }
+                                        className={
+                                            pathname === item.path
+                                                ? 'active'
+                                                : ''
+                                        }
+                                        aria-current={
+                                            pathname === item.path
+                                                ? 'page'
+                                                : undefined
+                                        }
+                                        disabled={!hasSchoolScope}
+                                        onMouseEnter={(event) =>
+                                            showRailTip(
+                                                event.currentTarget,
+                                                item.label,
+                                                itemCount,
+                                            )
+                                        }
+                                        onFocus={(event) =>
+                                            showRailTip(
+                                                event.currentTarget,
+                                                item.label,
+                                                itemCount,
+                                            )
+                                        }
+                                        onClick={() => go(item.path)}
+                                    >
+                                        <Icon name={item.icon} />
+                                        <span>{item.label}</span>
+                                        {itemCount !== undefined && (
+                                            <span className="count">
+                                                {itemCount}
+                                            </span>
+                                        )}
+                                    </button>
+                                </Fragment>
+                            );
+                        },
+                    )}
                 </nav>
                 <div className="sidebar-bottom">
-                    {role === 'manager' && hasSchoolScope && context ? (
+                    {role === 'ACADEMIC_MANAGER' &&
+                    hasSchoolScope &&
+                    context ? (
                         <div
                             className="semester-box"
                             title={
@@ -487,7 +503,7 @@ export function AppLayout() {
                         <div className="role-boundary">
                             <Icon name="shield" />
                             <span>
-                                {role === 'teacher'
+                                {role === 'TEACHER'
                                     ? 'Chỉ dữ liệu cá nhân'
                                     : 'Phạm vi theo vai trò đang chọn'}
                             </span>
@@ -513,7 +529,7 @@ export function AppLayout() {
                         onClick={() => {
                             setRailTip(null);
                             setMobileOpen(false);
-                            if (isMockMode && !isAuthenticated) {
+                            if (!isAuthenticated) {
                                 navigate('/login');
                                 return;
                             }
@@ -526,16 +542,10 @@ export function AppLayout() {
                         />
                         <span className="grow stack account-identity">
                             <strong>
-                                {isMockMode
-                                    ? (account?.name ?? 'Chưa đăng nhập')
-                                    : 'Nguyễn Minh Khoa'}
+                                {account?.display_name ?? 'Chưa đăng nhập'}
                             </strong>
                             <small>
-                                {isMockMode
-                                    ? account
-                                        ? roleDef.label
-                                        : 'Mở trang đăng nhập'
-                                    : roleDef.label}
+                                {account ? roleDef.label : 'Mở trang đăng nhập'}
                             </small>
                         </span>
                         <Icon name="down" />
@@ -599,7 +609,6 @@ export function AppLayout() {
                                         pathname,
                                         role,
                                         hasSchoolScope,
-                                        isMockMode,
                                     )}
                                 </b>
                             </nav>
@@ -621,10 +630,7 @@ export function AppLayout() {
                             type="button"
                             className="icon-btn"
                             aria-label="Thông báo"
-                            disabled={
-                                isMockMode &&
-                                Boolean(account && !account.school)
-                            }
+                            disabled={!hasSchoolScope}
                             onClick={() => setModal('notifications')}
                         >
                             <Icon name="bell" />
@@ -641,12 +647,14 @@ export function AppLayout() {
                             <i className="live-dot" />
                             {roleDef.label}
                             <span>·</span>
-                            {hasSchoolScope ? 'THPT An Hòa' : 'Chưa có phạm vi'}
+                            {hasSchoolScope
+                                ? (context?.school ?? schoolDisplayName)
+                                : 'Chưa có phạm vi'}
                         </span>
                         <span>
                             {isMockMode
                                 ? 'Trải nghiệm HTML · Quyền mô phỏng'
-                                : 'TASS Studio · Chế độ API'}
+                                : 'TASS Studio'}
                         </span>
                     </footer>
                 </main>
@@ -744,6 +752,7 @@ export function AppLayout() {
                         destinations={roleSearchDestinations(
                             role,
                             hasSchoolScope,
+                            APP_CAPABILITIES,
                         )}
                     />
                 )}
@@ -752,21 +761,23 @@ export function AppLayout() {
                 open={modal === 'notifications'}
                 onClose={() => setModal(null)}
                 title={
-                    role === 'teacher'
+                    role === 'TEACHER'
                         ? 'Cập nhật dành cho bạn'
-                        : role === 'admin'
+                        : role === 'ADMINISTRATOR'
                           ? 'Thông tin quản trị'
                           : 'Điều cần bạn lưu tâm'
                 }
                 subtitle={
-                    role === 'teacher'
+                    role === 'TEACHER'
                         ? (context?.label ?? 'Học kỳ hiện tại')
-                        : role === 'admin'
-                          ? 'THPT An Hòa'
+                        : role === 'ADMINISTRATOR'
+                          ? isMockMode
+                              ? 'THPT An Hòa'
+                              : `Trường #${account?.school_id ?? 1}`
                           : 'Phương án đang làm việc'
                 }
             >
-                {role === 'teacher' ? (
+                {role === 'TEACHER' ? (
                     <>
                         <div className="modal-body">
                             <RoleStateCard
@@ -785,7 +796,7 @@ export function AppLayout() {
                             </button>
                         </div>
                     </>
-                ) : role === 'admin' ? (
+                ) : role === 'ADMINISTRATOR' ? (
                     <>
                         <div className="modal-body">
                             <RoleStateCard
@@ -850,7 +861,7 @@ export function AppLayout() {
             <ShellModal
                 open={modal === 'profile'}
                 onClose={() => setModal(null)}
-                title={account?.name ?? 'Nguyễn Minh Khoa'}
+                title={account?.display_name ?? 'Chưa đăng nhập'}
                 subtitle={roleDef.label}
             >
                 <div className="modal-body">
@@ -860,26 +871,30 @@ export function AppLayout() {
                             colorIndex={portraitSpec.colorIndex}
                         />
                         <div>
-                            <h3>{account?.login ?? 'Chế độ API'}</h3>
+                            <h3>{account?.login_name ?? '—'}</h3>
                             <p>
                                 {hasSchoolScope
-                                    ? 'THPT An Hòa'
+                                    ? isMockMode
+                                        ? 'THPT An Hòa'
+                                        : `Trường #${account?.school_id ?? 1}`
                                     : 'Chưa có phạm vi truy cập'}
                             </p>
-                            <button
-                                className="btn small"
-                                type="button"
-                                onClick={() =>
-                                    notify({
-                                        title: 'Ảnh đại diện mẫu',
-                                        description:
-                                            'Thay ảnh sẽ được bổ sung ở màn hình hồ sơ.',
-                                    })
-                                }
-                            >
-                                <Icon name="edit" />
-                                Đổi ảnh đại diện
-                            </button>
+                            {isMockMode ? (
+                                <button
+                                    className="btn small"
+                                    type="button"
+                                    onClick={() =>
+                                        notify({
+                                            title: 'Ảnh đại diện mẫu',
+                                            description:
+                                                'Thay ảnh sẽ được bổ sung ở màn hình hồ sơ.',
+                                        })
+                                    }
+                                >
+                                    <Icon name="edit" />
+                                    Đổi ảnh đại diện
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                     <div className="detail-grid">
@@ -917,7 +932,7 @@ export function AppLayout() {
                             Chuyển vai trò
                         </button>
                     ) : null}
-                    {isMockMode ? (
+                    {isAuthenticated ? (
                         <button
                             className="btn danger"
                             type="button"
@@ -932,13 +947,13 @@ export function AppLayout() {
                 open={modal === 'session'}
                 onClose={() => setModal(null)}
                 title="Phiên làm việc & quyền truy cập"
-                subtitle={account?.login ?? 'Chế độ API'}
+                subtitle={account?.login_name ?? '—'}
             >
                 <div className="modal-body">
                     <div className="detail-grid">
                         <div>
                             <small>Tài khoản</small>
-                            {account?.name ?? 'Nguyễn Minh Khoa'}
+                            {account?.display_name ?? 'Chưa đăng nhập'}
                         </div>
                         <div>
                             <small>Vai trò đang dùng</small>
@@ -946,7 +961,11 @@ export function AppLayout() {
                         </div>
                         <div>
                             <small>Phạm vi</small>
-                            {hasSchoolScope ? 'THPT An Hòa' : 'Chưa được gán'}
+                            {hasSchoolScope
+                                ? isMockMode
+                                    ? 'THPT An Hòa'
+                                    : `Trường #${account?.school_id ?? 1}`
+                                : 'Chưa được gán'}
                         </div>
                         <div>
                             <small>Không hoạt động tối đa</small>
@@ -954,8 +973,7 @@ export function AppLayout() {
                         </div>
                     </div>
                     <p className="modal-note">
-                        Đăng xuất sẽ kết thúc phiên ở tab này. Các thay đổi đã
-                        lưu trong bản demo được giữ nguyên.
+                        Đăng xuất sẽ kết thúc phiên làm việc hiện tại.
                     </p>
                     {isMockMode ? (
                         <div className="session-simulation">
@@ -974,15 +992,15 @@ export function AppLayout() {
                                 onClick={() =>
                                     triggerForbidden({
                                         title:
-                                            role === 'manager'
+                                            role === 'ACADEMIC_MANAGER'
                                                 ? 'Tài khoản & vai trò'
                                                 : 'Phân công toàn trường',
                                         requestedRole:
-                                            role === 'manager'
-                                                ? 'admin'
-                                                : 'manager',
+                                            role === 'ACADEMIC_MANAGER'
+                                                ? 'ADMINISTRATOR'
+                                                : 'ACADEMIC_MANAGER',
                                         targetPath:
-                                            role === 'manager'
+                                            role === 'ACADEMIC_MANAGER'
                                                 ? '/admin/accounts'
                                                 : '/assignment',
                                     })
@@ -1002,7 +1020,7 @@ export function AppLayout() {
                     >
                         Đóng
                     </button>
-                    {isMockMode ? (
+                    {isAuthenticated ? (
                         <button
                             className="btn danger"
                             type="button"
@@ -1027,11 +1045,13 @@ export function AppLayout() {
                         />
                         <div>
                             <strong>
-                                {account?.name ?? 'Nguyễn Minh Khoa'}
+                                {account?.display_name ?? 'Chưa đăng nhập'}
                             </strong>
                             <p>
                                 {hasSchoolScope
-                                    ? 'THPT An Hòa'
+                                    ? isMockMode
+                                        ? 'THPT An Hòa'
+                                        : `Trường #${account?.school_id ?? 1}`
                                     : 'Chưa được cấp đơn vị'}
                             </p>
                         </div>
@@ -1052,11 +1072,13 @@ export function AppLayout() {
                             </div>
                         ))}
                     </div>
-                    <p className="modal-note">
-                        Chế độ HTML đang mô phỏng quyền giao diện. Xác thực và
-                        bảo vệ dữ liệu thực sẽ được thực hiện tại máy chủ khi
-                        tích hợp.
-                    </p>
+                    {isMockMode ? (
+                        <p className="modal-note">
+                            Chế độ HTML đang mô phỏng quyền giao diện. Xác thực
+                            và bảo vệ dữ liệu thực sẽ được thực hiện tại máy chủ
+                            khi tích hợp.
+                        </p>
+                    ) : null}
                 </div>
                 <div className="modal-footer">
                     <button
@@ -1072,7 +1094,7 @@ export function AppLayout() {
                 open={modal === 'switcher'}
                 onClose={() => setModal(null)}
                 title="Chọn không gian làm việc"
-                subtitle={`Các vai trò được cấp cho ${account?.name ?? ''}`}
+                subtitle={`Các vai trò được cấp cho ${account?.display_name ?? ''}`}
             >
                 <div className="modal-body">
                     <div className="auth-role-choices">

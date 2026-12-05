@@ -62,7 +62,7 @@ try {
         if ($health.status -ne 'UP') { throw 'Backend is not ready.' }
         $schema=Invoke-RestMethod "$uiOrigin/v3/api-docs" -TimeoutSec 30
         if ($schema.info.title -ne 'TASS Backend API') { throw 'Frontend proxy did not return the expected OpenAPI document.' }
-        foreach($path in @('/api/teachers','/api/plan-versions/{id}/solver-runs','/api/plan-versions/{id}/validation')) {
+        foreach($path in @('/api/auth/csrf','/api/teachers','/api/optimization-configs','/api/rule-set-versions','/api/plan-versions/{id}/solver-runs','/api/plan-versions/{id}/validation')) {
             if ($schema.paths.PSObject.Properties.Name -notcontains $path) { throw "Missing OpenAPI route: $path" }
         }
         $page=Invoke-WebRequest $uiOrigin -UseBasicParsing -TimeoutSec 30
@@ -70,7 +70,7 @@ try {
         Write-Host "Frontend: $uiOrigin"
         Write-Host "Swagger:  $uiOrigin/swagger-ui.html"
         Write-Host "Backend:  $apiOrigin"
-        Write-Host 'Frontend entry, API readiness and Swagger proxy checks passed. Business UI/auth integration is still pending.'
+        Write-Host 'Frontend entry, API readiness, CSRF/config routes and Swagger proxy checks passed.'
     }
     Invoke-Compose -Arguments @('--profile','test','--profile','tools','config','--quiet')
     if ($Action -eq 'config') { Write-Host 'Compose configuration is valid.'; return }

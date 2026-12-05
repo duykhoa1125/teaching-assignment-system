@@ -44,7 +44,10 @@ class InputDataApiTest {
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         JsonNode spec = json.readTree(response);
         assertEquals("TASS Backend API", spec.path("info").path("title").asText());
-        assertEquals(71, spec.path("paths").size());
+        assertEquals(74, spec.path("paths").size());
+        assertTrue(spec.path("paths").path("/api/optimization-configs").has("get"));
+        assertTrue(spec.path("paths").path("/api/rule-set-versions").has("get"));
+        assertTrue(spec.path("paths").path("/api/rule-definitions").has("get"));
         assertTrue(spec.path("paths").path("/api/auth/login").has("post"));
         assertEquals("Xác thực & Phiên", spec.path("paths").path("/api/auth/login").path("post").path("tags").get(0).asText());
         assertTrue(spec.path("paths").path("/api/auth/logout").path("post").path("responses").has("204"));

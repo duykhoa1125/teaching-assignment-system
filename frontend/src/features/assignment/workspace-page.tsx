@@ -10,7 +10,16 @@ import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { useAssignmentRoundsQuery } from '@/features/catalogs/queries';
 import { resolveDefaultRound } from '@/features/preparation/round-context';
-import { useRoundReadinessQuery } from '@/features/preparation/queries';
+import {
+    buildReadinessQuery,
+    toOptimizationConfigOptions,
+    toRuleSetVersionOptions,
+} from '@/features/preparation/model';
+import {
+    useOptimizationConfigsQuery,
+    useRoundReadinessQuery,
+    useRuleSetVersionsQuery,
+} from '@/features/preparation/queries';
 import { ReadinessIssue } from '@/features/preparation/readiness-issue';
 import type { AssignmentRound } from '@/features/catalogs/types';
 import {
@@ -69,7 +78,12 @@ export function AssignmentWorkspacePage() {
         : paramId(params.get('version_id'));
     const round =
         explicitRound === null
-            ? resolveDefaultRound(rounds, contextId, activeContext?.round)
+            ? resolveDefaultRound(
+                  rounds,
+                  contextId,
+                  activeContext?.round,
+                  activeContext?.round_id,
+              )
             : (rounds.find((item) => item.id === explicitRound) ?? null);
     useEffect(() => {
         if (changingContext) setParams({}, { replace: true });
@@ -200,14 +214,34 @@ function Workspace({
         planQuery.error instanceof ApiError &&
         planQuery.error.status === 404 &&
         versionId === null;
+    const configsQuery = useOptimizationConfigsQuery();
+    const rulesQuery = useRuleSetVersionsQuery();
+    const configOptions = useMemo(
+        () => toOptimizationConfigOptions(configsQuery.data ?? []),
+        [configsQuery.data],
+    );
+    const ruleOptions = useMemo(
+        () => toRuleSetVersionOptions(rulesQuery.data ?? []),
+        [rulesQuery.data],
+    );
+    const defaultConfigId = configOptions[0]?.id ?? null;
+    const preferredRuleId =
+        contextId === 'thcs-demo'
+            ? rulesQuery.data?.find((item) =>
+                  item.institution_type.toUpperCase().includes('THCS'),
+              )?.id
+            : undefined;
+    const defaultRuleId = preferredRuleId ?? ruleOptions[0]?.id ?? null;
+    const readinessConfigId = configuration?.config ?? defaultConfigId;
+    const readinessRuleId = configuration?.rule ?? defaultRuleId;
+    const hasReadinessPair =
+        readinessConfigId !== null && readinessRuleId !== null;
     const readiness = useRoundReadinessQuery(
         round.id,
-        {
-            optimization_config_id: configuration?.config ?? 1,
-            rule_set_version_id:
-                configuration?.rule ?? (contextId === 'thcs-demo' ? 2 : 1),
-        },
-        missingPlan || configuration !== null,
+        hasReadinessPair
+            ? buildReadinessQuery(readinessConfigId, readinessRuleId)
+            : {},
+        (missingPlan || configuration !== null) && hasReadinessPair,
     );
     const rows = useMemo(() => rowsQuery.data?.items ?? [], [rowsQuery.data]);
     const demandTarget = paramId(params.get('demand'));
@@ -383,7 +417,13 @@ function Workspace({
         );
     }
     function submitConfiguration() {
-        if (!configuration) return;
+        if (
+            !configuration ||
+            configuration.config <= 0 ||
+            configuration.rule <= 0
+        ) {
+            return;
+        }
         const input = {
             optimization_config_id: configuration.config,
             rule_set_version_id: configuration.rule,
@@ -502,8 +542,8 @@ function Workspace({
                                     setFailure(null);
                                     setConfiguration({
                                         kind: 'create',
-                                        config: 1,
-                                        rule: contextId === 'thcs-demo' ? 2 : 1,
+                                        config: defaultConfigId ?? 0,
+                                        rule: defaultRuleId ?? 0,
                                         revision: 0,
                                     });
                                 }}
@@ -1094,6 +1134,8 @@ function Workspace({
             <WorkspaceDialogs
                 lock={lockAction}
                 configuration={configuration}
+                configOptions={configOptions}
+                ruleOptions={ruleOptions}
                 error={failure}
                 busy={busy}
                 checking={readiness.isFetching}

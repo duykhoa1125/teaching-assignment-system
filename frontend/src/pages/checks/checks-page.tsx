@@ -14,10 +14,14 @@ import { useAssignmentRoundsQuery } from '@/features/catalogs/queries';
 import {
     buildReadinessQuery,
     formatPreparationApiError,
-    OPTIMIZATION_CONFIG_OPTIONS,
-    RULE_SET_VERSION_OPTIONS,
+    toOptimizationConfigOptions,
+    toRuleSetVersionOptions,
 } from '@/features/preparation/model';
-import { useRoundReadinessQuery } from '@/features/preparation/queries';
+import {
+    useOptimizationConfigsQuery,
+    useRoundReadinessQuery,
+    useRuleSetVersionsQuery,
+} from '@/features/preparation/queries';
 import { useRoundSelection } from '@/features/preparation/round-context';
 import type { ReadinessSeverity } from '@/features/preparation/types';
 import {
@@ -40,6 +44,15 @@ type SeverityTab = 'ALL' | ReadinessSeverity;
 type ChecksTab = 'validation' | 'readiness';
 type ValidationFilter = 'ALL' | 'VIOLATION' | 'INSUFFICIENT_DATA' | 'PASS';
 
+function formatReadinessOptionLabel(code: string, name: string): string {
+    const trimmedName = name.trim();
+    const trimmedCode = code.trim();
+    if (!trimmedCode) return trimmedName;
+    if (!trimmedName) return trimmedCode;
+    if (trimmedName.startsWith(trimmedCode)) return trimmedName;
+    return `${trimmedCode} · ${trimmedName}`;
+}
+
 export function ChecksPage() {
     const toast = useToast();
     const { contextId, activeContext } = useSession();
@@ -54,7 +67,33 @@ export function ChecksPage() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
+
+    const configsQuery = useOptimizationConfigsQuery();
+    const rulesQuery = useRuleSetVersionsQuery();
+    const configOptions = useMemo(
+        () => toOptimizationConfigOptions(configsQuery.data ?? []),
+        [configsQuery.data],
+    );
+    const ruleOptions = useMemo(
+        () => toRuleSetVersionOptions(rulesQuery.data ?? []),
+        [rulesQuery.data],
+    );
+    const defaultConfigId = configOptions[0]?.id
+        ? String(configOptions[0].id)
+        : '';
+    const preferredRuleId =
+        contextId === 'thcs-demo'
+            ? rulesQuery.data?.find((item) =>
+                  item.institution_type.toUpperCase().includes('THCS'),
+              )?.id
+            : undefined;
+    const defaultRuleId = preferredRuleId
+        ? String(preferredRuleId)
+        : ruleOptions[0]?.id
+          ? String(ruleOptions[0].id)
+          : '';
 
     const planQuery = useCurrentPlan(activeRound?.id ?? null);
     const plan = planQuery.data ?? null;
@@ -63,10 +102,14 @@ export function ChecksPage() {
     const [validationFilter, setValidationFilter] =
         useState<ValidationFilter>('ALL');
 
-    const [configIdInput, setConfigIdInput] = useState<string>('1');
-    const [ruleSetIdInput, setRuleSetIdInput] = useState<string>(() =>
-        contextId === 'thcs-demo' ? '2' : '1',
+    const [configIdOverride, setConfigIdOverride] = useState<string | null>(
+        null,
     );
+    const [ruleSetIdOverride, setRuleSetIdOverride] = useState<string | null>(
+        null,
+    );
+    const configIdInput = configIdOverride ?? defaultConfigId;
+    const ruleSetIdInput = ruleSetIdOverride ?? defaultRuleId;
     const [severityTab, setSeverityTab] = useState<SeverityTab>('ALL');
 
     const hasConfig = Boolean(configIdInput);
@@ -646,22 +689,25 @@ export function ChecksPage() {
                             ) : null}
                         </div>
                         <div className="panel-body">
-                            <div className="mvp-filter">
+                            <div className="mvp-filter results-readiness-selects">
                                 <Select
                                     id="checks-config-select"
                                     name="optimization_config_id"
                                     aria-label="Chọn cấu hình tối ưu"
                                     value={configIdInput}
                                     onChange={(e) =>
-                                        setConfigIdInput(e.target.value)
+                                        setConfigIdOverride(e.target.value)
                                     }
                                 >
                                     <option value="">
                                         Chưa chọn cấu hình tối ưu
                                     </option>
-                                    {OPTIMIZATION_CONFIG_OPTIONS.map((opt) => (
+                                    {configOptions.map((opt) => (
                                         <option key={opt.id} value={opt.id}>
-                                            {opt.code} · {opt.name}
+                                            {formatReadinessOptionLabel(
+                                                opt.code,
+                                                opt.name,
+                                            )}
                                         </option>
                                     ))}
                                 </Select>
@@ -671,15 +717,18 @@ export function ChecksPage() {
                                     aria-label="Chọn bộ quy tắc"
                                     value={ruleSetIdInput}
                                     onChange={(e) =>
-                                        setRuleSetIdInput(e.target.value)
+                                        setRuleSetIdOverride(e.target.value)
                                     }
                                 >
                                     <option value="">
                                         Chưa chọn bộ quy tắc
                                     </option>
-                                    {RULE_SET_VERSION_OPTIONS.map((opt) => (
+                                    {ruleOptions.map((opt) => (
                                         <option key={opt.id} value={opt.id}>
-                                            {opt.code} · {opt.name}
+                                            {formatReadinessOptionLabel(
+                                                opt.code,
+                                                opt.name,
+                                            )}
                                         </option>
                                     ))}
                                 </Select>

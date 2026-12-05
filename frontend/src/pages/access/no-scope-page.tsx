@@ -1,10 +1,8 @@
 import { StateIllustration } from '@/shared/ui/state-illustration';
-import { useNavigate } from 'react-router';
 import { useSession } from '@/features/session/use-session';
 
 export function NoScopePage() {
-    const navigate = useNavigate();
-    const { isMockMode, setModal, logout } = useSession();
+    const { setModal, logout } = useSession();
 
     return (
         <section className="access-state">
@@ -31,11 +29,7 @@ export function NoScopePage() {
                     type="button"
                     className="btn"
                     onClick={() => {
-                        if (isMockMode) {
-                            void logout('logout');
-                        } else {
-                            navigate('/');
-                        }
+                        void logout('logout');
                     }}
                 >
                     Dùng tài khoản khác

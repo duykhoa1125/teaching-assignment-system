@@ -51,6 +51,7 @@ export function StatisticsPage() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
 
     const planQuery = useCurrentPlan(activeRound?.id ?? null);

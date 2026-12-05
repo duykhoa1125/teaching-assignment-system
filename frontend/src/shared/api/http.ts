@@ -1,4 +1,13 @@
+import {
+    clearCachedCsrfToken,
+    emitUnauthorized,
+    ensureCsrfToken,
+    readCsrfToken,
+    refreshCsrfToken,
+} from './csrf.ts';
+
 const API_BASE_URL = '/api';
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export class ApiError extends Error {
     readonly status: number;
@@ -53,9 +62,11 @@ export function parseSolverRunLocation(location: string | null): number | null {
 }
 
 /** Network and abort errors remain native errors so callers can distinguish them. */
-export async function apiRequestWithMeta<T>(
+async function executeApiRequest<T>(
     path: string,
-    options: RequestOptions = {},
+    options: RequestOptions,
+    overrideCsrfToken: string | null,
+    retriedCsrf: boolean,
 ): Promise<ApiResponseMeta<T>> {
     if (
         !path.startsWith('/') ||
@@ -68,6 +79,7 @@ export async function apiRequestWithMeta<T>(
         );
     }
     const { json, query, ...init } = options;
+    const method = (init.method ?? 'GET').toUpperCase();
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(query ?? {})) {
         if (value !== undefined && value !== null && value !== '')
@@ -76,15 +88,41 @@ export async function apiRequestWithMeta<T>(
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
     if (json !== undefined) headers.set('Content-Type', 'application/json');
+    if (MUTATING_METHODS.has(method)) {
+        if (overrideCsrfToken) {
+            headers.set('X-XSRF-TOKEN', overrideCsrfToken);
+        } else if (!headers.has('X-XSRF-TOKEN')) {
+            let csrfToken = readCsrfToken();
+            if (
+                !csrfToken &&
+                typeof document !== 'undefined' &&
+                path !== '/auth/csrf'
+            ) {
+                csrfToken = await ensureCsrfToken(init.signal);
+            }
+            if (csrfToken) {
+                headers.set('X-XSRF-TOKEN', csrfToken);
+            }
+        }
+    }
     const response = await fetch(
         `${API_BASE_URL}${path}${search.size ? `?${search}` : ''}`,
         {
             ...init,
+            method,
             credentials: init.credentials ?? 'same-origin',
             headers,
             body: json === undefined ? undefined : JSON.stringify(json),
         },
     );
+    if (
+        response.ok &&
+        (path === '/auth/login' ||
+            path === '/auth/logout' ||
+            path === '/auth/change-password')
+    ) {
+        clearCachedCsrfToken();
+    }
     const location = response.headers.get('Location');
     if (response.ok && response.status === 204) {
         return { data: undefined as T, status: response.status, location };
@@ -110,12 +148,44 @@ export async function apiRequestWithMeta<T>(
     }
     if (!response.ok) {
         const error = isRecord(payload) ? payload : {};
-        throw new ApiError(
-            response.status,
-            typeof error.code === 'string' ? error.code : 'HTTP_ERROR',
+        const errorCode =
+            typeof error.code === 'string' ? error.code : 'HTTP_ERROR';
+        const errorMessage =
             typeof error.message === 'string'
                 ? error.message
-                : `Yêu cầu thất bại (HTTP ${response.status}).`,
+                : `Yêu cầu thất bại (HTTP ${response.status}).`;
+        if (response.status === 403 && errorCode === 'CSRF_INVALID') {
+            clearCachedCsrfToken();
+            if (
+                !retriedCsrf &&
+                MUTATING_METHODS.has(method) &&
+                path !== '/auth/csrf' &&
+                typeof document !== 'undefined'
+            ) {
+                const refreshed = await refreshCsrfToken(init.signal);
+                if (refreshed) {
+                    return executeApiRequest<T>(path, options, refreshed, true);
+                }
+            }
+        }
+        if (
+            response.status === 401 &&
+            (errorCode === 'AUTHENTICATION_REQUIRED' ||
+                errorCode === 'SESSION_EXPIRED') &&
+            path !== '/auth/login' &&
+            path !== '/auth/session' &&
+            path !== '/auth/logout'
+        ) {
+            emitUnauthorized({
+                status: response.status,
+                code: errorCode,
+                message: errorMessage,
+            });
+        }
+        throw new ApiError(
+            response.status,
+            errorCode,
+            errorMessage,
             payload,
             location,
         );
@@ -127,6 +197,13 @@ export async function apiRequestWithMeta<T>(
             'Máy chủ chưa trả về dữ liệu JSON.',
         );
     return { data: payload as T, status: response.status, location };
+}
+
+export async function apiRequestWithMeta<T>(
+    path: string,
+    options: RequestOptions = {},
+): Promise<ApiResponseMeta<T>> {
+    return executeApiRequest<T>(path, options, null, false);
 }
 
 export async function apiRequest<T>(

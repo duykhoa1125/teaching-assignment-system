@@ -1,9 +1,6 @@
 import { Select } from '@/shared/ui/select';
 import { Dialog } from '@/shared/ui/dialog';
-import {
-    OPTIMIZATION_CONFIG_OPTIONS,
-    RULE_SET_VERSION_OPTIONS,
-} from '@/features/preparation/model';
+import type { ConfigOption } from '@/features/preparation/types';
 import type { AssignmentRow } from './types';
 
 export type LockAction = {
@@ -23,6 +20,8 @@ export type ConfigurationAction = {
 export function WorkspaceDialogs({
     lock,
     configuration,
+    configOptions,
+    ruleOptions,
     error,
     busy,
     checking,
@@ -35,6 +34,8 @@ export function WorkspaceDialogs({
 }: {
     lock: LockAction | null;
     configuration: ConfigurationAction | null;
+    configOptions: readonly ConfigOption[];
+    ruleOptions: readonly ConfigOption[];
     error: string | null;
     busy: boolean;
     checking: boolean;
@@ -143,8 +144,8 @@ export function WorkspaceDialogs({
                         Cấu hình tối ưu
                         <Select
                             aria-label="Cấu hình tối ưu cho snapshot"
-                            value={configuration?.config ?? 1}
-                            disabled={busy}
+                            value={configuration?.config || ''}
+                            disabled={busy || configOptions.length === 0}
                             onChange={(event) => {
                                 if (configuration)
                                     setConfiguration({
@@ -153,19 +154,23 @@ export function WorkspaceDialogs({
                                     });
                             }}
                         >
-                            {OPTIMIZATION_CONFIG_OPTIONS.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.code} · {option.name}
-                                </option>
-                            ))}
+                            {configOptions.length === 0 ? (
+                                <option value="">Chưa có cấu hình tối ưu</option>
+                            ) : (
+                                configOptions.map((option) => (
+                                    <option key={option.id} value={option.id}>
+                                        {option.code} · {option.name}
+                                    </option>
+                                ))
+                            )}
                         </Select>
                     </label>
                     <label className="field full">
                         Bộ quy tắc
                         <Select
                             aria-label="Bộ quy tắc cho snapshot"
-                            value={configuration?.rule ?? 1}
-                            disabled={busy}
+                            value={configuration?.rule || ''}
+                            disabled={busy || ruleOptions.length === 0}
                             onChange={(event) => {
                                 if (configuration)
                                     setConfiguration({
@@ -174,11 +179,15 @@ export function WorkspaceDialogs({
                                     });
                             }}
                         >
-                            {RULE_SET_VERSION_OPTIONS.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.code} · {option.name}
-                                </option>
-                            ))}
+                            {ruleOptions.length === 0 ? (
+                                <option value="">Chưa có bộ quy tắc</option>
+                            ) : (
+                                ruleOptions.map((option) => (
+                                    <option key={option.id} value={option.id}>
+                                        {option.code} · {option.name}
+                                    </option>
+                                ))
+                            )}
                         </Select>
                     </label>
                     {checking && (
@@ -202,7 +211,13 @@ export function WorkspaceDialogs({
                         <button
                             className="btn primary"
                             type="submit"
-                            disabled={busy || checking || Boolean(checkError)}
+                            disabled={
+                                busy ||
+                                checking ||
+                                Boolean(checkError) ||
+                                !configuration?.config ||
+                                !configuration?.rule
+                            }
                         >
                             {busy
                                 ? 'Đang xử lý…'

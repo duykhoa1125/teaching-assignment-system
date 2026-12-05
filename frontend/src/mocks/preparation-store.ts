@@ -30,9 +30,11 @@ import type {
     ClassSubjectApplicability,
     ClassSubjectApplicabilityFilters,
     ClassSubjectApplicabilityRequest,
+    OptimizationConfigOptionDto,
     ReadinessIssue,
     ReadinessQueryParams,
     RequiredDemandComponent,
+    RuleSetVersionOptionDto,
     RequiredDemandComponentFilters,
     RequiredDemandComponentRequest,
     RoundReadinessDto,
@@ -190,6 +192,14 @@ function assertPaired(
 
 function syncRequiredLinks() {
     for (const req of state.requiredComponents) {
+        if (
+            req.demand_id !== null &&
+            state.demands.some(
+                (d) => d.id === req.demand_id && d.status === 'ACTIVE',
+            )
+        ) {
+            continue;
+        }
         const app = state.applicabilities.find(
             (a) => a.id === req.applicability_id,
         );
@@ -1130,13 +1140,23 @@ const preparationMethods = {
                 'Thành phần bắt buộc cùng loại đã tồn tại trong khoảng thời gian này.',
             );
         }
+        if (
+            input.demand_id != null &&
+            !state.demands.some((d) => d.id === input.demand_id)
+        ) {
+            throw new MockError(
+                409,
+                'REFERENCE_CONFLICT',
+                'Nhu cầu giảng dạy liên kết không tồn tại.',
+            );
+        }
         const record: RequiredDemandComponent = {
             id: id ?? state.nextIds.requiredComponent++,
             applicability_id: input.applicability_id,
             demand_type: input.demand_type,
             valid_from: input.valid_from,
             valid_to: input.valid_to,
-            demand_id: null,
+            demand_id: input.demand_id ?? null,
             confirmed_by: input.confirmed_by,
             confirmed_at: input.confirmed_at,
         };
@@ -1848,6 +1868,71 @@ const preparationMethods = {
             },
             issues,
         };
+    },
+
+    listOptimizationConfigs(
+        confirmedOnly = true,
+    ): OptimizationConfigOptionDto[] {
+        const items: OptimizationConfigOptionDto[] = OPTIMIZATION_CONFIG_OPTIONS.map(
+            (opt) => ({
+                id: opt.id,
+                config_code: opt.code,
+                version_no: 1,
+                time_limit_seconds: 30,
+                confirmed: true,
+                confirmed_at: '2026-08-20T09:00:00+07:00',
+            }),
+        );
+        items.push({
+            id: 99,
+            config_code: 'DRAFT_EXPERIMENTAL',
+            version_no: 1,
+            time_limit_seconds: 45,
+            confirmed: false,
+            confirmed_at: null,
+        });
+        return confirmedOnly ? items.filter((item) => item.confirmed) : items;
+    },
+
+    listRuleSetVersions(
+        confirmedOnly = true,
+        institutionType?: string,
+    ): RuleSetVersionOptionDto[] {
+        const normalizedType = institutionType?.trim().toUpperCase() || null;
+        const items: RuleSetVersionOptionDto[] = RULE_SET_VERSION_OPTIONS.map(
+            (opt) => ({
+                id: opt.id,
+                rule_set_code: opt.code,
+                version_no: 1,
+                institution_type: opt.code.includes('THCS') ? 'THCS' : 'THPT',
+                status: 'ACTIVE',
+                valid_from: '2026-08-01',
+                valid_to: null,
+                confirmed: true,
+                confirmed_at: '2026-08-20T09:00:00+07:00',
+            }),
+        );
+        items.push({
+            id: 99,
+            rule_set_code: 'RULE_DRAFT_TEST',
+            version_no: 2,
+            institution_type: 'THPT',
+            status: 'DRAFT',
+            valid_from: '2026-09-01',
+            valid_to: null,
+            confirmed: false,
+            confirmed_at: null,
+        });
+        return items.filter((item) => {
+            if (confirmedOnly && !item.confirmed) return false;
+            if (
+                normalizedType &&
+                item.institution_type.toUpperCase() !== normalizedType
+            ) {
+                return false;
+            }
+            return true;
+        });
     },
 };
 

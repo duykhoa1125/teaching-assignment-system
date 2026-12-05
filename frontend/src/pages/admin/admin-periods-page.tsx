@@ -9,7 +9,7 @@ import {
     CATALOG_PAGE_SIZE,
     formatCatalogApiError,
     formatAcademicYearLabel,
-    ROUND_STATUS_LABELS,
+    formatRoundStatusLabel,
     sliceCatalogPage,
     toAcademicYearRequest,
     toAssignmentRoundRequest,
@@ -79,8 +79,15 @@ type DeleteTarget =
 
 export function AdminPeriodsPage() {
     const toast = useToast();
-    const { contextId, activeContext } = useSession();
+    const { isMockMode, account, contextId, activeContext } = useSession();
     const [tab, setTab] = useState<PeriodTab>('rounds');
+
+    const sessionSchoolId =
+        !isMockMode && account && account.school_id > 0
+            ? account.school_id
+            : undefined;
+    const canWriteRounds =
+        isMockMode || Boolean(account?.roles.includes('ACADEMIC_MANAGER'));
 
     const [roundSemesterFilter, setRoundSemesterFilter] = useState('');
     const [roundStatusFilter, setRoundStatusFilter] = useState<
@@ -92,7 +99,11 @@ export function AdminPeriodsPage() {
     const [semesterOffset, setSemesterOffset] = useState(0);
     const [yearOffset, setYearOffset] = useState(0);
 
-    const allYearsQuery = useAcademicYearsQuery({ limit: 100, offset: 0 });
+    const allYearsQuery = useAcademicYearsQuery({
+        school_id: sessionSchoolId,
+        limit: 100,
+        offset: 0,
+    });
     const allSemestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
     const allRoundsQuery = useAssignmentRoundsQuery({ limit: 100, offset: 0 });
 
@@ -122,6 +133,7 @@ export function AdminPeriodsPage() {
     const semestersPageQuery = useSemestersQuery(semesterFilters);
 
     const yearsPageQuery = useAcademicYearsQuery({
+        school_id: sessionSchoolId,
         limit: CATALOG_PAGE_SIZE + 1,
         offset: yearOffset,
     });
@@ -186,6 +198,7 @@ export function AdminPeriodsPage() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
 
     const roundsPage = sliceCatalogPage(
@@ -231,10 +244,12 @@ export function AdminPeriodsPage() {
             });
             return;
         }
+        const defaultSchool =
+            sessionSchoolId ?? schoolsQuery.data?.[0]?.id ?? '';
         setYearModal({
             editing: null,
             draft: {
-                school_id: '1',
+                school_id: defaultSchool ? String(defaultSchool) : '',
                 year_code: '',
                 starts_on: '2027-08-01',
                 ends_on: '2028-05-31',
@@ -368,8 +383,8 @@ export function AdminPeriodsPage() {
     };
 
     const roundTone = (status: AssignmentRoundStatus) => {
-        if (status === 'ACTIVE') return '';
-        if (status === 'DRAFT') return 'amber';
+        if (status === 'ACTIVE' || status === 'IN_PROGRESS') return '';
+        if (status === 'DRAFT' || status === 'PREPARING') return 'amber';
         return 'gray';
     };
 
@@ -411,7 +426,7 @@ export function AdminPeriodsPage() {
                 <PillBadge
                     tone={roundTone(row.status)}
                     dot
-                    label={ROUND_STATUS_LABELS[row.status]}
+                    label={formatRoundStatusLabel(row.status)}
                 />
             ),
         },
@@ -455,44 +470,49 @@ export function AdminPeriodsPage() {
             key: 'actions',
             title: 'THAO TÁC',
             align: 'right',
-            render: (row) => (
-                <div
-                    className="catalog-row-actions"
-                    style={{ justifyContent: 'flex-end' }}
-                >
-                    <button
-                        type="button"
-                        aria-label="Sửa"
-                        title="Sửa"
-                        className="icon-btn"
-                        onClick={() =>
-                            setRoundModal({
-                                editing: row,
-                                draft: {
-                                    semester_id: String(row.semester_id),
-                                    round_code: row.round_code,
-                                    status: row.status,
-                                    opens_at: row.opens_at ?? '',
-                                    closes_at: row.closes_at ?? '',
-                                },
-                                errors: {},
-                                submitError: null,
-                            })
-                        }
+            render: (row) =>
+                canWriteRounds ? (
+                    <div
+                        className="catalog-row-actions"
+                        style={{ justifyContent: 'flex-end' }}
                     >
-                        <Icon name="edit" />
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Xóa"
-                        title="Xóa"
-                        className="icon-btn catalog-delete-action"
-                        onClick={() => setDeleteTarget({ kind: 'round', row })}
-                    >
-                        <Icon name="trash" />
-                    </button>
-                </div>
-            ),
+                        <button
+                            type="button"
+                            aria-label="Sửa"
+                            title="Sửa"
+                            className="icon-btn"
+                            onClick={() =>
+                                setRoundModal({
+                                    editing: row,
+                                    draft: {
+                                        semester_id: String(row.semester_id),
+                                        round_code: row.round_code,
+                                        status: row.status,
+                                        opens_at: row.opens_at ?? '',
+                                        closes_at: row.closes_at ?? '',
+                                    },
+                                    errors: {},
+                                    submitError: null,
+                                })
+                            }
+                        >
+                            <Icon name="edit" />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Xóa"
+                            title="Xóa"
+                            className="icon-btn catalog-delete-action"
+                            onClick={() =>
+                                setDeleteTarget({ kind: 'round', row })
+                            }
+                        >
+                            <Icon name="trash" />
+                        </button>
+                    </div>
+                ) : (
+                    <span className="muted">Chỉ xem</span>
+                ),
         },
     ];
 
@@ -629,20 +649,26 @@ export function AdminPeriodsPage() {
                     title="Thời gian là một phần của dữ liệu."
                     description="Năm học, học kỳ, đợt và bộ quy tắc được ghi nhận cùng nhau."
                     actions={
-                        <div className="mvp-actions">
-                            <button
-                                type="button"
-                                className="btn primary"
-                                onClick={openCreateModal}
-                            >
-                                <Icon name="plus" />
-                                {tab === 'rounds'
-                                    ? 'Thêm đợt phân công'
-                                    : tab === 'semesters'
-                                      ? 'Thêm học kỳ'
-                                      : 'Thêm năm học'}
-                            </button>
-                        </div>
+                        tab !== 'rounds' || canWriteRounds ? (
+                            <div className="mvp-actions">
+                                <button
+                                    type="button"
+                                    className="btn primary"
+                                    onClick={openCreateModal}
+                                >
+                                    <Icon name="plus" />
+                                    {tab === 'rounds'
+                                        ? 'Thêm đợt phân công'
+                                        : tab === 'semesters'
+                                          ? 'Thêm học kỳ'
+                                          : 'Thêm năm học'}
+                                </button>
+                            </div>
+                        ) : (
+                            <span className="pill gray">
+                                Đợt phân công do Quản lý đào tạo chỉnh sửa
+                            </span>
+                        )
                     }
                 />
 
@@ -703,8 +729,14 @@ export function AdminPeriodsPage() {
                         }}
                     >
                         <option value="">Tất cả trạng thái</option>
+                        <option value="PREPARING">
+                            Đang chuẩn bị (PREPARING)
+                        </option>
                         <option value="DRAFT">Bản nháp (DRAFT)</option>
                         <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                        <option value="IN_PROGRESS">
+                            Đang phân công (IN_PROGRESS)
+                        </option>
                         <option value="CLOSED">Đã đóng (CLOSED)</option>
                         <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
                     </Select>
@@ -943,8 +975,14 @@ export function AdminPeriodsPage() {
                                 })
                             }
                         >
+                            <option value="PREPARING">
+                                Đang chuẩn bị (PREPARING)
+                            </option>
                             <option value="DRAFT">Bản nháp (DRAFT)</option>
                             <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                            <option value="IN_PROGRESS">
+                                Đang phân công (IN_PROGRESS)
+                            </option>
                             <option value="CLOSED">Đã đóng (CLOSED)</option>
                             <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
                         </SelectField>

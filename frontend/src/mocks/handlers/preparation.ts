@@ -203,6 +203,7 @@ function parseOptionalEnum<T extends string>(
 async function readJsonObject(
     request: Request,
     expectedKeys: readonly string[],
+    optionalKeys: readonly string[] = [],
 ): Promise<Record<string, unknown>> {
     let parsed: unknown;
     try {
@@ -222,9 +223,9 @@ async function readJsonObject(
         );
     }
     const record = parsed as Record<string, unknown>;
-    const expectedSet = new Set(expectedKeys);
+    const allowedSet = new Set([...expectedKeys, ...optionalKeys]);
     for (const key of Object.keys(record)) {
-        if (!expectedSet.has(key)) {
+        if (!allowedSet.has(key)) {
             throw new MockError(
                 400,
                 'INVALID_REQUEST',
@@ -410,8 +411,10 @@ function parseSubjectBody(raw: Record<string, unknown>): SubjectRequest {
 }
 
 const ROUND_STATUSES: readonly AssignmentRoundStatus[] = [
+    'PREPARING',
     'DRAFT',
     'ACTIVE',
+    'IN_PROGRESS',
     'CLOSED',
     'ARCHIVED',
 ];
@@ -470,6 +473,10 @@ function parseRequiredComponentBody(
 ): RequiredDemandComponentRequest {
     return {
         applicability_id: reqPositiveInt(raw, 'applicability_id'),
+        demand_id:
+            raw['demand_id'] === undefined
+                ? undefined
+                : optPositiveInt(raw, 'demand_id'),
         demand_type: reqEnum(raw, 'demand_type', DEMAND_TYPES),
         valid_from: reqIsoDate(raw, 'valid_from'),
         valid_to: reqIsoDate(raw, 'valid_to'),
@@ -1196,14 +1203,18 @@ export const preparationHandlers = [
     ),
     http.post('*/api/required-demand-components', ({ request }) =>
         guarded(async () => {
-            const raw = await readJsonObject(request, [
-                'applicability_id',
-                'demand_type',
-                'valid_from',
-                'valid_to',
-                'confirmed_by',
-                'confirmed_at',
-            ]);
+            const raw = await readJsonObject(
+                request,
+                [
+                    'applicability_id',
+                    'demand_type',
+                    'valid_from',
+                    'valid_to',
+                    'confirmed_by',
+                    'confirmed_at',
+                ],
+                ['demand_id'],
+            );
             return createdJson(
                 '/api/required-demand-components',
                 preparationStore.saveRequiredComponent(
@@ -1218,14 +1229,18 @@ export const preparationHandlers = [
                 String(params.id),
                 'required_component_id',
             );
-            const raw = await readJsonObject(request, [
-                'applicability_id',
-                'demand_type',
-                'valid_from',
-                'valid_to',
-                'confirmed_by',
-                'confirmed_at',
-            ]);
+            const raw = await readJsonObject(
+                request,
+                [
+                    'applicability_id',
+                    'demand_type',
+                    'valid_from',
+                    'valid_to',
+                    'confirmed_by',
+                    'confirmed_at',
+                ],
+                ['demand_id'],
+            );
             return HttpResponse.json(
                 preparationStore.saveRequiredComponent(
                     parseRequiredComponentBody(raw),
@@ -1339,6 +1354,31 @@ export const preparationHandlers = [
             const id = parsePositiveInt(String(params.id), 'demand_id');
             preparationStore.removeDemand(id, scenario);
             return new HttpResponse(null, { status: 204 });
+        }),
+    ),
+    http.get('*/api/optimization-configs', ({ request }) =>
+        guarded(() => {
+            const url = new URL(request.url);
+            const confirmedOnly =
+                url.searchParams.get('confirmed_only') !== 'false';
+            return HttpResponse.json(
+                preparationStore.listOptimizationConfigs(confirmedOnly),
+            );
+        }),
+    ),
+    http.get('*/api/rule-set-versions', ({ request }) =>
+        guarded(() => {
+            const url = new URL(request.url);
+            const confirmedOnly =
+                url.searchParams.get('confirmed_only') !== 'false';
+            const institutionType =
+                url.searchParams.get('institution_type') ?? undefined;
+            return HttpResponse.json(
+                preparationStore.listRuleSetVersions(
+                    confirmedOnly,
+                    institutionType,
+                ),
+            );
         }),
     ),
 ];

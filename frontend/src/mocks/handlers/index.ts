@@ -1,7 +1,11 @@
 import { delay } from 'msw';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw/http';
 import { schools } from '../fixtures/index.ts';
-import { type MockAuthRole } from '../fixtures/accounts.ts';
+import type { AccountStatus, AuthRole } from '../../features/session/types.ts';
+import type {
+    CreateAdminAccountRequest,
+    ManagerScopeInput,
+} from '../../features/admin-accounts/types.ts';
 import { readPlanLayout, readPlanOverview } from '../assignment-preview.ts';
 import { governanceStore } from '../governance-store.ts';
 import { layoutPreview } from '../fixtures/layout.ts';
@@ -115,8 +119,81 @@ async function teacherBody(request: Request): Promise<TeacherRequest> {
         full_name: value.full_name,
     };
 }
-function isRole(value: unknown): value is MockAuthRole {
-    return value === 'admin' || value === 'manager' || value === 'teacher';
+function isRole(value: unknown): value is AuthRole {
+    return (
+        value === 'ADMINISTRATOR' ||
+        value === 'ACADEMIC_MANAGER' ||
+        value === 'TEACHER'
+    );
+}
+function isAccountStatus(value: unknown): value is AccountStatus {
+    return value === 'ACTIVE' || value === 'LOCKED' || value === 'DISABLED';
+}
+function rejectUnknownFields(
+    value: Record<string, unknown>,
+    allowed: readonly string[],
+) {
+    const unknown = Object.keys(value).filter((key) => !allowed.includes(key));
+    if (unknown.length > 0) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            `Không chấp nhận trường không hợp lệ: ${unknown.join(', ')}.`,
+        );
+    }
+}
+function parseRoleArray(raw: unknown): AuthRole[] {
+    if (!Array.isArray(raw) || raw.length === 0 || !raw.every(isRole)) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            'Cần danh sách vai trò hợp lệ (ADMINISTRATOR, ACADEMIC_MANAGER, TEACHER).',
+        );
+    }
+    return raw;
+}
+function parseScopeInputArray(raw: unknown): ManagerScopeInput[] {
+    if (!Array.isArray(raw)) {
+        throw new MockError(
+            400,
+            'INVALID_REQUEST',
+            'manager_scopes phải là một mảng.',
+        );
+    }
+    return raw.map((item) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'Mỗi phần tử trong manager_scopes phải là object.',
+            );
+        }
+        const record = item as Record<string, unknown>;
+        rejectUnknownFields(record, [
+            'grade_id',
+            'academic_year_id',
+            'valid_from',
+            'valid_to',
+        ]);
+        if (
+            !Number.isSafeInteger(record.grade_id) ||
+            !Number.isSafeInteger(record.academic_year_id) ||
+            typeof record.valid_from !== 'string' ||
+            typeof record.valid_to !== 'string'
+        ) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'Mỗi phạm vi cần grade_id, academic_year_id, valid_from và valid_to.',
+            );
+        }
+        return {
+            grade_id: Number(record.grade_id),
+            academic_year_id: Number(record.academic_year_id),
+            valid_from: record.valid_from,
+            valid_to: record.valid_to,
+        };
+    });
 }
 function buildAdminOverview(contextId: string) {
     const overview = overviewByContext[contextId];
@@ -128,11 +205,14 @@ function buildAdminOverview(contextId: string) {
         );
     }
     const accounts = mockStore.listAccounts();
-    const lockedCount = accounts.filter((a) => a.status === 'locked').length;
-    const roleCounts: Record<MockAuthRole, number> = {
-        admin: accounts.filter((a) => a.roles.includes('admin')).length,
-        manager: accounts.filter((a) => a.roles.includes('manager')).length,
-        teacher: accounts.filter((a) => a.roles.includes('teacher')).length,
+    const lockedCount = accounts.filter((a) => a.status !== 'ACTIVE').length;
+    const roleCounts: Record<AuthRole, number> = {
+        ADMINISTRATOR: accounts.filter((a) => a.roles.includes('ADMINISTRATOR'))
+            .length,
+        ACADEMIC_MANAGER: accounts.filter((a) =>
+            a.roles.includes('ACADEMIC_MANAGER'),
+        ).length,
+        TEACHER: accounts.filter((a) => a.roles.includes('TEACHER')).length,
     };
     const isThcs = contextId === 'thcs-demo';
     const gov = governanceStore.overview(contextId, mockStore.list());
@@ -213,94 +293,277 @@ export const handlers = [
             ),
         ),
     ),
+    http.get(
+        '*/api/auth/csrf',
+        guarded(() =>
+            HttpResponse.json({
+                header_name: 'X-XSRF-TOKEN',
+                parameter_name: '_csrf',
+                token: 'mock-csrf-token',
+            }),
+        ),
+    ),
     http.post(
-        '*/api/mock/auth/login',
+        '*/api/auth/login',
         guarded(async ({ request }) => {
             const body = await jsonObjectBody(request);
             const login = typeof body.login === 'string' ? body.login : '';
             const password =
                 typeof body.password === 'string' ? body.password : '';
-            const account = mockStore.authenticate(login, password);
-            if (account.status === 'locked') {
-                return HttpResponse.json({ status: 'locked', account });
-            }
-            if (account.roles.length > 1) {
-                return HttpResponse.json({ status: 'choose_role', account });
-            }
-            return HttpResponse.json({
-                status: 'authenticated',
-                account,
-                session: {
-                    accountId: account.id,
-                    role: account.roles[0],
-                    lastActivity: Date.now(),
-                },
-            });
+            return HttpResponse.json(mockStore.authenticate(login, password));
         }),
     ),
+    http.get(
+        '*/api/auth/session',
+        guarded(() => HttpResponse.json(mockStore.readActiveSession())),
+    ),
     http.post(
-        '*/api/mock/auth/select-role',
+        '*/api/auth/select-role',
         guarded(async ({ request }) => {
             const body = await jsonObjectBody(request);
-            const accountId =
-                typeof body.accountId === 'string' ? body.accountId : '';
-            const role = body.role;
-            if (!accountId || !isRole(role)) {
+            const roleCode = body.role_code;
+            if (!isRole(roleCode)) {
                 throw new MockError(
                     400,
                     'INVALID_REQUEST',
-                    'Cần accountId và role hợp lệ.',
+                    'Cần role_code hợp lệ.',
                 );
             }
-            const account = mockStore.authorizeRole(accountId, role);
-            return HttpResponse.json({
-                status: 'authenticated',
-                account,
-                session: {
-                    accountId: account.id,
-                    role,
-                    lastActivity: Date.now(),
-                },
-            });
+            return HttpResponse.json(mockStore.selectActiveRole(roleCode));
         }),
     ),
     http.post(
-        '*/api/mock/auth/logout',
-        guarded(() => new HttpResponse(null, { status: 204 })),
+        '*/api/auth/link-email',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['email']);
+            const email = typeof body.email === 'string' ? body.email : '';
+            return HttpResponse.json(mockStore.linkEmail(email));
+        }),
+    ),
+    http.post(
+        '*/api/auth/change-username',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['new_username']);
+            const newUsername =
+                typeof body.new_username === 'string' ? body.new_username : '';
+            return HttpResponse.json(mockStore.changeUsername(newUsername));
+        }),
+    ),
+    http.post(
+        '*/api/auth/change-password',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['current_password', 'new_password']);
+            const currentPassword =
+                typeof body.current_password === 'string'
+                    ? body.current_password
+                    : '';
+            const newPassword =
+                typeof body.new_password === 'string' ? body.new_password : '';
+            return HttpResponse.json(
+                mockStore.changePassword(currentPassword, newPassword),
+            );
+        }),
+    ),
+    http.post(
+        '*/api/auth/logout',
+        guarded(() => {
+            mockStore.logoutSession();
+            return new HttpResponse(null, { status: 204 });
+        }),
     ),
     http.get(
-        '*/api/mock/session',
+        '*/api/admin/accounts',
         guarded(({ request }) => {
             const url = new URL(request.url);
-            const accountId = url.searchParams.get('account_id') ?? '';
-            const role = url.searchParams.get('role');
-            const contextId = url.searchParams.get('context_id') ?? 'hk1';
-            if (!accountId || !isRole(role)) {
-                throw new MockError(
-                    401,
-                    'AUTHENTICATION_REQUIRED',
-                    'Phiên đăng nhập không hợp lệ.',
-                );
+            const q = optionalText(url, 'q');
+            const roleParam = optionalText(url, 'role_code');
+            let roleCode: AuthRole | undefined;
+            if (roleParam !== undefined) {
+                if (!isRole(roleParam)) {
+                    throw new MockError(
+                        400,
+                        'INVALID_REQUEST',
+                        'role_code không hợp lệ.',
+                    );
+                }
+                roleCode = roleParam;
             }
-            const account = mockStore.authorizeRole(accountId, role);
-            const contextExists = layoutPreview.contexts.some(
-                (item) => item.id === contextId,
-            );
-            if (!contextExists) {
+            const statusParam = optionalText(url, 'status');
+            let status: AccountStatus | undefined;
+            if (statusParam !== undefined) {
+                if (!isAccountStatus(statusParam)) {
+                    throw new MockError(
+                        400,
+                        'INVALID_REQUEST',
+                        'status không hợp lệ.',
+                    );
+                }
+                status = statusParam;
+            }
+            const rows = mockStore.listAdminAccounts({
+                q,
+                role_code: roleCode,
+                status,
+            });
+            return HttpResponse.json(paginate(rows, url));
+        }),
+    ),
+    http.get(
+        '*/api/admin/accounts/:id',
+        guarded(({ params }) =>
+            HttpResponse.json(
+                mockStore.detailAdminAccount(positive(String(params.id), 'id')),
+            ),
+        ),
+    ),
+    http.post(
+        '*/api/admin/accounts',
+        guarded(async ({ request }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, [
+                'login_name',
+                'display_name',
+                'initial_password',
+                'teacher_id',
+                'roles',
+                'manager_scopes',
+                'must_change_password',
+            ]);
+            if (
+                typeof body.login_name !== 'string' ||
+                typeof body.display_name !== 'string' ||
+                typeof body.initial_password !== 'string'
+            ) {
                 throw new MockError(
                     400,
-                    'INVALID_QUERY',
-                    'Không tìm thấy không gian học kỳ được yêu cầu.',
+                    'INVALID_REQUEST',
+                    'Cần login_name, display_name và initial_password hợp lệ.',
                 );
             }
-            return HttpResponse.json({
-                account,
-                role,
-                contexts: readPlanLayout(
-                    mockStore.list(),
-                    mockStore.scenario === 'empty',
-                ).contexts,
+            const teacherId =
+                body.teacher_id === undefined || body.teacher_id === null
+                    ? null
+                    : Number.isSafeInteger(body.teacher_id) &&
+                        Number(body.teacher_id) > 0
+                      ? Number(body.teacher_id)
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'teacher_id phải là số nguyên dương hoặc null.',
+                            );
+                        })();
+            const mustChangePassword =
+                body.must_change_password === undefined
+                    ? true
+                    : typeof body.must_change_password === 'boolean'
+                      ? body.must_change_password
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'must_change_password phải là boolean.',
+                            );
+                        })();
+            const payload: CreateAdminAccountRequest = {
+                login_name: body.login_name,
+                display_name: body.display_name,
+                initial_password: body.initial_password,
+                teacher_id: teacherId,
+                roles: parseRoleArray(body.roles),
+                manager_scopes:
+                    body.manager_scopes === undefined
+                        ? undefined
+                        : parseScopeInputArray(body.manager_scopes),
+                must_change_password: mustChangePassword,
+            };
+            const created = mockStore.createAdminAccount(payload);
+            return HttpResponse.json(created, {
+                status: 201,
+                headers: { Location: `/api/admin/accounts/${created.id}` },
             });
+        }),
+    ),
+    http.put(
+        '*/api/admin/accounts/:id/roles',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['roles']);
+            return HttpResponse.json(
+                mockStore.updateAdminAccountRoles(
+                    positive(String(params.id), 'id'),
+                    parseRoleArray(body.roles),
+                ),
+            );
+        }),
+    ),
+    http.put(
+        '*/api/admin/accounts/:id/scopes',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['manager_scopes']);
+            return HttpResponse.json(
+                mockStore.updateAdminAccountScopes(
+                    positive(String(params.id), 'id'),
+                    parseScopeInputArray(body.manager_scopes),
+                ),
+            );
+        }),
+    ),
+    http.patch(
+        '*/api/admin/accounts/:id/status',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['status']);
+            if (!isAccountStatus(body.status)) {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'status phải là ACTIVE, LOCKED hoặc DISABLED.',
+                );
+            }
+            return HttpResponse.json(
+                mockStore.updateAdminAccountStatus(
+                    positive(String(params.id), 'id'),
+                    body.status,
+                ),
+            );
+        }),
+    ),
+    http.post(
+        '*/api/admin/accounts/:id/reset-password',
+        guarded(async ({ request, params }) => {
+            const body = await jsonObjectBody(request);
+            rejectUnknownFields(body, ['new_password', 'must_change_password']);
+            if (typeof body.new_password !== 'string') {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'Cần new_password hợp lệ.',
+                );
+            }
+            const mustChange =
+                body.must_change_password === undefined
+                    ? true
+                    : typeof body.must_change_password === 'boolean'
+                      ? body.must_change_password
+                      : (() => {
+                            throw new MockError(
+                                400,
+                                'INVALID_REQUEST',
+                                'must_change_password phải là boolean.',
+                            );
+                        })();
+            return HttpResponse.json(
+                mockStore.resetAdminAccountPassword(
+                    positive(String(params.id), 'id'),
+                    body.new_password,
+                    mustChange,
+                ),
+            );
         }),
     ),
     http.get(
@@ -450,6 +713,18 @@ export const handlers = [
         }),
     ),
     http.get(
+        '*/api/teachers/:id/profile',
+        guarded(({ request, params }) => {
+            const url = new URL(request.url);
+            const id = positive(String(params.id), 'id');
+            const semesterId = positive(
+                url.searchParams.get('semester_id') ?? undefined,
+                'semester_id',
+            );
+            return HttpResponse.json(mockStore.teacherProfile(id, semesterId));
+        }),
+    ),
+    http.get(
         '*/api/teachers/:id',
         guarded(({ params }) =>
             HttpResponse.json(
@@ -485,6 +760,71 @@ export const handlers = [
             return new HttpResponse(null, { status: 204 });
         }),
     ),
+    http.get(
+        '*/api/departments',
+        guarded(({ request }) => {
+            const url = new URL(request.url);
+            const school = url.searchParams.get('school_id');
+            const schoolId =
+                school === null ? undefined : positive(school, 'school_id');
+            return HttpResponse.json(
+                paginate(mockStore.listDepartments(schoolId), url),
+            );
+        }),
+    ),
+    http.get(
+        '*/api/rule-definitions',
+        guarded(({ request }) => {
+            const url = new URL(request.url);
+            const rsv = url.searchParams.get('rule_set_version_id');
+            const ruleSetVersionId =
+                rsv === null ? undefined : positive(rsv, 'rule_set_version_id');
+            return HttpResponse.json(
+                mockStore.listRuleDefinitions(ruleSetVersionId),
+            );
+        }),
+    ),
+    ...(
+        [
+            ['employment', 'teacher-employments'],
+            ['qualification', 'teaching-qualifications'],
+            ['experience', 'teaching-experiences'],
+            ['workload_basis', 'teacher-workload-bases'],
+            ['duty', 'teacher-duties'],
+        ] as const
+    ).flatMap(([kind, path]) => [
+        http.post(
+            `*/api/${path}`,
+            guarded(async ({ request }) => {
+                const body = (await request.json()) as never;
+                const created = mockStore.saveTeacherRecord(kind, body);
+                return HttpResponse.json(created, {
+                    status: 201,
+                    headers: { Location: `/api/${path}/${created.id}` },
+                });
+            }),
+        ),
+        http.put(
+            `*/api/${path}/:id`,
+            guarded(async ({ request, params }) => {
+                const body = (await request.json()) as never;
+                const id = positive(String(params.id), 'id');
+                return HttpResponse.json(
+                    mockStore.saveTeacherRecord(kind, body, id),
+                );
+            }),
+        ),
+        http.delete(
+            `*/api/${path}/:id`,
+            guarded(({ params }) => {
+                mockStore.deleteTeacherRecord(
+                    kind,
+                    positive(String(params.id), 'id'),
+                );
+                return new HttpResponse(null, { status: 204 });
+            }),
+        ),
+    ]),
     http.get(
         '*/api/schools',
         guarded(({ request }) =>

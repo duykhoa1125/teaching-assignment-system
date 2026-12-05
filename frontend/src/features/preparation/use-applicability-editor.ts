@@ -92,8 +92,10 @@ export function useApplicabilityEditor(data: PreparationData) {
                             ? appModal.draft.reason.trim()
                             : appModal.draft.reason.trim() || null,
                     updated_by: actorId,
-                    confirmed_by: appModal.draft.confirmNow ? actorId : null,
-                    confirmed_at: appModal.draft.confirmNow ? now : null,
+                    confirmed_by:
+                        appModal.draft.confirmNow && actorId ? actorId : null,
+                    confirmed_at:
+                        appModal.draft.confirmNow && actorId ? now : null,
                     components_confirmed_by:
                         editing?.components_confirmed_by ?? null,
                     components_confirmed_at:
@@ -128,9 +130,13 @@ export function useApplicabilityEditor(data: PreparationData) {
                     reason: app.reason,
                     updated_by: actorId,
                     confirmed_by: app.confirmed_by ?? actorId,
-                    confirmed_at: app.confirmed_at ?? new Date().toISOString(),
+                    confirmed_at:
+                        app.confirmed_at ??
+                        (actorId ? new Date().toISOString() : null),
                     components_confirmed_by: actorId,
-                    components_confirmed_at: new Date().toISOString(),
+                    components_confirmed_at: actorId
+                        ? new Date().toISOString()
+                        : null,
                 },
             });
             toast({

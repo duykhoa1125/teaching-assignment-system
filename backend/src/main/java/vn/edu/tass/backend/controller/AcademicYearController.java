@@ -28,7 +28,7 @@ public class AcademicYearController {
     }
 
     @GetMapping
-    @PreAuthorize("@accessPolicy.canReadCatalogWithSchool(#schoolId)")
+    @PreAuthorize("@accessPolicy.canReadOwnSchoolTermCatalog(#schoolId)")
     public List<AcademicYearDto> retrieveAllAcademicYear(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "school_id", required = false) Long schoolId) {

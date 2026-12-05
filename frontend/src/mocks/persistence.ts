@@ -1,7 +1,13 @@
 // One versioned envelope keeps source, plans and governance in the same mock session.
 // v1 plan/governance caches omitted their source state and cannot be migrated safely.
 const KEY = 'tass-mock-state-v3';
-type Section = 'preparation' | 'directory' | 'assignment' | 'governance';
+type Section =
+    | 'auth'
+    | 'accounts'
+    | 'preparation'
+    | 'directory'
+    | 'assignment'
+    | 'governance';
 type Envelope = { schema: 3; sections: Partial<Record<Section, unknown>> };
 
 function storage(): Storage | null {

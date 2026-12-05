@@ -1,4 +1,53 @@
-import type { AssignmentRound } from '../catalogs/types.ts';
+import type { AssignmentRound, Semester } from '../catalogs/types.ts';
+
+const CONTEXT_ROUND_CODES: Record<string, string> = {
+    hk1: 'PC-01',
+    hk2: 'PC-02',
+    'thcs-demo': 'PC-THCS',
+};
+
+export function resolveDefaultRound(
+    rounds: readonly AssignmentRound[],
+    contextId: string,
+    activeContextRound?: string,
+    activeRoundId?: number,
+): AssignmentRound | null {
+    if (rounds.length === 0) return null;
+    if (activeRoundId !== undefined && activeRoundId > 0) {
+        const byId = rounds.find((round) => round.id === activeRoundId);
+        if (byId) return byId;
+    }
+    const expectedCode =
+        activeContextRound || CONTEXT_ROUND_CODES[contextId] || 'PC-01';
+    return (
+        rounds.find((round) => round.round_code === expectedCode) ??
+        rounds[0] ??
+        null
+    );
+}
+
+export function resolveSemesterForRound(
+    round: AssignmentRound | null,
+    semesters: readonly Semester[],
+    contextId: string,
+    activeSemesterId?: number,
+): Semester | null {
+    if (semesters.length === 0) return null;
+    if (round) {
+        const matched = semesters.find((s) => s.id === round.semester_id);
+        if (matched) return matched;
+    }
+    if (activeSemesterId !== undefined && activeSemesterId > 0) {
+        const matchedActive = semesters.find((s) => s.id === activeSemesterId);
+        if (matchedActive) return matchedActive;
+    }
+    if (contextId === 'hk2') {
+        return (
+            semesters.find((s) => s.semester_no === 2) ?? semesters[0] ?? null
+        );
+    }
+    return semesters[0] ?? null;
+}
 
 export type PreparationStep = 1 | 2 | 3 | 4;
 

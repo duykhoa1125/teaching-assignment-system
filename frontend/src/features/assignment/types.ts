@@ -94,7 +94,7 @@ export type WorkloadRow = {
         severity: string;
         missing_data: string[];
         message: string;
-        details: Record<string, unknown>;
+        details: Record<string, unknown> | null;
     }[];
 };
 export type WorkloadPage = {

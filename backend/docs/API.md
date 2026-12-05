@@ -61,6 +61,11 @@ Schema, nâng cấp và seed dev/test do **Flyway** tự quản lý khi backend 
 - Kinh nghiệm: mỗi cặp `subject_id`/`grade_id` lấy bản ghi có `as_of_date` mới nhất không sau ngày kết thúc học kỳ. API không cộng dồn số năm giữa các bản ghi.
 - Lịch sử thực dạy: lấy cả các học kỳ trước, với `taught_to` không sau ngày kết thúc học kỳ được chọn; sắp từ lần dạy gần nhất đến cũ nhất.
 
+## Danh sách cấu hình tối ưu & bộ quy tắc (chỉ đọc)
+
+- `GET /api/optimization-configs?confirmed_only=true`: liệt kê danh sách `optimization_config` (mặc định lọc các cấu hình đã xác nhận) gồm `id`, `config_code`, `version_no`, `time_limit_seconds`, `confirmed`, `confirmed_at`. Yêu cầu vai trò `ADMINISTRATOR` hoặc `ACADEMIC_MANAGER`.
+- `GET /api/rule-set-versions?confirmed_only=true&institution_type=`: liệt kê danh sách `rule_set_version` gồm `id`, `rule_set_code`, `version_no`, `institution_type`, `status`, `valid_from`, `valid_to`, `confirmed`, `confirmed_at`. Yêu cầu vai trò `ADMINISTRATOR` hoặc `ACADEMIC_MANAGER`.
+
 Ví dụ response rút gọn:
 
 ```json

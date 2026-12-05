@@ -1,46 +1,50 @@
 import { Link } from 'react-router';
+import { AccountSecuritySection } from '@/features/session/account-security-section';
 import { RolePageHeader, PillBadge } from '@/features/session/role-ui';
 import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function SettingsPage() {
-    const { isMockMode, account, role, setModal, logout } = useSession();
+    const { isMockMode, account, role, activeContext, setModal, logout } =
+        useSession();
     const notify = useToast();
 
-    if (!isMockMode) {
+    if (!account) {
         return (
             <>
                 <RolePageHeader
                     title="Một không gian mang dấu ấn của bạn."
-                    description="Ảnh đại diện và phiên làm việc hiện tại."
+                    description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
                 />
-                <EmptyState
-                    title="Hồ sơ & cài đặt chưa nối API thật"
-                    action={
-                        <Link to="/teachers" className="button">
-                            Mở Đội ngũ giáo viên
-                        </Link>
-                    }
-                >
-                    Phiên làm việc mô phỏng chỉ bật trong chế độ minh họa
-                    (`VITE_DATA_SOURCE=mock`).
-                </EmptyState>
+                <p>
+                    <Link to="/login" className="button">
+                        Đăng nhập
+                    </Link>
+                </p>
             </>
         );
     }
 
     const spec = accountPortraitSpec(account);
-    const hasMultiRole = Boolean(account && account.roles.length > 1);
+    const hasMultiRole = account.roles.length > 1;
+    const scopeSummary =
+        account.manager_scopes.length > 0
+            ? account.manager_scopes
+                  .map(
+                      (scope) =>
+                          `Khối ${scope.grade_code} (${scope.year_code})`,
+                  )
+                  .join(', ')
+            : 'Toàn trường / theo vai trò';
 
     return (
         <>
             <RolePageHeader
                 title="Một không gian mang dấu ấn của bạn."
-                description="Ảnh đại diện và phiên làm việc hiện tại."
+                description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
             />
             <div className="role-module-grid">
                 <section className="panel role-module account-settings">
@@ -51,21 +55,23 @@ export function SettingsPage() {
                             colorIndex={spec.colorIndex}
                         />
                         <div>
-                            <h3>{account?.name ?? 'Chưa đăng nhập'}</h3>
-                            <p>{account?.login ?? '—'}</p>
-                            <button
-                                type="button"
-                                className="btn small"
-                                onClick={() =>
-                                    notify({
-                                        title: 'Cập nhật ảnh đại diện cá nhân sẽ được bổ sung ở bước tiếp theo.',
-                                        tone: 'info',
-                                    })
-                                }
-                            >
-                                <Icon name="edit" />
-                                Đổi ảnh đại diện
-                            </button>
+                            <h3>{account.display_name}</h3>
+                            <p>{account.login_name}</p>
+                            {isMockMode ? (
+                                <button
+                                    type="button"
+                                    className="btn small"
+                                    onClick={() =>
+                                        notify({
+                                            title: 'Cập nhật ảnh đại diện cá nhân thuộc Giai đoạn 2.',
+                                            tone: 'info',
+                                        })
+                                    }
+                                >
+                                    <Icon name="edit" />
+                                    Đổi ảnh đại diện
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                     <div className="setting-row">
@@ -76,11 +82,26 @@ export function SettingsPage() {
                         />
                     </div>
                     <div className="setting-row">
-                        <span>Phạm vi</span>
+                        <span>Email cá nhân</span>
+                        <strong>{account.email ?? 'Chưa liên kết'}</strong>
+                    </div>
+                    <div className="setting-row">
+                        <span>Phạm vi trường</span>
                         <strong>
-                            {account?.school ? 'THPT An Hòa' : 'Chưa được gán'}
+                            {account.school_id > 0
+                                ? isMockMode
+                                    ? 'THPT An Hòa'
+                                    : (activeContext?.school ??
+                                      `Trường #${account.school_id}`)
+                                : 'Chưa được gán'}
                         </strong>
                     </div>
+                    {account.manager_scopes.length > 0 ? (
+                        <div className="setting-row">
+                            <span>Phạm vi khối / năm học</span>
+                            <strong>{scopeSummary}</strong>
+                        </div>
+                    ) : null}
                 </section>
 
                 <section className="panel role-module">
@@ -118,6 +139,7 @@ export function SettingsPage() {
                     </div>
                 </section>
             </div>
+            <AccountSecuritySection />
         </>
     );
 }

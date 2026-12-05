@@ -1356,10 +1356,10 @@ export const governanceStore = {
             }));
         const teachers = [
             ...demoAccounts
-                .filter((acc) => acc.teacherId !== undefined)
+                .filter((acc) => acc.teacher_id !== null)
                 .map((acc) => ({
-                    value: String(acc.teacherId),
-                    label: `${acc.name} (#${acc.teacherId})`,
+                    value: String(acc.teacher_id),
+                    label: `${acc.display_name} (#${acc.teacher_id})`,
                 })),
         ];
         return clone({

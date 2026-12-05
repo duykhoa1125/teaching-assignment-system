@@ -10,14 +10,16 @@ import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function AdminRulesPage() {
     const toast = useToast();
-    const { isMockMode, account } = useSession();
-    const rulesQuery = useRulesQuery(isMockMode);
+    const { account } = useSession();
+    const canManageRules = APP_CAPABILITIES.rulesManagement;
+    const rulesQuery = useRulesQuery(canManageRules);
     const saveMutation = useSaveRuleMutation();
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -34,17 +36,18 @@ export function AdminRulesPage() {
     const [to, setTo] = useState('2027-07-31');
     const [formError, setFormError] = useState<string | null>(null);
 
-    if (!isMockMode) {
+    if (!canManageRules) {
         return (
             <>
                 <RolePageHeader
                     title="Mỗi phép tính có một căn cứ."
                     description="Quy tắc minh họa, phiên bản, đối tượng và hiệu lực."
                 />
-                <EmptyState title="Quản trị bộ quy tắc chưa nối API thật">
-                    Danh sách quy tắc và versioning hoạt động trên chế độ mock
-                    FE-08 (<code>VITE_DATA_SOURCE=mock</code>).
-                </EmptyState>
+                <Stage2Placeholder
+                    title="Quản trị bộ quy tắc thuộc Giai đoạn 2"
+                    actionTo="/preparation"
+                    actionLabel="Mở Chuẩn bị dữ liệu"
+                />
             </>
         );
     }
@@ -124,7 +127,7 @@ export function AdminRulesPage() {
             version,
             from,
             to,
-            actor_name: account?.name ?? 'Lê Hải An',
+            actor_name: account?.display_name ?? 'Lê Hải An',
         };
         const err = validateRuleDraft(payload, rules, editingId);
         if (err) {

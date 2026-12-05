@@ -33,7 +33,7 @@ export function useScopeEditor(data: PreparationData) {
 
     const handleConfirmRoundScope = async () => {
         if (!activeRound) return;
-        const now = new Date().toISOString();
+        const now = actorId ? new Date().toISOString() : null;
         try {
             await saveRoundMutation.mutateAsync({
                 id: activeRound.id,
@@ -79,7 +79,7 @@ export function useScopeEditor(data: PreparationData) {
                     grade_id: gradeId,
                     subject_id: subjectId,
                     confirmed_by: actorId,
-                    confirmed_at: new Date().toISOString(),
+                    confirmed_at: actorId ? new Date().toISOString() : null,
                 },
             });
             setScopeModal(null);
@@ -102,7 +102,10 @@ export function useScopeEditor(data: PreparationData) {
                     grade_id: row.grade_id,
                     subject_id: row.subject_id,
                     confirmed_by: confirming ? actorId : null,
-                    confirmed_at: confirming ? new Date().toISOString() : null,
+                    confirmed_at:
+                        confirming && actorId
+                            ? new Date().toISOString()
+                            : null,
                 },
             });
             toast({

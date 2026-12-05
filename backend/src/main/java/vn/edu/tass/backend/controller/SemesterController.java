@@ -28,7 +28,7 @@ public class SemesterController {
     }
 
     @GetMapping
-    @PreAuthorize("@accessPolicy.canReadCatalog()")
+    @PreAuthorize("@accessPolicy.canReadOwnSchoolTermCatalog()")
     public List<SemesterDto> retrieveAllSemester(@RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(name = "academic_year_id", required = false) Long academicYearId) {

@@ -28,10 +28,11 @@ import {
 import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 function defaultFutureDue(): string {
@@ -47,8 +48,9 @@ function defaultFutureDue(): string {
 export function FeedbackPage() {
     const navigate = useNavigate();
     const toast = useToast();
-    const { isMockMode, contextId, account } = useSession();
-    const govQuery = useGovernanceOverviewQuery(contextId, isMockMode);
+    const { contextId, account } = useSession();
+    const canUseFeedback = APP_CAPABILITIES.feedbackWorkflow;
+    const govQuery = useGovernanceOverviewQuery(contextId, canUseFeedback);
 
     const openMutation = useOpenFeedbackMutation();
     const closeMutation = useCloseFeedbackMutation();
@@ -74,18 +76,14 @@ export function FeedbackPage() {
     const [readyReason, setReadyReason] = useState('');
     const [formError, setFormError] = useState<string | null>(null);
 
-    if (!isMockMode) {
+    if (!canUseFeedback) {
         return (
             <>
                 <RolePageHeader
                     title="Lắng nghe, rồi hoàn thiện phương án."
                     description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 />
-                <EmptyState title="Phản hồi theo phiên bản chưa nối API thật">
-                    Chức năng mở/đóng lấy ý kiến và xử lý phản hồi hiện hoạt
-                    động trên mô phỏng UI (<code>VITE_DATA_SOURCE=mock</code>)
-                    theo hợp đồng dự kiến FE-08.
-                </EmptyState>
+                <Stage2Placeholder title="Phản hồi theo phiên bản thuộc Giai đoạn 2" />
             </>
         );
     }
@@ -136,7 +134,7 @@ export function FeedbackPage() {
     }
 
     const gov = govQuery.data;
-    const actorName = account?.name ?? 'Nguyễn Minh Khoa';
+    const actorName = account?.display_name ?? 'Người dùng hiện tại';
     const canResolvePhase =
         gov.phase === 'FEEDBACK_PROCESSING' ||
         (gov.phase === 'DRAFT' && gov.source_version_no !== null);

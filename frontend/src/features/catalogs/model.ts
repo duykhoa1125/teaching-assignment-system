@@ -32,11 +32,17 @@ export const CLASS_STATUS_LABELS: Record<ClassStatus, string> = {
 };
 
 export const ROUND_STATUS_LABELS: Record<AssignmentRoundStatus, string> = {
+    PREPARING: 'Đang chuẩn bị',
     DRAFT: 'Bản nháp',
     ACTIVE: 'Đang mở',
+    IN_PROGRESS: 'Đang phân công',
     CLOSED: 'Đã đóng',
     ARCHIVED: 'Lưu trữ',
 };
+
+export function formatRoundStatusLabel(status: string): string {
+    return ROUND_STATUS_LABELS[status as AssignmentRoundStatus] ?? status;
+}
 
 export function isValidIsoDate(value: string): boolean {
     const trimmed = value.trim();
@@ -383,7 +389,16 @@ export function validateAssignmentRoundForm(input: {
     if (!code) errors.round_code = 'Vui lòng nhập mã đợt phân công.';
     else if (code.length > 50)
         errors.round_code = 'Mã đợt phân công không quá 50 ký tự.';
-    if (!['DRAFT', 'ACTIVE', 'CLOSED', 'ARCHIVED'].includes(input.status)) {
+    if (
+        ![
+            'PREPARING',
+            'DRAFT',
+            'ACTIVE',
+            'IN_PROGRESS',
+            'CLOSED',
+            'ARCHIVED',
+        ].includes(input.status)
+    ) {
         errors.status = 'Trạng thái đợt không hợp lệ.';
     }
     const opens = input.opens_at.trim();

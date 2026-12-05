@@ -12,13 +12,13 @@ import {
     RolePageHeader,
     RoleStateCard,
 } from '@/features/session/role-ui';
-import { useSession } from '@/features/session/use-session';
+import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
+import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 
 export function AdminAuditPage() {
-    const { isMockMode } = useSession();
+    const canViewAudit = APP_CAPABILITIES.auditLog;
     const [searchText, setSearchText] = useState('');
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
@@ -31,20 +31,17 @@ export function AdminAuditPage() {
             from: fromDate || undefined,
             to: toDate || undefined,
         },
-        isMockMode,
+        canViewAudit,
     );
 
-    if (!isMockMode) {
+    if (!canViewAudit) {
         return (
             <>
                 <RolePageHeader
                     title="Biết ai đã đổi điều gì."
                     description="Nhật ký chỉ đọc: tác nhân, vai trò, đối tượng, kết quả và trước/sau."
                 />
-                <EmptyState title="Nhật ký quản trị chưa nối API thật">
-                    Nhật ký kiểm toán trước/sau hoạt động trong mô phỏng FE-08 (
-                    <code>VITE_DATA_SOURCE=mock</code>).
-                </EmptyState>
+                <Stage2Placeholder title="Nhật ký quản trị thuộc Giai đoạn 2" />
             </>
         );
     }

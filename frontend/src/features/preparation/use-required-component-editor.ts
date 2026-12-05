@@ -15,6 +15,7 @@ type ComponentDraft = {
     demand_type: DemandType;
     valid_from: string;
     valid_to: string;
+    demand_id: string;
 };
 
 export function useRequiredComponentEditor(data: PreparationData) {
@@ -48,6 +49,8 @@ export function useRequiredComponentEditor(data: PreparationData) {
             setComponentModal({ ...componentModal, errors, submitError: null });
             return;
         }
+        const trimmedDemandId = componentModal.draft.demand_id.trim();
+        const parsedDemandId = trimmedDemandId ? Number(trimmedDemandId) : null;
         try {
             await saveComponentMutation.mutateAsync({
                 id: componentModal.editing?.id,
@@ -58,6 +61,7 @@ export function useRequiredComponentEditor(data: PreparationData) {
                     demand_type: componentModal.draft.demand_type,
                     valid_from: componentModal.draft.valid_from,
                     valid_to: componentModal.draft.valid_to,
+                    demand_id: parsedDemandId,
                     confirmed_by: componentModal.editing?.confirmed_by ?? null,
                     confirmed_at: componentModal.editing?.confirmed_at ?? null,
                 },

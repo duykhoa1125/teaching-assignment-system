@@ -2,7 +2,7 @@
 
 **Quy tắc giao diện (17/11/2026):** không còn yêu cầu khớp hoàn toàn prototype vì người dùng đã chỉnh sửa giao diện đẹp hơn. Lấy giao diện hiện tại và các chỉnh sửa đã được duyệt làm chuẩn; prototype là tài liệu tham khảo gốc. Giữ các cải tiến, kiểm chứng responsive, khả năng truy cập và tương tác theo [quy trình frontend](../docs/FRONTEND_DEVELOPMENT.md).
 
-Cập nhật **17/11/2026**. React/TypeScript/Vite với React Router, TanStack Query và MSW. FE-01–07 đã có nền tảng và các luồng nghiệp vụ mô phỏng; FE-08 đã hoàn thành vòng QA mock theo [ma trận kiểm chứng](docs/FE08_QA.md), có giới hạn phạm vi được ghi rõ. Chưa nghiệm thu tích hợp API thật (FE-09–11).
+Cập nhật **04/12/2026** (hoàn tất `FE-10` theo lộ trình tích hợp 5 chặng). React/TypeScript/Vite với React Router, TanStack Query và MSW. Chế độ `api` kết nối trực tiếp Spring Boot (`/api/auth/*`, `/api/admin/accounts*`, 15 danh mục + hồ sơ giáo viên, 5 nguồn chuẩn bị + readiness, cấu hình tối ưu/bộ quy tắc, phân công/solver/tải/validation), đồng thời chế độ `mock` tiếp tục chạy độc lập với MSW. Xem [kế hoạch FE-10](docs/FE10_INTEGRATION_PLAN.md) và [hướng dẫn QA FE-10](docs/FE10_QA_GUIDE.md).
 
 ## Phạm vi hiện có
 
@@ -20,7 +20,7 @@ Dev mặc định mock; MSW chặn request qua HTTP client. Dữ liệu nguồn/
 
 Auth, solver, validation và phát hành PDF hiện là mô phỏng. Các hợp đồng `/api/mock/*` không đại diện endpoint backend đã có. API mode không tự bật mock khi request lỗi. Backend/PostgreSQL không cần cho phát triển UI mock.
 
-Bước hiện tại: [FE-09 — đối chiếu API và kế hoạch tích hợp](docs/FE09_API_INTEGRATION.md) đã có lượt rà soát source, bảng lệch DTO và danh sách phụ thuộc. Chưa chốt/triển khai auth, API lựa chọn cấu hình/workspace và dataset đăng nhập thật nên FE-09 chưa nghiệm thu đầy đủ. Sau khi giải quyết các phụ thuộc, FE-10 nối từng feature; FE-11 nghiệm thu tích hợp. Xem [quy trình](../docs/FRONTEND_DEVELOPMENT.md), [mock](docs/MOCKS.md) và [QA FE-08](docs/FE08_QA.md).
+Bước hiện tại: đã hoàn tất kiến trúc chuyển đổi thẳng theo hợp đồng backend thật qua 5 chặng (`FE10-1`..`FE10-5`), tách bạch ranh giới Giai đoạn 1 vs Giai đoạn 2 qua `shared/config/capabilities.ts` và duy trì chuyển đổi linh hoạt giữa `npm run dev` (`mock`) và `npm run dev:api` / `npm run build` (`api`). Quy trình nạp dataset sạch `FE09_UNIFORM_V1` và ma trận QA full stack được ghi tại [hướng dẫn QA FE-10](docs/FE10_QA_GUIDE.md); xem thêm [quy trình](../docs/FRONTEND_DEVELOPMENT.md), [mock](docs/MOCKS.md) và [QA FE-08](docs/FE08_QA.md).
 
 ## Môi trường
 

@@ -412,7 +412,7 @@ test('MSW handlers return deterministic 400, 409, and 422 errors for invalid pay
     });
     assert.equal(readOnlyRoundToken.status, 400);
 
-    const readOnlyDemandId = await apiJson('/required-demand-components', {
+    const nonPositiveDemandId = await apiJson('/required-demand-components', {
         method: 'POST',
         body: JSON.stringify({
             applicability_id: 1,
@@ -421,10 +421,24 @@ test('MSW handlers return deterministic 400, 409, and 422 errors for invalid pay
             valid_to: '2026-12-31',
             confirmed_by: null,
             confirmed_at: null,
-            demand_id: 101,
+            demand_id: 0,
         }),
     });
-    assert.equal(readOnlyDemandId.status, 400);
+    assert.equal(nonPositiveDemandId.status, 400);
+
+    const unknownComponentField = await apiJson('/required-demand-components', {
+        method: 'POST',
+        body: JSON.stringify({
+            applicability_id: 1,
+            demand_type: 'ENRICHMENT',
+            valid_from: '2026-08-01',
+            valid_to: '2026-12-31',
+            confirmed_by: null,
+            confirmed_at: null,
+            created_at: '2026-08-01T00:00:00Z',
+        }),
+    });
+    assert.equal(unknownComponentField.status, 400);
 
     // 409 duplicate subject code
     const dupSub = await apiJson('/subjects', {

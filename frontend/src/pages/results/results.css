@@ -57,6 +57,13 @@
     width: auto;
 }
 
+.tass-shell .fe05-page .mvp-filter.results-readiness-selects > select {
+    flex: 1 1 320px;
+    width: auto;
+    min-width: min(260px, 100%);
+    max-width: min(100%, 460px);
+}
+
 .fe05-page .mvp-toolbar input:not([type='date']) {
     min-width: min(100%, 260px);
     max-width: 340px;
@@ -216,6 +223,13 @@
         flex: 1 1 100%;
         max-width: none;
         width: 100%;
+    }
+
+    .tass-shell .fe05-page .mvp-filter.results-readiness-selects > select {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
     }
 
     .results-solver-steps,

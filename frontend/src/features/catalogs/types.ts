@@ -91,7 +91,8 @@ export type SubjectFilters = {
     offset?: number;
 };
 
-export type AssignmentRoundStatus = 'DRAFT' | 'ACTIVE' | 'CLOSED' | 'ARCHIVED';
+export type AssignmentRoundStatus =
+    'PREPARING' | 'DRAFT' | 'ACTIVE' | 'IN_PROGRESS' | 'CLOSED' | 'ARCHIVED';
 
 export type AssignmentRound = {
     id: number;

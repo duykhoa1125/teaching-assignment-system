@@ -6,6 +6,10 @@ export type WorkspaceContext = {
     assigned: number;
     total: number;
     feedback: number;
+    school_id?: number;
+    academic_year_id?: number;
+    semester_id?: number;
+    round_id?: number;
 };
 
 export type WorkspacePreview = {

@@ -8,10 +8,12 @@ import {
 } from '@/features/catalogs/queries';
 import { buildReadinessQuery } from '@/features/preparation/model';
 import {
+    useOptimizationConfigsQuery,
     useApplicabilitiesQuery,
     useDemandsQuery,
     useRequiredComponentsQuery,
     useRoundReadinessQuery,
+    useRuleSetVersionsQuery,
     useScopesQuery,
 } from '@/features/preparation/queries';
 import {
@@ -26,12 +28,14 @@ import type {
 
 export function usePreparationData() {
     const { account, contextId, activeContext } = useSession();
-    const actorId = account?.id === 'manager' ? 2 : 1;
+    const actorId = account?.user_id ?? null;
     const roundsQuery = useAssignmentRoundsQuery({ limit: 100, offset: 0 });
     const semestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
     const gradesQuery = useGradesQuery({ limit: 100, offset: 0 });
     const classesQuery = useClassesQuery({ limit: 100, offset: 0 });
     const subjectsQuery = useSubjectsQuery({ limit: 100, offset: 0 });
+    const optimizationConfigsQuery = useOptimizationConfigsQuery();
+    const ruleSetVersionsQuery = useRuleSetVersionsQuery();
 
     const rounds = roundsQuery.data ?? [];
     const semesters = semestersQuery.data ?? [];
@@ -46,11 +50,13 @@ export function usePreparationData() {
         rounds,
         contextId,
         activeContext?.round,
+        activeContext?.round_id,
     );
     const activeSemester = resolveSemesterForRound(
         activeRound,
         semesters,
         contextId,
+        activeContext?.semester_id,
     );
 
     const scopesQuery = useScopesQuery(
@@ -70,11 +76,30 @@ export function usePreparationData() {
         Boolean(activeSemester),
     );
 
-    const defaultRuleSetId = activeRound?.round_code === 'PC-THCS' ? 2 : 1;
+    const defaultConfigId = optimizationConfigsQuery.data?.[0]?.id ?? null;
+    const ruleVersions = ruleSetVersionsQuery.data ?? [];
+    const preferredRuleVersion =
+        activeRound?.round_code === 'PC-THCS'
+            ? (ruleVersions.find(
+                  (r) => r.institution_type.toUpperCase() === 'THCS',
+              ) ?? ruleVersions[0])
+            : ruleVersions[0];
+    const defaultRuleId = preferredRuleVersion?.id ?? null;
+    const hasReadinessPair = defaultConfigId !== null && defaultRuleId !== null;
+    const readinessParams = hasReadinessPair
+        ? buildReadinessQuery(defaultConfigId, defaultRuleId)
+        : {};
+    const readinessEnabled =
+        Boolean(activeRound) &&
+        (hasReadinessPair ||
+            (!optimizationConfigsQuery.isPending &&
+                !ruleSetVersionsQuery.isPending &&
+                defaultConfigId === null &&
+                defaultRuleId === null));
     const readinessQuery = useRoundReadinessQuery(
         activeRound?.id ?? null,
-        buildReadinessQuery(1, defaultRuleSetId),
-        Boolean(activeRound),
+        readinessParams,
+        readinessEnabled,
     );
 
     const gradeMap = useMemo(

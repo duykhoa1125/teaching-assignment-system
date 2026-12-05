@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { sessionApi } from './api';
-import type { AuthRole } from './types';
 
 export const sessionQueryKeys = {
-    session: (accountId: string, role: AuthRole, contextId: string) =>
-        ['mock-session', accountId, role, contextId] as const,
+    session: ['auth-session'] as const,
     adminOverview: (contextId: string) =>
         ['admin-overview', contextId] as const,
     teacherOverview: (
@@ -14,29 +12,13 @@ export const sessionQueryKeys = {
     ) => ['teacher-overview', contextId, teacherId, releaseId ?? null] as const,
 };
 
-export function useMockSessionQuery(
-    accountId: string | null,
-    role: AuthRole | null,
-    contextId: string,
-    enabled: boolean,
-) {
+export function useAuthSessionQuery(enabled: boolean) {
     return useQuery({
-        queryKey: sessionQueryKeys.session(
-            accountId ?? '',
-            role ?? 'manager',
-            contextId,
-        ),
-        queryFn: ({ signal }) =>
-            sessionApi.readSession(
-                {
-                    account_id: accountId ?? '',
-                    role: role ?? 'manager',
-                    context_id: contextId,
-                },
-                signal,
-            ),
-        enabled: enabled && Boolean(accountId && role),
+        queryKey: sessionQueryKeys.session,
+        queryFn: ({ signal }) => sessionApi.readSession(signal),
+        enabled,
         retry: false,
+        staleTime: 30_000,
     });
 }
 
@@ -51,7 +33,7 @@ export function useAdminOverviewQuery(contextId: string, enabled = true) {
 
 export function useTeacherPersonalQuery(
     contextId: string,
-    teacherId: number | undefined,
+    teacherId: number | null | undefined,
     enabled = true,
     releaseId?: string | null,
 ) {
@@ -70,6 +52,7 @@ export function useTeacherPersonalQuery(
                 },
                 signal,
             ),
-        enabled: enabled && teacherId !== undefined,
+        enabled:
+            enabled && teacherId !== null && teacherId !== undefined,
     });
 }

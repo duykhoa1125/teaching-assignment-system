@@ -51,6 +51,8 @@ async function bootstrap() {
 
 void bootstrap().catch(() => {
     root.textContent =
-        'Không thể khởi động ứng dụng. Hãy kiểm tra cấu hình hoặc kết nối tới worker mock rồi tải lại trang.';
+        import.meta.env.VITE_DATA_SOURCE === 'mock'
+            ? 'Không thể khởi động ứng dụng. Hãy kiểm tra cấu hình hoặc kết nối tới worker mô phỏng rồi tải lại trang.'
+            : 'Không thể khởi động ứng dụng. Vui lòng kiểm tra kết nối mạng rồi tải lại trang.';
     root.setAttribute('role', 'alert');
 });

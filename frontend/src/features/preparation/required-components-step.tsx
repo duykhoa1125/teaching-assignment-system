@@ -126,6 +126,10 @@ export function RequiredComponentsStep({
                                         demand_type: row.demand_type,
                                         valid_from: row.valid_from,
                                         valid_to: row.valid_to,
+                                        demand_id:
+                                            row.demand_id !== null
+                                                ? String(row.demand_id)
+                                                : '',
                                     },
                                     errors: {},
                                     submitError: null,
@@ -187,6 +191,7 @@ export function RequiredComponentsStep({
                                     activeSemester?.starts_on ?? '2026-08-01',
                                 valid_to:
                                     activeSemester?.ends_on ?? '2026-12-31',
+                                demand_id: '',
                             },
                             errors: {},
                             submitError: null,

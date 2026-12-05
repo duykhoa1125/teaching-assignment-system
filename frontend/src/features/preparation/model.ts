@@ -4,8 +4,10 @@ import type {
     ConfigOption,
     DemandStatus,
     DemandType,
+    OptimizationConfigOptionDto,
     ReadinessIssue,
     ReadinessQueryParams,
+    RuleSetVersionOptionDto,
     TeachingDemand,
     TeachingDemandFilters,
     TeachingDemandRequest,
@@ -60,6 +62,28 @@ export const RULE_SET_VERSION_OPTIONS: readonly ConfigOption[] = [
         detail: 'Định mức chuẩn 19 tiết/tuần · áp dụng cấp THCS',
     },
 ];
+
+export function toOptimizationConfigOptions(
+    items: readonly OptimizationConfigOptionDto[],
+): ConfigOption[] {
+    return items.map((item) => ({
+        id: item.id,
+        code: item.config_code,
+        name: `${item.config_code} v${item.version_no}`,
+        detail: `Giới hạn ${item.time_limit_seconds}s${item.confirmed ? ' · Đã xác nhận' : ' · Chưa xác nhận'}`,
+    }));
+}
+
+export function toRuleSetVersionOptions(
+    items: readonly RuleSetVersionOptionDto[],
+): ConfigOption[] {
+    return items.map((item) => ({
+        id: item.id,
+        code: item.rule_set_code,
+        name: `${item.rule_set_code} v${item.version_no} (${item.institution_type})`,
+        detail: `${item.status} · ${item.valid_from} → ${item.valid_to ?? 'Không giới hạn'}`,
+    }));
+}
 
 export function formatPeriods(value: number): string {
     return Number.isInteger(value)
@@ -165,7 +189,7 @@ export function toDemandRequest(
         valid_from: string;
         valid_to: string;
     },
-    actorId: number | null = 1,
+    actorId: number | null = null,
 ): TeachingDemandRequest {
     return {
         semester_id: Number(input.semester_id),

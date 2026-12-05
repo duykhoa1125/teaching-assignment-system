@@ -42,9 +42,14 @@ export function RolePageHeader({
     contextLabel?: string;
 }) {
     const { isMockMode, account, activeContext } = useSession();
-    const round = activeContext?.round ?? 'PC-01';
-    const scopeLabel =
-        !isMockMode || account?.school ? 'THPT An Hòa' : 'TÀI KHOẢN CÁ NHÂN';
+    const round = activeContext?.round ?? (isMockMode ? 'PC-01' : 'TASS');
+    const scopeLabel = !isMockMode
+        ? account && account.school_id > 0
+            ? (activeContext?.school ?? `Trường #${account.school_id}`)
+            : 'TÀI KHOẢN CÁ NHÂN'
+        : account && account.school_id > 0
+          ? 'THPT An Hòa'
+          : 'TÀI KHOẢN CÁ NHÂN';
 
     return (
         <div className="page-heading">
@@ -123,8 +128,10 @@ export function ActorIdentity({
     const normalized = actor.trim().normalize('NFC').toLocaleLowerCase('vi');
     const matched = accounts?.find(
         (item) =>
-            item.name.trim().normalize('NFC').toLocaleLowerCase('vi') ===
-            normalized,
+            item.display_name
+                .trim()
+                .normalize('NFC')
+                .toLocaleLowerCase('vi') === normalized,
     );
     if (matched) {
         const spec = accountPortraitSpec(matched);
