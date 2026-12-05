@@ -33,7 +33,6 @@ const originalByGlyph = new Map<LucideIcon, PrototypeIconName>([
     [LayoutDashboard, 'dashboard'],
     [CalendarRange, 'assignment'],
     [UsersRound, 'teachers'],
-    [School, 'school'],
     [Plus, 'plus'],
     [Check, 'check'],
     [X, 'close'],
