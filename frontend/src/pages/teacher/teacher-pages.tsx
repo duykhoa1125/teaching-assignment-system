@@ -1126,10 +1126,19 @@ export function TeacherFeedbackPage() {
                                     </Select>
                                 </label>
                                 <label className="field">
-                                    Tiêu đề
+                                    <span>
+                                        Tiêu đề{' '}
+                                        <span
+                                            aria-hidden="true"
+                                            style={{ color: 'var(--red)' }}
+                                        >
+                                            *
+                                        </span>
+                                    </span>
                                     <input
                                         name="title"
                                         maxLength={100}
+                                        required
                                         value={title}
                                         onChange={(e) =>
                                             setTitle(e.target.value)
@@ -1159,43 +1168,63 @@ export function TeacherFeedbackPage() {
                                         ))}
                                     </Select>
                                 </label>
-                                <label className="field">
-                                    Môn đề nghị nhận thêm
-                                    <Select
-                                        name="subject"
-                                        value={subject}
-                                        onChange={(e) =>
-                                            setSubject(e.target.value)
-                                        }
-                                    >
-                                        <option value="">
-                                            Chọn môn đang dạy
-                                        </option>
-                                        {subjectOptions.map((sub) => (
-                                            <option key={sub} value={sub}>
-                                                {sub}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                </label>
+                                {type === 'REQUEST_SUBJECT_TOTAL' ? (
+                                    <>
+                                        <label className="field">
+                                            Môn đề nghị nhận thêm
+                                            <Select
+                                                name="subject"
+                                                required
+                                                value={subject}
+                                                onChange={(e) =>
+                                                    setSubject(e.target.value)
+                                                }
+                                            >
+                                                <option value="">
+                                                    Chọn môn đang dạy
+                                                </option>
+                                                {subjectOptions.map((sub) => (
+                                                    <option
+                                                        key={sub}
+                                                        value={sub}
+                                                    >
+                                                        {sub}
+                                                    </option>
+                                                ))}
+                                            </Select>
+                                        </label>
+                                        <label className="field full">
+                                            Tổng tiết môn mong muốn (không phải
+                                            phần tăng)
+                                            <input
+                                                name="desired_total"
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                required
+                                                value={desiredTotal}
+                                                onChange={(e) =>
+                                                    setDesiredTotal(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </label>
+                                    </>
+                                ) : null}
                                 <label className="field full">
-                                    Tổng tiết môn mong muốn (không phải phần
-                                    tăng)
-                                    <input
-                                        name="desired_total"
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        value={desiredTotal}
-                                        onChange={(e) =>
-                                            setDesiredTotal(e.target.value)
-                                        }
-                                    />
-                                </label>
-                                <label className="field full">
-                                    Nội dung chi tiết
+                                    <span>
+                                        Nội dung chi tiết{' '}
+                                        <span
+                                            aria-hidden="true"
+                                            style={{ color: 'var(--red)' }}
+                                        >
+                                            *
+                                        </span>
+                                    </span>
                                     <textarea
                                         name="text"
+                                        required
                                         value={text}
                                         onChange={(e) =>
                                             setText(e.target.value)

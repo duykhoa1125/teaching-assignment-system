@@ -744,12 +744,14 @@ export function FeedbackPage() {
                         </Select>
                     </label>
                     <label className="field full">
-                        Kết quả và lý do{' '}
-                        <span
-                            aria-hidden="true"
-                            style={{ color: 'var(--red)' }}
-                        >
-                            *
+                        <span>
+                            Kết quả và lý do{' '}
+                            <span
+                                aria-hidden="true"
+                                style={{ color: 'var(--red)' }}
+                            >
+                                *
+                            </span>
                         </span>
                         <textarea
                             name="resolve_result"
@@ -803,16 +805,18 @@ export function FeedbackPage() {
             >
                 <div className="mvp-form">
                     <label className="field full">
-                        Lý do / quyết định
-                        {gov.phase === 'DRAFT' ? (
-                            <span
-                                aria-hidden="true"
-                                style={{ color: 'var(--red)' }}
-                            >
-                                {' '}
-                                *
-                            </span>
-                        ) : null}
+                        <span>
+                            Lý do / quyết định
+                            {gov.phase === 'DRAFT' ? (
+                                <span
+                                    aria-hidden="true"
+                                    style={{ color: 'var(--red)' }}
+                                >
+                                    {' '}
+                                    *
+                                </span>
+                            ) : null}
+                        </span>
                         <textarea
                             name="ready_reason"
                             required={gov.phase === 'DRAFT'}
