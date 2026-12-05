@@ -180,11 +180,12 @@ export function WorkloadPage() {
         return true;
     });
 
-    const chartScaleMax = Math.max(
-        26,
-        ...allItems.map((item) => item.t + 2),
-        ...summary.weeklyCaps.map((cap) => cap + 2),
+    const rawScaleMax = Math.max(
+        24,
+        ...allItems.map((item) => item.t),
+        ...summary.weeklyCaps,
     );
+    const chartScaleMax = Math.max(24, Math.ceil(rawScaleMax / 4) * 4);
     const weeklyCapDisplay =
         summary.weeklyCaps.length === 1
             ? `${summary.weeklyCaps[0]} tiết / tuần`
@@ -253,7 +254,7 @@ export function WorkloadPage() {
                         >
                             {rounds.map((item) => (
                                 <option key={item.id} value={item.id}>
-                                    {item.round_code} ({item.status})
+                                    {item.round_code}
                                 </option>
                             ))}
                         </Select>
@@ -569,19 +570,53 @@ export function WorkloadPage() {
                         <thead>
                             <tr>
                                 <th>GIÁO VIÊN</th>
-                                <th>F</th>
-                                <th>A</th>
-                                <th>C</th>
-                                <th>R</th>
-                                <th>T</th>
-                                <th>B</th>
-                                <th>W</th>
-                                <th>Q</th>
-                                <th>T − B</th>
-                                <th>A − Q</th>
-                                <th>W − Q</th>
+                                <th title="Tải cố định (F)">F</th>
+                                <th title="Số tiết phân công trong đợt (A)">
+                                    A
+                                </th>
+                                <th title="Công tác quy đổi (C)">C</th>
+                                <th title="Giảm trừ định mức (R)">R</th>
+                                <th
+                                    title="Tổng tải công tác T = F + A + C + R"
+                                    style={{
+                                        background: 'var(--soft)',
+                                        fontWeight: 700,
+                                    }}
+                                >
+                                    T
+                                </th>
+                                <th
+                                    title="Định mức chuẩn tuần (B)"
+                                    style={{
+                                        background: 'var(--soft)',
+                                        fontWeight: 700,
+                                    }}
+                                >
+                                    B
+                                </th>
+                                <th title="Tải giảng dạy trực tiếp W = F + A + C">
+                                    W
+                                </th>
+                                <th title="Định mức giảng dạy sau giảm trừ Q = max(0, B − R)">
+                                    Q
+                                </th>
+                                <th
+                                    title="Chênh lệch tổng tải so với định mức (T − B)"
+                                    style={{
+                                        background: 'var(--soft)',
+                                        fontWeight: 700,
+                                    }}
+                                >
+                                    T − B
+                                </th>
+                                <th title="Chênh lệch tiết phân công so với Q (A − Q)">
+                                    A − Q
+                                </th>
+                                <th title="Chênh lệch tải trực tiếp so với Q (W − Q)">
+                                    W − Q
+                                </th>
                                 <th>TẢI NĂM</th>
-                                <th />
+                                <th style={{ textAlign: 'right' }}>THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -625,15 +660,30 @@ export function WorkloadPage() {
                                         <td>{formatLoadNumber(row.a)}</td>
                                         <td>{formatLoadNumber(row.c)}</td>
                                         <td>{formatLoadNumber(row.r)}</td>
-                                        <td>
+                                        <td
+                                            style={{
+                                                background: 'var(--soft)',
+                                            }}
+                                        >
                                             <strong>
                                                 {formatLoadNumber(row.t)}
                                             </strong>
                                         </td>
-                                        <td>{formatLoadNumber(row.b)}</td>
+                                        <td
+                                            style={{
+                                                background: 'var(--soft)',
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.b)}
+                                        </td>
                                         <td>{formatLoadNumber(row.w)}</td>
                                         <td>{formatLoadNumber(row.q)}</td>
-                                        <td>
+                                        <td
+                                            style={{
+                                                background: 'var(--soft)',
+                                            }}
+                                        >
                                             <span
                                                 className={`pill ${
                                                     (row.delta_t ?? 0) > 0
@@ -669,8 +719,13 @@ export function WorkloadPage() {
                                                 </span>
                                             )}
                                         </td>
-                                        <td>
-                                            <div className="mvp-actions">
+                                        <td style={{ textAlign: 'right' }}>
+                                            <div
+                                                className="mvp-actions"
+                                                style={{
+                                                    justifyContent: 'flex-end',
+                                                }}
+                                            >
                                                 {cap.status === 'VIOLATION' ? (
                                                     <span className="pill red">
                                                         Vượt trần
@@ -772,9 +827,11 @@ export function WorkloadPage() {
                                                                     ? 'var(--red)'
                                                                     : (row.delta_t ??
                                                                             0) >
-                                                                        0
-                                                                      ? 'var(--chart-over)'
-                                                                      : 'var(--primary)',
+                                                                            0 ||
+                                                                        pct >=
+                                                                            85
+                                                                      ? 'var(--amber, #b7791f)'
+                                                                      : 'var(--aqua, #1f7a56)',
                                                         }}
                                                     />
                                                 </div>

@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { StateIllustration } from '@/shared/ui/state-illustration';
 import { Select } from '@/shared/ui/select';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -5,7 +6,13 @@ import { PageHeadingContent } from '@/shared/ui/page-heading-content';
 import '@/pages/admin/catalog-actions.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
+import {
+    useAcademicYearsQuery,
+    useSemestersQuery,
+    useSubjectsQuery,
+} from '@/features/catalogs/queries';
 import { useSession } from '@/features/session/use-session';
+import { teachersApi } from '@/features/teachers/api';
 import {
     buildTeacherListFilters,
     formatTeacherApiError,
@@ -13,12 +20,13 @@ import {
     TEACHERS_PAGE_SIZE,
 } from '@/features/teachers/model';
 import {
+    teacherQueryKeys,
     useSchoolsQuery,
     useTeachersListQuery,
 } from '@/features/teachers/queries';
 import type { School, Teacher } from '@/features/teachers/types';
 import type { WorkspacePreview } from '@/features/workspace/types';
-import { formatSchoolStatus } from '@/shared/ui/format';
+import { formatPeriods } from '@/features/preparation/model';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
@@ -113,6 +121,52 @@ export function TeachersPage() {
         teachersQuery.data ?? [],
         TEACHERS_PAGE_SIZE,
     );
+
+    const yearsQuery = useAcademicYearsQuery({ limit: 100, offset: 0 });
+    const semestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
+    const subjectsQuery = useSubjectsQuery({ limit: 100, offset: 0 });
+
+    const subjectNameById = useMemo(
+        () => new Map((subjectsQuery.data ?? []).map((s) => [s.id, s.name])),
+        [subjectsQuery.data],
+    );
+
+    const defaultSemesterBySchoolId = useMemo(() => {
+        const yearSchoolById = new Map(
+            (yearsQuery.data ?? []).map((y) => [y.id, y.school_id]),
+        );
+        const map = new Map<number, number>();
+        const sortedSemesters = (semestersQuery.data ?? [])
+            .slice()
+            .sort(
+                (a, b) => b.starts_on.localeCompare(a.starts_on) || b.id - a.id,
+            );
+        for (const sem of sortedSemesters) {
+            const schoolIdForSem = yearSchoolById.get(sem.academic_year_id);
+            if (schoolIdForSem !== undefined && !map.has(schoolIdForSem)) {
+                map.set(schoolIdForSem, sem.id);
+            }
+        }
+        return map;
+    }, [yearsQuery.data, semestersQuery.data]);
+
+    const profileQueries = useQueries({
+        queries: rows.map((teacher) => {
+            const semId =
+                (activeContext?.school_id === teacher.school_id
+                    ? activeContext.semester_id
+                    : undefined) ??
+                defaultSemesterBySchoolId.get(teacher.school_id) ??
+                null;
+            return {
+                queryKey: teacherQueryKeys.profile(teacher.id, semId ?? 0),
+                queryFn: ({ signal }: { signal: AbortSignal }) =>
+                    teachersApi.profile(teacher.id, semId!, signal),
+                enabled: semId !== null,
+                staleTime: 60_000,
+            };
+        }),
+    });
 
     const hasActiveFilter =
         (sessionSchoolId === undefined && schoolFilter !== undefined) ||
@@ -308,8 +362,8 @@ export function TeachersPage() {
                                 <tr>
                                     <th scope="col">GIÁO VIÊN</th>
                                     <th scope="col">TRƯỜNG HỌC</th>
-                                    <th scope="col">TRẠNG THÁI TRƯỜNG</th>
-                                    <th scope="col">ID HỒ SƠ</th>
+                                    <th scope="col">CHUYÊN MÔN / MÔN DẠY</th>
+                                    <th scope="col">ĐỊNH MỨC</th>
                                     <th
                                         scope="col"
                                         className={styles.rightHeader}
@@ -320,12 +374,27 @@ export function TeachersPage() {
                             </thead>
                             <tbody>
                                 {rows.length > 0 ? (
-                                    rows.map((teacher) => {
+                                    rows.map((teacher, idx) => {
                                         const school = schoolsById.get(
                                             teacher.school_id,
                                         );
-                                        const isActive =
-                                            school?.status === 'ACTIVE';
+                                        const profileQuery =
+                                            profileQueries[idx];
+                                        const profile = profileQuery?.data;
+                                        const subjectNames = Array.from(
+                                            new Set(
+                                                (profile?.qualifications ?? [])
+                                                    .map((q) =>
+                                                        subjectNameById.get(
+                                                            q.subject_id,
+                                                        ),
+                                                    )
+                                                    .filter(Boolean),
+                                            ),
+                                        );
+                                        const baseNorm =
+                                            profile?.workload_bases?.[0]
+                                                ?.base_periods_per_week;
                                         return (
                                             <tr key={teacher.id}>
                                                 <td>
@@ -375,22 +444,41 @@ export function TeachersPage() {
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <span
-                                                        className={`${styles.mvpStatus} ${isActive ? styles.statusActive : styles.statusOther}`}
-                                                    >
-                                                        {formatSchoolStatus(
-                                                            school?.status,
-                                                        )}
-                                                    </span>
+                                                    {profileQuery?.isPending ? (
+                                                        <span className="muted">
+                                                            Đang tải…
+                                                        </span>
+                                                    ) : subjectNames.length >
+                                                      0 ? (
+                                                        <span>
+                                                            {subjectNames.join(
+                                                                ' · ',
+                                                            )}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="muted">
+                                                            Chưa khai báo
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td>
-                                                    <span
-                                                        className={
-                                                            styles.monoId
-                                                        }
-                                                    >
-                                                        #{teacher.id}
-                                                    </span>
+                                                    {profileQuery?.isPending ? (
+                                                        <span className="muted">
+                                                            —
+                                                        </span>
+                                                    ) : baseNorm !==
+                                                      undefined ? (
+                                                        <strong>
+                                                            {formatPeriods(
+                                                                baseNorm,
+                                                            )}{' '}
+                                                            tiết/tuần
+                                                        </strong>
+                                                    ) : (
+                                                        <span className="muted">
+                                                            Chưa khai báo
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td
                                                     className={styles.rightCell}

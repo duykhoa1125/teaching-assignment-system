@@ -74,6 +74,9 @@ export function FeedbackPage() {
 
     const [readyModal, setReadyModal] = useState(false);
     const [readyReason, setReadyReason] = useState('');
+    const [feedbackFilter, setFeedbackFilter] = useState<
+        'all' | 'pending' | 'resolved'
+    >('all');
     const [formError, setFormError] = useState<string | null>(null);
 
     if (!canUseFeedback) {
@@ -285,6 +288,13 @@ export function FeedbackPage() {
         }
     }
 
+    const resolvedCount = gov.feedback.length - gov.pending_count;
+    const filteredFeedback = gov.feedback.filter((item) => {
+        if (feedbackFilter === 'pending') return item.status === 'pending';
+        if (feedbackFilter === 'resolved') return item.status !== 'pending';
+        return true;
+    });
+
     return (
         <div className="fe05-page">
             <RolePageHeader
@@ -292,45 +302,90 @@ export function FeedbackPage() {
                 description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 roundLabel={gov.round_code}
                 actions={
-                    gov.phase === 'OPEN_FOR_FEEDBACK' ? (
-                        <button
-                            type="button"
-                            className="btn primary"
-                            onClick={() => {
-                                setFormError(null);
-                                setCloseModal(true);
-                            }}
-                        >
-                            <Icon name="lock" />
-                            Đóng nhận phản hồi
-                        </button>
-                    ) : gov.phase === 'DRAFT' && gov.has_plan ? (
-                        <button
-                            type="button"
-                            className="btn primary"
-                            onClick={() => {
-                                if (
-                                    !gov.validation_fresh ||
-                                    !gov.validation_releasable
-                                ) {
-                                    toast({
-                                        title: 'Cần kiểm tra phương án đạt chuẩn trước khi mở',
-                                        description:
-                                            'Chạy kiểm tra hiện hành và xử lý các điều kiện chặn tại Trung tâm kiểm tra.',
-                                        tone: 'info',
-                                    });
-                                    void navigate('/checks');
-                                    return;
+                    <div className="mvp-actions">
+                        <Link to="/checks" className="btn">
+                            <Icon name="shield" />
+                            Trung tâm kiểm tra
+                        </Link>
+                        {canReadyPhase ? (
+                            <button
+                                type="button"
+                                className={
+                                    gov.phase === 'FEEDBACK_PROCESSING'
+                                        ? 'btn primary'
+                                        : 'btn'
                                 }
-                                setFormError(null);
-                                setDueInput(defaultFutureDue());
-                                setOpenModal(true);
-                            }}
-                        >
-                            <Icon name="send" />
-                            Mở lấy ý kiến
-                        </button>
-                    ) : null
+                                onClick={() => {
+                                    setFormError(null);
+                                    setReadyReason(gov.no_reopen_reason || '');
+                                    setReadyModal(true);
+                                }}
+                            >
+                                <Icon name="check" />
+                                Hoàn tất / không mở lại
+                            </button>
+                        ) : null}
+                        {gov.phase === 'FEEDBACK_PROCESSING' &&
+                        gov.pending_count === 0 ? (
+                            <button
+                                type="button"
+                                className="btn"
+                                disabled={nextDraftMutation.isPending}
+                                onClick={() => void handleCreateNextDraft()}
+                            >
+                                <Icon name="edit" />
+                                {nextDraftMutation.isPending
+                                    ? 'Đang tạo bản nháp…'
+                                    : 'Tạo bản nháp điều chỉnh'}
+                            </button>
+                        ) : null}
+                        {gov.phase === 'READY_TO_EXPORT' ||
+                        gov.phase === 'EXPORTED' ? (
+                            <Link to="/documents" className="btn primary">
+                                <Icon name="file" />
+                                Mở Tài liệu phát hành
+                            </Link>
+                        ) : null}
+                        {gov.phase === 'OPEN_FOR_FEEDBACK' ? (
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => {
+                                    setFormError(null);
+                                    setCloseModal(true);
+                                }}
+                            >
+                                <Icon name="lock" />
+                                Đóng nhận phản hồi
+                            </button>
+                        ) : gov.phase === 'DRAFT' && gov.has_plan ? (
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => {
+                                    if (
+                                        !gov.validation_fresh ||
+                                        !gov.validation_releasable
+                                    ) {
+                                        toast({
+                                            title: 'Cần kiểm tra phương án đạt chuẩn trước khi mở',
+                                            description:
+                                                'Chạy kiểm tra hiện hành và xử lý các điều kiện chặn tại Trung tâm kiểm tra.',
+                                            tone: 'info',
+                                        });
+                                        void navigate('/checks');
+                                        return;
+                                    }
+                                    setFormError(null);
+                                    setDueInput(defaultFutureDue());
+                                    setOpenModal(true);
+                                }}
+                            >
+                                <Icon name="send" />
+                                Mở lấy ý kiến
+                            </button>
+                        ) : null}
+                    </div>
                 }
             />
 
@@ -399,54 +454,34 @@ export function FeedbackPage() {
                 </div>
             ) : null}
 
-            <div className="mvp-actions" style={{ marginBottom: 20 }}>
-                {canReadyPhase ? (
+            <div
+                className="mvp-tabs"
+                role="tablist"
+                aria-label="Lọc trạng thái phản hồi"
+            >
+                {(
+                    [
+                        ['all', `Tất cả (${gov.feedback.length})`],
+                        ['pending', `Chờ xử lý (${gov.pending_count})`],
+                        ['resolved', `Đã xử lý (${resolvedCount})`],
+                    ] as const
+                ).map(([key, label]) => (
                     <button
+                        key={key}
                         type="button"
-                        className={
-                            gov.phase === 'FEEDBACK_PROCESSING'
-                                ? 'btn primary'
-                                : 'btn'
-                        }
-                        onClick={() => {
-                            setFormError(null);
-                            setReadyReason(gov.no_reopen_reason || '');
-                            setReadyModal(true);
-                        }}
+                        role="tab"
+                        aria-selected={feedbackFilter === key}
+                        className={feedbackFilter === key ? 'active' : ''}
+                        onClick={() => setFeedbackFilter(key)}
                     >
-                        <Icon name="check" />
-                        Hoàn tất / không mở lại
+                        {label}
                     </button>
-                ) : null}
-                {gov.phase === 'FEEDBACK_PROCESSING' &&
-                gov.pending_count === 0 ? (
-                    <button
-                        type="button"
-                        className="btn"
-                        disabled={nextDraftMutation.isPending}
-                        onClick={() => void handleCreateNextDraft()}
-                    >
-                        <Icon name="edit" />
-                        {nextDraftMutation.isPending
-                            ? 'Đang tạo bản nháp…'
-                            : 'Tạo bản nháp điều chỉnh'}
-                    </button>
-                ) : null}
-                {gov.phase === 'READY_TO_EXPORT' || gov.phase === 'EXPORTED' ? (
-                    <Link to="/documents" className="btn primary">
-                        <Icon name="file" />
-                        Mở Tài liệu phát hành
-                    </Link>
-                ) : null}
-                <Link to="/checks" className="btn">
-                    <Icon name="shield" />
-                    Trung tâm kiểm tra
-                </Link>
+                ))}
             </div>
 
             <div className="feedback-list">
-                {gov.feedback.length > 0 ? (
-                    gov.feedback.map((item) => {
+                {filteredFeedback.length > 0 ? (
+                    filteredFeedback.map((item) => {
                         const pending = item.status === 'pending';
                         return (
                             <article

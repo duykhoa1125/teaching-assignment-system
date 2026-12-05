@@ -398,7 +398,7 @@ export function StatisticsPage() {
                         </Select>
                     </div>
                     <span className="mvp-code">
-                        Snapshot #{plan.input_snapshot_id} ·{' '}
+                        Bản chụp #{plan.input_snapshot_id} ·{' '}
                         {workloadsQuery.data?.items.length ?? 0} giáo viên
                     </span>
                 </div>
@@ -499,12 +499,22 @@ export function StatisticsPage() {
                         <thead>
                             <tr>
                                 <th>NHÓM</th>
-                                <th>GIÁO VIÊN</th>
-                                <th>THÀNH PHẦN</th>
-                                <th>ĐÃ GÁN</th>
-                                <th>THIẾU GÁN</th>
-                                <th>TỔNG TIẾT</th>
-                                <th>THIẾU TIẾT GÁN</th>
+                                <th style={{ textAlign: 'right' }}>
+                                    GIÁO VIÊN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THÀNH PHẦN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>ĐÃ GÁN</th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THIẾU GÁN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    TỔNG TIẾT
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THIẾU TIẾT GÁN
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -517,12 +527,46 @@ export function StatisticsPage() {
                                                 : row.group}
                                         </strong>
                                     </td>
-                                    <td>{row.teachers}</td>
-                                    <td>{row.total}</td>
-                                    <td>{row.assigned}</td>
-                                    <td>{row.unassigned}</td>
-                                    <td>{formatLoadNumber(row.periods)}</td>
-                                    <td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.teachers}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.total}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.assigned}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'right',
+                                            color:
+                                                row.unassigned > 0
+                                                    ? 'var(--red)'
+                                                    : undefined,
+                                            fontWeight:
+                                                row.unassigned > 0
+                                                    ? 700
+                                                    : undefined,
+                                        }}
+                                    >
+                                        {row.unassigned}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {formatLoadNumber(row.periods)}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'right',
+                                            color:
+                                                row.unassignedPeriods > 0
+                                                    ? 'var(--red)'
+                                                    : undefined,
+                                            fontWeight:
+                                                row.unassignedPeriods > 0
+                                                    ? 700
+                                                    : undefined,
+                                        }}
+                                    >
                                         {formatLoadNumber(
                                             row.unassignedPeriods,
                                         )}
