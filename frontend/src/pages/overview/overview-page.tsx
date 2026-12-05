@@ -108,8 +108,6 @@ export function OverviewPage() {
               ) ?? null)
             : null;
 
-    const canRunSolver = dashboard?.phase === 'DRAFT';
-
     const renderPageHeader = () => (
         <div className={`${styles.pageHeading} page-heading`}>
             <PageHeadingContent
@@ -234,17 +232,6 @@ export function OverviewPage() {
             {renderPageHeader()}
 
             <ReadinessBanner
-                actions={
-                    <button
-                        type="button"
-                        className="btn small"
-                        disabled={!canRunSolver}
-                        onClick={() => void navigate('/solver-runs')}
-                    >
-                        <Icon name="spark" />
-                        Sinh đề xuất
-                    </button>
-                }
                 readiness={dashboard.readiness}
                 validationStatus={dashboard.validation_status}
                 latestSolverStatus={dashboard.latest_solver_status}

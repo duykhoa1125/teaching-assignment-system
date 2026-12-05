@@ -408,6 +408,7 @@ export type PrototypeIssueBadge =
 
 const ISSUE_CODE_LABELS: Record<string, string> = {
     REQUIRED_COMPONENT_DEMAND_MISSING: 'Thiếu nhu cầu bắt buộc',
+    MISSING_DEMAND: 'Thiếu nhu cầu bắt buộc',
     ROUND_SCOPE_UNCONFIRMED: 'Phạm vi đợt chưa xác nhận',
     SCOPE_UNCONFIRMED: 'Phạm vi chưa xác nhận',
     APPLICABILITY_UNDETERMINED: 'Chưa phân loại lớp–môn',
@@ -415,22 +416,38 @@ const ISSUE_CODE_LABELS: Record<string, string> = {
     CONFIGURATION_SELECTION_REQUIRED: 'Chưa chọn cấu hình',
     PLAN_ROW_UNASSIGNED: 'Thành phần chưa phân công',
     HARD_CAP_EXCEEDED: 'Vượt trần tiết/tuần',
+    WEEKLY_LIMIT_EXCEEDED: 'Vượt giới hạn tiết/tuần',
+    ANNUAL_LIMIT_EXCEEDED: 'Vượt giới hạn tiết/năm',
     LOCK_CONFLICT: 'Xung đột khóa phân công',
+    STALE_INPUT: 'Nguồn dữ liệu đã thay đổi',
+    SOLVER_INPUT_MISSING: 'Thiếu dữ liệu đầu vào',
+    TEACHER_QUOTA_MISMATCH: 'Lệch định mức giáo viên',
+    INSUFFICIENT_QUALIFICATION: 'Thiếu chuyên môn phù hợp',
+    DEMAND_OVERLAP: 'Trùng khoảng hiệu lực nhu cầu',
+    NO_ELIGIBLE_TEACHER: 'Chưa có giáo viên đủ điều kiện',
 };
 
 export function formatReadinessIssueCode(code: string): string {
     const normalized = code.trim().toUpperCase();
-    return ISSUE_CODE_LABELS[normalized] ?? normalized.replace(/_/g, ' ');
+    return ISSUE_CODE_LABELS[normalized] ?? 'Lưu ý dữ liệu đầu vào';
 }
 
 export function formatReadinessCopy(text: string): string {
     if (!text) return text;
     return text
         .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => formatDate(iso, iso))
+        .replace(
+            /\bREQUIRED_COMPONENT_DEMAND_MISSING\b/g,
+            'Thiếu nhu cầu bắt buộc',
+        )
+        .replace(/\bSPECIALIZED_TOPIC\b/g, 'Chuyên đề lựa chọn')
+        .replace(/\bENRICHMENT\b/g, 'Tăng cường')
         .replace(/\bSTANDARD\b/g, 'Chính khóa')
         .replace(/\bACTIVE\b/g, 'Đang hoạt động')
         .replace(/\bINACTIVE\b/g, 'Ngưng hoạt động')
         .replace(/\bDRAFT\b/g, 'Bản nháp')
+        .replace(/\bWARNING\b/g, 'Cảnh báo')
+        .replace(/\bERROR\b/g, 'Lỗi chặn')
         .replace(/\bsolver\b/gi, 'đề xuất tự động');
 }
 

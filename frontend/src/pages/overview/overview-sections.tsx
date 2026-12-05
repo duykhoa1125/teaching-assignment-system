@@ -6,6 +6,10 @@ import type {
     OverviewPlanPhase,
 } from '@/features/overview/types';
 import { Icon } from '@/shared/ui/icon';
+import {
+    APPLY_OUTCOME_LABELS,
+    SOLVER_STATUS_LABELS,
+} from '@/features/results/model';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { PHASE_LABELS, clampPercent, formatPeriods } from './formatters';
 import styles from './overview-page.module.css';
@@ -123,8 +127,13 @@ export function ReadinessBanner({
             ? `Đã kiểm tra hiện hành (${validationStatus ?? 'Đạt tuần'})`
             : `Đã kiểm tra (${validationStatus ?? 'Cần xử lý'})`
         : 'Chưa kiểm tra hoặc kết quả đã cũ';
-    const solverText = latestSolverStatus
-        ? ` · Solver: ${latestApplyOutcome ?? latestSolverStatus}`
+    const solverOutcomeLabel = latestApplyOutcome
+        ? (APPLY_OUTCOME_LABELS[latestApplyOutcome] ?? latestApplyOutcome)
+        : latestSolverStatus
+          ? (SOLVER_STATUS_LABELS[latestSolverStatus] ?? latestSolverStatus)
+          : null;
+    const solverText = solverOutcomeLabel
+        ? ` · Đề xuất tự động: ${solverOutcomeLabel}`
         : '';
 
     return (

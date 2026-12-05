@@ -26,7 +26,7 @@ export function PreparationScreen() {
     const deletion = usePreparationDeletion();
     const { roundsQuery } = data;
     return (
-        <div className="fe05-page">
+        <div className="fe05-page preparation-page">
             <PreparationSummary data={data} />
             <nav className="mvp-stepper" aria-label="Bốn bước chuẩn bị dữ liệu">
                 {(

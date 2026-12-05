@@ -85,10 +85,11 @@ export function WorkloadChart({
         setTooltipPos({ left, top });
     }, [tooltip]);
 
-    const scale = Math.max(
+    const rawScale = Math.max(
         24,
         ...teachers.map((t) => Math.max(t.weekly_limit, t.total_periods)),
     );
+    const scale = Math.ceil(rawScale / 4) * 4;
     const maxLimit =
         teachers.length > 0
             ? Math.max(...teachers.map((t) => t.weekly_limit))

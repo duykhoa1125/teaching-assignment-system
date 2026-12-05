@@ -38,9 +38,16 @@
 .itemActionsWrap {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-wrap: nowrap;
     flex-shrink: 0;
+    align-self: flex-start;
+}
+
+.itemBadgeWrap {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
 }
 
 .rowIconBtn {
@@ -88,7 +95,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -96,6 +103,7 @@
 }
 
 .itemMain {
+    flex: 1 1 auto;
     min-width: 0;
     display: grid;
     gap: 3px;

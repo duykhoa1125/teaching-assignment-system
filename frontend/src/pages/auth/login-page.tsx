@@ -337,7 +337,6 @@ export function LoginPage() {
                                                         <strong>
                                                             {r.label}
                                                         </strong>
-                                                        <small>{r.name}</small>
                                                         <p>{r.description}</p>
                                                     </span>
                                                     <Icon name="arrow" />

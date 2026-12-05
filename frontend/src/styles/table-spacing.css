@@ -28,10 +28,34 @@
     box-shadow: none;
 }
 
-/* Remove legacy placeholder box when .mvp-empty already renders a StateIllustration SVG. */
-.tass-shell .mvp-empty:has(svg)::before {
+/* Remove legacy placeholder box in .mvp-empty across all pages. */
+.tass-shell .mvp-empty::before {
     content: none;
     display: none;
+}
+
+/* Compact top KPI cards and stepper in Preparation so data rows appear above the fold. */
+.tass-shell .preparation-page .mvp-kpis {
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.tass-shell .preparation-page .mvp-kpi {
+    padding: 13px 16px;
+}
+
+.tass-shell .preparation-page .mvp-kpi > strong {
+    font-size: 24px;
+    line-height: 1.3;
+    margin: 4px 0 2px;
+}
+
+.tass-shell .preparation-page .mvp-stepper {
+    margin: 14px 0;
+}
+
+.tass-shell .preparation-page .mvp-stepper button {
+    padding: 10px 12px;
 }
 
 /* Shared by catalogs/periods as well as results; do not depend on visiting a

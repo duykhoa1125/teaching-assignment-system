@@ -295,7 +295,7 @@ export function StatisticsPage() {
             <RoleStateCard
                 kind="loading"
                 title="Đang tải các dòng phân công…"
-                detail="Đang đọc toàn bộ thành phần của snapshot hiện tại."
+                detail="Đang đọc toàn bộ thành phần của bản chụp hiện tại."
             />
         );
     }
@@ -605,8 +605,12 @@ export function StatisticsPage() {
                                 <tr>
                                     <th>LỚP</th>
                                     <th>MÔN</th>
-                                    <th>CHƯA GÁN</th>
-                                    <th>THIẾU NHU CẦU</th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        CHƯA GÁN
+                                    </th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        THIẾU NHU CẦU
+                                    </th>
                                     <th>TRẠNG THÁI</th>
                                 </tr>
                             </thead>
@@ -617,8 +621,36 @@ export function StatisticsPage() {
                                             <strong>{pair.className}</strong>
                                         </td>
                                         <td>{pair.subjectName}</td>
-                                        <td>{pair.unassignedRows}</td>
-                                        <td>{pair.missingInputs}</td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                color:
+                                                    pair.unassignedRows > 0
+                                                        ? 'var(--red)'
+                                                        : undefined,
+                                                fontWeight:
+                                                    pair.unassignedRows > 0
+                                                        ? 700
+                                                        : undefined,
+                                            }}
+                                        >
+                                            {pair.unassignedRows}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                color:
+                                                    pair.missingInputs > 0
+                                                        ? 'var(--red)'
+                                                        : undefined,
+                                                fontWeight:
+                                                    pair.missingInputs > 0
+                                                        ? 700
+                                                        : undefined,
+                                            }}
+                                        >
+                                            {pair.missingInputs}
+                                        </td>
                                         <td>
                                             <span
                                                 className={`mvp-status ${

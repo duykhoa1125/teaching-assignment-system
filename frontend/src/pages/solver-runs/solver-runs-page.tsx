@@ -27,6 +27,7 @@ import {
 } from '@/features/preparation/queries';
 import { useRoundSelection } from '@/features/preparation/round-context';
 import {
+    PLAN_STATUS_LABELS,
     SOLVER_STAGE_META,
     formatDateTimeShort,
     formatRunDuration,
@@ -334,10 +335,6 @@ export function SolverRunsPage() {
             : [];
 
     const stageKeys = ['Z', 'L1', 'M', 'experience', 'change'] as const;
-    const vectorValues =
-        currentRun?.summary?.coverage?.metrics?.objectiveVector ??
-        opt?.objective_vector ??
-        null;
 
     return (
         <div>
@@ -412,7 +409,7 @@ export function SolverRunsPage() {
                         >
                             {rounds.map((item) => (
                                 <option key={item.id} value={item.id}>
-                                    {item.round_code} ({item.status})
+                                    {item.round_code}
                                 </option>
                             ))}
                         </Select>
@@ -517,10 +514,10 @@ export function SolverRunsPage() {
                         <div className="banner amber" role="alert">
                             <Icon name="warning" />
                             <span className="grow">
-                                Snapshot đầu vào của phiên bản V
+                                Bản chụp đầu vào của phiên bản V
                                 {String(plan.version_no).padStart(2, '0')} đã cũ
-                                so với nguồn chuẩn bị. Hãy làm mới snapshot
-                                trong Phân công trước khi chạy solver.
+                                so với nguồn chuẩn bị. Hãy làm mới bản chụp
+                                trong Phân công trước khi sinh đề xuất.
                             </span>
                             <Link
                                 to={roundPath(
@@ -540,8 +537,12 @@ export function SolverRunsPage() {
                             <Icon name="lock" />
                             <span className="grow">
                                 Phiên bản đang ở trạng thái{' '}
-                                <strong>{plan.status}</strong> (không phải bản
-                                nháp hiện hành) nên chỉ cho xem lịch sử tối ưu.
+                                <strong>
+                                    {PLAN_STATUS_LABELS[plan.status] ??
+                                        plan.status}
+                                </strong>{' '}
+                                (không phải bản nháp hiện hành) nên chỉ cho xem
+                                lịch sử tối ưu.
                             </span>
                         </div>
                     ) : null}
@@ -575,46 +576,6 @@ export function SolverRunsPage() {
                         </span>
                     </div>
 
-                    {vectorValues ? (
-                        <div className="mvp-vector">
-                            {stageKeys.map((key, idx) => {
-                                const meta = SOLVER_STAGE_META[key]!;
-                                const budget = stageSeconds[key];
-                                const val = vectorValues[idx];
-                                const stageSummary =
-                                    currentRun?.summary?.stages.find(
-                                        (s) => s.name === key,
-                                    );
-                                return (
-                                    <div key={key}>
-                                        <small>{meta.shortLabel}</small>
-                                        <strong>
-                                            {val !== undefined && val !== null
-                                                ? val
-                                                : budget !== undefined
-                                                  ? `${String(budget)}s`
-                                                  : '—'}
-                                        </strong>
-                                        <p>
-                                            {meta.label}
-                                            {stageSummary ? (
-                                                <>
-                                                    <br />
-                                                    <span className="mvp-code">
-                                                        {stageSummary.status} ·{' '}
-                                                        {stageSummary.exactOptimalityProven
-                                                            ? 'tối ưu'
-                                                            : 'tạm dừng'}
-                                                    </span>
-                                                </>
-                                            ) : null}
-                                        </p>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    ) : null}
-
                     <div className="mvp-page-meta">
                         <span>
                             Ngân sách tổng {String(config?.total_seconds ?? 30)}
@@ -633,7 +594,7 @@ export function SolverRunsPage() {
                             }`}
                         >
                             {opt?.matches_version
-                                ? 'Khớp revision hiện hành'
+                                ? 'Khớp bản nháp hiện hành'
                                 : opt?.latest_run_id
                                   ? 'Chưa khớp bản đang lưu'
                                   : 'Chưa có lượt chạy'}
@@ -916,7 +877,7 @@ export function SolverRunsPage() {
                                             <th>NGUỒN</th>
                                             <th>TRẠNG THÁI</th>
                                             <th>KẾT QUẢ ÁP DỤNG</th>
-                                            <th>VECTOR</th>
+                                            <th>MỤC TIÊU</th>
                                             <th />
                                         </tr>
                                     </thead>
@@ -949,7 +910,7 @@ export function SolverRunsPage() {
                                                             {run.applied_revision_no !==
                                                             null
                                                                 ? `→ r${run.applied_revision_no}`
-                                                                : 'Không đổi revision'}
+                                                                : 'Giữ nguyên bản nháp'}
                                                         </small>
                                                     </td>
                                                     <td>

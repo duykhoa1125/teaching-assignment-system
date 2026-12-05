@@ -54,6 +54,14 @@ export const SOLVER_STATUS_LABELS: Record<string, string> = {
     CANCELLED: 'Đã hủy',
 };
 
+export const PLAN_STATUS_LABELS: Record<string, string> = {
+    DRAFT: 'Bản nháp',
+    OPEN_FOR_FEEDBACK: 'Đang lấy ý kiến',
+    FEEDBACK_PROCESSING: 'Đang xử lý phản hồi',
+    READY_TO_EXPORT: 'Sẵn sàng phát hành',
+    EXPORTED: 'Đã phát hành',
+};
+
 export const APPLY_OUTCOME_LABELS: Record<string, string> = {
     APPLIED: 'Đã áp dụng vào bản nháp',
     STALE: 'Không áp dụng · Dữ liệu đã đổi',
@@ -91,7 +99,7 @@ export function interpretSolverRun(
         return {
             tone: 'INSUFFICIENT_DATA',
             badge: SOLVER_STATUS_LABELS.QUEUED ?? 'Trong hàng đợi',
-            title: 'Đang xếp hàng chờ solver xử lý',
+            title: 'Đang xếp hàng chờ xử lý đề xuất',
             description:
                 'Phân công đang lưu trong bản nháp chưa bị thay đổi. Hệ thống tự theo dõi tiến trình và chỉ cập nhật khi áp dụng thành công.',
             applied: false,
@@ -103,9 +111,9 @@ export function interpretSolverRun(
         return {
             tone: 'PARTIAL',
             badge: SOLVER_STATUS_LABELS.RUNNING ?? 'Đang chạy',
-            title: 'Đang tối ưu theo vector 5 mục tiêu',
+            title: 'Đang tối ưu phương án phân công',
             description:
-                'Hệ thống đang chạy tối ưu từng bước Z → L1 → M → kinh nghiệm → thay đổi trên snapshot đã chụp.',
+                'Hệ thống đang cân đối độ phủ lớp–môn, định mức tải và hạn chế xáo trộn trên bản chụp hiện tại.',
             applied: false,
             active: true,
             noOpApplied: false,
@@ -117,7 +125,7 @@ export function interpretSolverRun(
             badge: SOLVER_STATUS_LABELS.CANCEL_REQUESTED ?? 'Đang yêu cầu hủy',
             title: 'Đã gửi yêu cầu dừng lượt chạy',
             description:
-                'Hệ thống đang chờ worker dừng an toàn. Bản nháp hiện hành không bị sửa đổi.',
+                'Hệ thống đang chờ dừng an toàn. Bản nháp hiện hành không bị sửa đổi.',
             applied: false,
             active: true,
             noOpApplied: false,
@@ -146,9 +154,9 @@ export function interpretSolverRun(
             badge: noOp ? 'Đã áp dụng (không đổi)' : 'Đã áp dụng',
             title: noOp
                 ? 'Phương án hiện hành đã khớp kết quả tối ưu'
-                : `Đã áp dụng kết quả lên revision r${appliedRev ?? run.base_revision}`,
+                : `Đã áp dụng kết quả lên bản lưu r${appliedRev ?? run.base_revision}`,
             description: noOp
-                ? 'Không phát sinh thay đổi nào trên các dòng phân công; revision bản nháp giữ nguyên.'
+                ? 'Không phát sinh thay đổi nào trên các dòng phân công; bản nháp hiện hành giữ nguyên.'
                 : 'Phân công, bảng tải và trạng thái kiểm tra đã được đồng bộ từ bản nháp mới nhất.',
             applied: true,
             active: false,
@@ -161,7 +169,7 @@ export function interpretSolverRun(
             badge: 'Đã cũ',
             title: 'Bản nháp hoặc nguồn dữ liệu đã thay đổi khi chạy',
             description:
-                'Hệ thống từ chối áp dụng nghiệm cũ (apply_outcome = STALE) để bảo vệ thay đổi mới hơn. Làm mới/tải lại bản hiện hành trước khi chạy lại.',
+                'Hệ thống từ chối áp dụng đề xuất cũ vì bản nháp hoặc nguồn dữ liệu đã thay đổi mới hơn. Hãy tải lại bản hiện hành trước khi chạy lại.',
             applied: false,
             active: false,
             noOpApplied: false,

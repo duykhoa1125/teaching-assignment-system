@@ -83,7 +83,7 @@ function dutyTypeLabel(dutyType: string): string {
     const normalized = dutyType.toUpperCase();
     if (normalized === 'HOMEROOM') return 'Chủ nhiệm lớp';
     if (normalized === 'HEAD_OF_DEPARTMENT') return 'Tổ trưởng chuyên môn';
-    return dutyType;
+    return 'Nhiệm vụ kiêm nhiệm';
 }
 
 function positionCodeLabel(
@@ -100,7 +100,7 @@ function positionCodeLabel(
         case 'TCM':
             return 'Tổ trưởng chuyên môn';
         default:
-            return code;
+            return fallback;
     }
 }
 
@@ -115,18 +115,25 @@ function sourceKindLabel(kind: string): string {
         case 'PLAN_RELEASE':
             return 'Phát hành phân công';
         default:
-            return kind;
+            return 'Hồ sơ hệ thống';
     }
 }
 
 function ruleCodeLabel(code: string): string {
     switch (code.toUpperCase()) {
         case 'DEMO_BASE':
-            return 'Định mức chuẩn (mẫu)';
+        case 'DEMO_BASE_THCS':
+        case 'FE09_BASE_THPT':
+            return 'Định mức chuẩn';
         case 'DEMO_HOMEROOM':
-            return 'Giảm trừ chủ nhiệm (mẫu)';
+        case 'DEMO_HOMEROOM_THCS':
+            return 'Giảm trừ chủ nhiệm';
+        case 'DEMO_PERSONAL':
+            return 'Định mức cá nhân';
         default:
-            return code;
+            return code.startsWith('DEMO_') || code.startsWith('FE09_')
+                ? 'Quy tắc định mức'
+                : code;
     }
 }
 
@@ -334,19 +341,23 @@ export function TeacherProfileSections({
                                                     'Không xác định',
                                                 )}
                                             </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.employment_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.employment_status,
+                                                    )}
+                                                />
+                                            </div>
                                         </div>
                                         <div className={styles.itemActionsWrap}>
-                                            <PillBadge
-                                                label={verificationLabel(
-                                                    item.employment_status,
-                                                )}
-                                                tone={verificationTone(
-                                                    item.employment_status,
-                                                )}
-                                            />
                                             <RecordActions
                                                 canManage={editable}
-                                                label={`công tác ${item.position_code ?? item.id}`}
+                                                label={`công tác ${positionCodeLabel(item.position_code)}`}
                                                 onEdit={() =>
                                                     onEdit?.({
                                                         kind: 'employment',
@@ -418,16 +429,20 @@ export function TeacherProfileSections({
                                                     ? ` · Minh chứng: ${item.evidence_ref}`
                                                     : ''}
                                             </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.verification_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.verification_status,
+                                                    )}
+                                                />
+                                            </div>
                                         </div>
                                         <div className={styles.itemActionsWrap}>
-                                            <PillBadge
-                                                label={verificationLabel(
-                                                    item.verification_status,
-                                                )}
-                                                tone={verificationTone(
-                                                    item.verification_status,
-                                                )}
-                                            />
                                             <RecordActions
                                                 canManage={editable}
                                                 label={`chuyên môn ${subjectName(item.subject_id)}`}
@@ -500,16 +515,20 @@ export function TeacherProfileSections({
                                                     ? ` · Minh chứng: ${item.evidence_ref}`
                                                     : ''}
                                             </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.experience_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.experience_status,
+                                                    )}
+                                                />
+                                            </div>
                                         </div>
                                         <div className={styles.itemActionsWrap}>
-                                            <PillBadge
-                                                label={verificationLabel(
-                                                    item.experience_status,
-                                                )}
-                                                tone={verificationTone(
-                                                    item.experience_status,
-                                                )}
-                                            />
                                             <RecordActions
                                                 canManage={editable}
                                                 label={`kinh nghiệm ${subjectName(item.subject_id)}`}
@@ -599,20 +618,26 @@ export function TeacherProfileSections({
                                                         ? ` · ${item.profile_ref}`
                                                         : ''}
                                                 </span>
+                                                <div
+                                                    className={
+                                                        styles.itemBadgeWrap
+                                                    }
+                                                >
+                                                    <PillBadge
+                                                        label={verificationLabel(
+                                                            item.verification_status,
+                                                        )}
+                                                        tone={verificationTone(
+                                                            item.verification_status,
+                                                        )}
+                                                    />
+                                                </div>
                                             </div>
                                             <div
                                                 className={
                                                     styles.itemActionsWrap
                                                 }
                                             >
-                                                <PillBadge
-                                                    label={verificationLabel(
-                                                        item.verification_status,
-                                                    )}
-                                                    tone={verificationTone(
-                                                        item.verification_status,
-                                                    )}
-                                                />
                                                 <RecordActions
                                                     canManage={editable}
                                                     label={`định mức ${item.base_periods_per_week} tiết`}
@@ -697,23 +722,29 @@ export function TeacherProfileSections({
                                                     )}
                                                     {rule ? ` · ${rule}` : ''}
                                                 </span>
+                                                <div
+                                                    className={
+                                                        styles.itemBadgeWrap
+                                                    }
+                                                >
+                                                    <PillBadge
+                                                        label={verificationLabel(
+                                                            item.verification_status,
+                                                        )}
+                                                        tone={verificationTone(
+                                                            item.verification_status,
+                                                        )}
+                                                    />
+                                                </div>
                                             </div>
                                             <div
                                                 className={
                                                     styles.itemActionsWrap
                                                 }
                                             >
-                                                <PillBadge
-                                                    label={verificationLabel(
-                                                        item.verification_status,
-                                                    )}
-                                                    tone={verificationTone(
-                                                        item.verification_status,
-                                                    )}
-                                                />
                                                 <RecordActions
                                                     canManage={editable}
-                                                    label={`nhiệm vụ ${item.duty_type}`}
+                                                    label={`nhiệm vụ ${dutyTypeLabel(item.duty_type)}`}
                                                     onEdit={() =>
                                                         onEdit?.({
                                                             kind: 'duty',

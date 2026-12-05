@@ -310,7 +310,7 @@ export function ChecksPage() {
                     >
                         {rounds.map((r) => (
                             <option key={r.id} value={r.id}>
-                                {r.round_code} ({r.status})
+                                {r.round_code}
                             </option>
                         ))}
                     </Select>
@@ -632,9 +632,13 @@ export function ChecksPage() {
                                                                     item.subject_ref
                                                                 }{' '}
                                                                 ·{' '}
-                                                                {
-                                                                    item.calculation_period
-                                                                }
+                                                                {item.calculation_period ===
+                                                                'WEEKLY'
+                                                                    ? 'Theo tuần'
+                                                                    : item.calculation_period ===
+                                                                        'ANNUAL'
+                                                                      ? 'Theo năm'
+                                                                      : item.calculation_period}
                                                             </h3>
                                                             <p>
                                                                 {item.message}

@@ -1232,7 +1232,7 @@ export const governanceStore = {
             throw new MockError(
                 409,
                 'EXPORT_NOT_READY',
-                'Chỉ phát hành tài liệu chính thức khi phương án ở trạng thái Sẵn sàng xuất (READY_TO_EXPORT).',
+                'Chỉ phát hành tài liệu chính thức khi phương án ở trạng thái Sẵn sàng phát hành.',
             );
         }
         if (gov.feedback.some((item) => item.status === 'pending')) {

@@ -46,9 +46,9 @@ export function HistoryPage() {
             <>
                 <RolePageHeader
                     title="Lịch sử phiên bản"
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
-                <Stage2Placeholder title="Lịch sử snapshot thuộc Giai đoạn 2" />
+                <Stage2Placeholder title="Lịch sử bản chụp thuộc Giai đoạn 2" />
             </>
         );
     }
@@ -58,7 +58,7 @@ export function HistoryPage() {
             <>
                 <RolePageHeader
                     title="Lịch sử phiên bản"
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
                     <RoleStateCard
@@ -76,7 +76,7 @@ export function HistoryPage() {
             <>
                 <RolePageHeader
                     title="Lịch sử phiên bản"
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
                     <RoleStateCard
@@ -154,7 +154,7 @@ export function HistoryPage() {
         <div className="fe05-page">
             <RolePageHeader
                 title="Lịch sử phiên bản"
-                description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 roundLabel={gov.round_code}
                 actions={
                     <button
@@ -197,8 +197,14 @@ export function HistoryPage() {
                                     : 'Bản nháp đầu vào'}
                             </p>
                         </div>
-                        {orderedSnapshots[0] ? (
-                            <ActorIdentity actor={orderedSnapshots[0].by} />
+                        {orderedSnapshots[0]?.by || account?.display_name ? (
+                            <ActorIdentity
+                                actor={
+                                    orderedSnapshots[0]?.by ??
+                                    account?.display_name ??
+                                    ''
+                                }
+                            />
                         ) : null}
                         <Link className="btn small" to="/assignment">
                             Mở phương án
@@ -235,7 +241,7 @@ export function HistoryPage() {
                             <p>
                                 {formatGovernanceDateTime(snap.at)} ·{' '}
                                 {snap.is_full
-                                    ? 'Snapshot đầy đủ'
+                                    ? 'Bản chụp đầy đủ'
                                     : 'Bản lưu cũ · chỉ có nhu cầu'}
                             </p>
                         </div>
@@ -268,8 +274,8 @@ export function HistoryPage() {
                 busy={restoreMutation.isPending}
                 title={
                     selectedSnapshot
-                        ? `Snapshot · V${selectedSnapshot.version_no}/r${selectedSnapshot.revision_no}`
-                        : 'Snapshot'
+                        ? `Bản chụp · V${selectedSnapshot.version_no}/r${selectedSnapshot.revision_no}`
+                        : 'Bản chụp'
                 }
                 description={selectedSnapshot?.title}
                 wide
@@ -277,9 +283,11 @@ export function HistoryPage() {
                 {selectedSnapshot ? (
                     <>
                         {selectedSnapshot.is_full ? (
-                            <SnapshotDocumentMarkup
-                                snapshot={selectedSnapshot}
-                            />
+                            <div className="mvp-print-preview">
+                                <SnapshotDocumentMarkup
+                                    snapshot={selectedSnapshot}
+                                />
+                            </div>
                         ) : (
                             <>
                                 <div className="mvp-note warning">
@@ -362,7 +370,7 @@ export function HistoryPage() {
                                 >
                                     {restoreMutation.isPending
                                         ? 'Đang khôi phục…'
-                                        : 'Khôi phục thành DRAFT mới'}
+                                        : 'Khôi phục thành bản nháp mới'}
                                 </button>
                             ) : null}
                         </div>

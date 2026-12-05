@@ -209,7 +209,7 @@ export function WorkloadPage() {
                     roundLabel={activeRound.round_code}
                     contextLabel={`V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`}
                     title="Tải & định mức"
-                    description="Đối chiếu T = F + A + C + R, W = F + A + C, Q = max(0, B − R) trên đúng snapshot hiệu lực."
+                    description="Đối chiếu T = F + A + C + R, W = F + A + C, Q = max(0, B − R) trên đúng bản chụp hiệu lực."
                     actions={
                         <div className="mvp-actions">
                             <button

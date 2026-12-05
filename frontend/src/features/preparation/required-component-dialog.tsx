@@ -97,14 +97,12 @@ export function RequiredComponentDialog({
                             })
                         }
                     >
-                        <option value="STANDARD">
-                            Giảng dạy chuẩn (STANDARD)
-                        </option>
+                        <option value="STANDARD">Giảng dạy chuẩn</option>
                         <option value="SPECIALIZED_TOPIC">
-                            Chuyên đề lựa chọn (SPECIALIZED_TOPIC)
+                            Chuyên đề lựa chọn
                         </option>
                         <option value="ENRICHMENT">
-                            Tăng cường / hoạt động (ENRICHMENT)
+                            Tăng cường / hoạt động
                         </option>
                     </SelectField>
                     <InputField

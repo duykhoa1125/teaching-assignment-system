@@ -3,6 +3,7 @@ import { roundPath } from '@/features/preparation/round-navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { PLAN_STATUS_LABELS } from '@/features/results/model';
 import { ApiError } from '@/shared/api/http';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
@@ -535,11 +536,7 @@ function Workspace({
                             <span
                                 className={`pill ${canEditPlan(plan) ? 'amber' : ''}`}
                             >
-                                {plan.status === 'DRAFT'
-                                    ? 'Bản nháp'
-                                    : plan.status === 'OPEN_FOR_FEEDBACK'
-                                      ? 'Đang lấy ý kiến'
-                                      : plan.status}
+                                {PLAN_STATUS_LABELS[plan.status] ?? plan.status}
                             </span>
                             {canEditPlan(plan) && (
                                 <button
@@ -557,7 +554,7 @@ function Workspace({
                                     }}
                                 >
                                     <Icon name="reset" />
-                                    Làm mới snapshot
+                                    Làm mới bản chụp
                                 </button>
                             )}
                         </div>
@@ -654,8 +651,8 @@ function Workspace({
                         <div className="banner amber" role="status">
                             <Icon name="warning" />
                             <span>
-                                Snapshot đã cũ. Làm mới để sửa/khóa; vẫn có thể
-                                mở khóa bản nháp hiện hành.
+                                Bản chụp nguồn đã cũ. Làm mới để sửa/khóa; vẫn
+                                có thể mở khóa bản nháp hiện hành.
                             </span>
                         </div>
                     )}
@@ -669,7 +666,7 @@ function Workspace({
                             <div className="banner amber">
                                 <Icon name="warning" />
                                 <span className="grow">
-                                    Dữ liệu giữa các lần đọc chưa cùng revision.
+                                    Dữ liệu giữa các lần đọc chưa cùng lần lưu.
                                 </span>
                                 <button
                                     className="btn small"
@@ -787,7 +784,7 @@ function Workspace({
                         <RoleStateCard
                             kind="loading"
                             title="Đang tải các thành phần phân công…"
-                            detail="Đọc dữ liệu theo cùng snapshot và revision."
+                            detail="Đọc dữ liệu theo cùng bản chụp hiện hành."
                         />
                     ) : (
                         <section className="panel">
