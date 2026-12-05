@@ -20,6 +20,7 @@ import {
     extractWeeklyCap,
     formatLoadNumber,
     summarizeWorkloadItems,
+    validationRuleLabel,
 } from '@/features/results/model';
 import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
@@ -856,7 +857,7 @@ export function WorkloadPage() {
                 variant="prototype"
                 onOpenChange={setHelpOpen}
                 title="Cách đọc các chỉ số tải công tác"
-                description="Các đại lượng tuần được backend và kiểm thử đối chiếu cùng một định nghĩa."
+                description="Các chỉ số được tính thống nhất theo bộ quy tắc hiện hành."
             >
                 <div className="detail-grid">
                     <div>
@@ -875,7 +876,7 @@ export function WorkloadPage() {
                         <b>Hạn mức tiết giảng thực dạy sau khi trừ giảm trừ</b>
                     </div>
                     <div>
-                        <small>Tải năm (ANNUAL)</small>
+                        <small>Tải năm</small>
                         <b>
                             Chỉ hiển thị khi đủ dữ liệu nguồn; tuyệt đối không
                             thay bằng 0
@@ -948,9 +949,7 @@ export function WorkloadPage() {
                                 <b>{formatLoadNumber(selectedTeacher.r)}</b>
                             </div>
                             <div>
-                                <small>
-                                    Hạn mức thực dạy Q = max(0, B − R)
-                                </small>
+                                <small>Hạn mức thực dạy (Q)</small>
                                 <b>{formatLoadNumber(selectedTeacher.q)}</b>
                             </div>
                             <div>
@@ -978,8 +977,9 @@ export function WorkloadPage() {
                                     )}
                                 </span>
                                 <div>
-                                    <strong>{check.br_code}</strong> (
-                                    {check.calculation_period})
+                                    <strong>
+                                        {validationRuleLabel(check.br_code)}
+                                    </strong>
                                     <div style={{ marginTop: 3 }}>
                                         {check.message}
                                     </div>
