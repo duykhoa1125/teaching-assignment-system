@@ -743,7 +743,7 @@ export function DemandsPage() {
                     if (!open) setCreateModal(null);
                 }}
                 title="Tạo nhu cầu giảng dạy"
-                description="Số tiết dương tối đa 999.99 và không chồng lấn khoảng ACTIVE cùng lớp, môn, thành phần."
+                description="Số tiết dương tối đa 999.99 và không chồng lấn khoảng đang hiệu lực cùng lớp, môn, thành phần."
                 busy={saveDemandMutation.isPending}
             >
                 {createModal ? (
@@ -766,7 +766,10 @@ export function DemandsPage() {
                             <option value="">Chọn lớp…</option>
                             {yearClasses.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                    {c.class_code} ({c.status})
+                                    {c.class_code}
+                                    {c.status !== 'ACTIVE'
+                                        ? ' (Tạm ngưng)'
+                                        : ''}
                                 </option>
                             ))}
                         </SelectField>
@@ -1029,7 +1032,14 @@ export function DemandsPage() {
                                 <table className="data-table">
                                     <thead>
                                         <tr>
-                                            <th>CHỌN</th>
+                                            <th
+                                                style={{
+                                                    textAlign: 'center',
+                                                    width: 64,
+                                                }}
+                                            >
+                                                CHỌN
+                                            </th>
                                             <th>LỚP HỌC</th>
                                             <th>TIẾT / TUẦN</th>
                                         </tr>
@@ -1044,7 +1054,11 @@ export function DemandsPage() {
                                             };
                                             return (
                                                 <tr key={cls.id}>
-                                                    <td>
+                                                    <td
+                                                        style={{
+                                                            textAlign: 'center',
+                                                        }}
+                                                    >
                                                         <input
                                                             type="checkbox"
                                                             aria-label={`Chọn lớp ${cls.class_code}`}
@@ -1075,10 +1089,16 @@ export function DemandsPage() {
                                                     <td>
                                                         <strong>
                                                             {cls.class_code}
-                                                        </strong>{' '}
-                                                        <span className="muted">
-                                                            ({cls.status})
-                                                        </span>
+                                                        </strong>
+                                                        {cls.status !==
+                                                        'ACTIVE' ? (
+                                                            <>
+                                                                {' '}
+                                                                <span className="muted">
+                                                                    (Tạm ngưng)
+                                                                </span>
+                                                            </>
+                                                        ) : null}
                                                     </td>
                                                     <td>
                                                         <input

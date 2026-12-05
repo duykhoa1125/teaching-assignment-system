@@ -127,13 +127,6 @@ export function Dialog({
                     }
                 >
                     <div>
-                        {variant === 'prototype' && (
-                            <div className="eyebrow">
-                                <span className="section-index">
-                                    TASS / WORKSPACE
-                                </span>
-                            </div>
-                        )}
                         <h2 id={`${id}-title`}>{title}</h2>
                         {description && (
                             <p id={`${id}-description`}>{description}</p>
