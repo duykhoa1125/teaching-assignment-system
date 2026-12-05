@@ -104,6 +104,9 @@ const SOLVER_STATUS_LABELS: Record<string, string> = {
     OPTIMAL: 'Tối ưu',
     FEASIBLE: 'Khả thi',
     UNKNOWN: 'Chưa xác định',
+    HEURISTIC: 'Thử nghiệm',
+    MOCK_HEURISTIC_COMPLETE: 'Hoàn tất (Thử nghiệm)',
+    VIOLATION: 'Có vi phạm',
 };
 
 export function formatSolverBadge(code: string | null | undefined): string {

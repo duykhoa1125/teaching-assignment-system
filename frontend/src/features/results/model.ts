@@ -52,6 +52,13 @@ export const SOLVER_STATUS_LABELS: Record<string, string> = {
     COMPLETED: 'Kết thúc chưa áp dụng',
     FAILED: 'Thất bại',
     CANCELLED: 'Đã hủy',
+    FEASIBLE: 'Khả thi',
+    OPTIMAL: 'Tối ưu',
+    UNKNOWN: 'Chưa xác định',
+    HEURISTIC: 'Thử nghiệm',
+    MOCK_HEURISTIC_COMPLETE: 'Hoàn tất (Thử nghiệm)',
+    VIOLATION: 'Có vi phạm',
+    NO_CANDIDATE: 'Chưa có nghiệm hợp lệ',
 };
 
 export const PLAN_STATUS_LABELS: Record<string, string> = {
@@ -225,7 +232,13 @@ export function interpretSolverRun(
     }
     return {
         tone: 'INSUFFICIENT_DATA',
-        badge: summary?.cp_sat_status ?? outcome ?? run.status,
+        badge:
+            SOLVER_STATUS_LABELS[
+                summary?.cp_sat_status ?? outcome ?? run.status
+            ] ??
+            summary?.cp_sat_status ??
+            outcome ??
+            run.status,
         title: 'Lượt chạy hoàn tất nhưng chưa áp dụng vào bản nháp',
         description:
             summary?.cp_sat_status === 'UNKNOWN'

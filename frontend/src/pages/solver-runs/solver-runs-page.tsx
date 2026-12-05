@@ -33,6 +33,7 @@ import {
     formatRunDuration,
     interpretSolverRun,
     isSolverRunActive,
+    validationStatusLabel,
 } from '@/features/results/model';
 import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
@@ -621,10 +622,6 @@ export function SolverRunsPage() {
 
                     {currentRun && activeInterpretation ? (
                         <section className="panel results-solver-panel">
-                            {currentRun.summary?.apply_outcome ===
-                                'APPLIED' && (
-                                <StateIllustration kind="success" />
-                            )}
                             <div className="results-solver-head">
                                 <div>
                                     <div className="eyebrow">
@@ -767,21 +764,40 @@ export function SolverRunsPage() {
                                     </div>
                                     <div className="results-config-item">
                                         <small>Tình trạng kết thúc</small>
-                                        <strong>
-                                            {currentRun.summary
+                                        <strong
+                                            className={`solver-status-label ${currentRun.summary?.termination_reason === 'MOCK_HEURISTIC_COMPLETE' ? 'solver-status-warning' : ''}`}
+                                        >
+                                            {(currentRun.summary
                                                 ?.termination_reason ??
-                                                currentRun.failure_code ??
-                                                currentRun.status}
+                                            currentRun.failure_code)
+                                                ? formatSolverBadge(
+                                                      currentRun.summary
+                                                          ?.termination_reason ??
+                                                          currentRun.failure_code,
+                                                  )
+                                                : formatSolverBadge(
+                                                      currentRun.status,
+                                                  )}
                                         </strong>
                                     </div>
                                     <div className="results-config-item">
                                         <small>Hậu kiểm sau áp dụng</small>
-                                        <strong>
+                                        <strong
+                                            className={`solver-status-label ${currentRun.summary?.post_validation_status === 'VIOLATION' ? 'solver-status-danger' : currentRun.summary?.post_validation_status === 'INSUFFICIENT_DATA' ? 'solver-status-warning' : ''}`}
+                                        >
                                             {currentRun.summary
-                                                ?.post_validation_status ??
-                                                (activeInterpretation.applied
-                                                    ? 'Đã đồng bộ'
-                                                    : 'Chưa áp dụng')}
+                                                ?.post_validation_status
+                                                ? currentRun.summary
+                                                      .post_validation_status ===
+                                                  'VIOLATION'
+                                                    ? 'Có vi phạm'
+                                                    : validationStatusLabel(
+                                                          currentRun.summary
+                                                              .post_validation_status,
+                                                      )
+                                                : activeInterpretation.applied
+                                                  ? 'Đã đồng bộ'
+                                                  : 'Chưa áp dụng'}
                                         </strong>
                                     </div>
                                 </div>
@@ -878,7 +894,7 @@ export function SolverRunsPage() {
                                             <th>TRẠNG THÁI</th>
                                             <th>KẾT QUẢ ÁP DỤNG</th>
                                             <th>MỤC TIÊU</th>
-                                            <th />
+                                            <th>THAO TÁC</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1016,21 +1032,24 @@ export function SolverRunsPage() {
                         );
                     })}
                 </div>
-                <pre className="mvp-json">
-                    {JSON.stringify(
-                        {
-                            optimization_config_id: selectedConfigId,
-                            rule_set_version_id: selectedRuleId,
-                            ...(config ?? {}),
-                        },
-                        null,
-                        2,
-                    )}
-                </pre>
+                <details className="solver-config-advanced">
+                    <summary>Xem cấu hình nâng cao</summary>
+                    <pre className="mvp-json">
+                        {JSON.stringify(
+                            {
+                                optimization_config_id: selectedConfigId,
+                                rule_set_version_id: selectedRuleId,
+                                ...(config ?? {}),
+                            },
+                            null,
+                            2,
+                        )}
+                    </pre>
+                </details>
                 <div className="modal-footer">
                     <button
                         type="button"
-                        className="btn primary"
+                        className="btn"
                         onClick={() => setConfigModalOpen(false)}
                     >
                         Đóng
@@ -1077,18 +1096,25 @@ export function SolverRunsPage() {
                             <div className="mvp-vector">
                                 {inspectedRun.summary.stages.map((s) => (
                                     <div key={s.name}>
-                                        <small>{s.name}</small>
+                                        <small>
+                                            {SOLVER_STAGE_META[s.name]
+                                                ?.shortLabel ?? s.name}
+                                        </small>
                                         <strong>
                                             {s.objective !== null
                                                 ? s.objective
                                                 : '—'}
                                         </strong>
                                         <p>
-                                            {s.status} · exact:{' '}
-                                            {String(s.exactOptimalityProven)}
+                                            {formatSolverBadge(s.status)} · Tối
+                                            ưu đã được chứng minh:{' '}
+                                            {s.exactOptimalityProven
+                                                ? 'Có'
+                                                : 'Chưa'}
                                             <br />
-                                            bound: {s.best_bound ?? '—'} ·{' '}
-                                            {formatRunDuration(s.elapsed_ms)}
+                                            Cận tốt nhất: {s.best_bound ??
+                                                '—'}{' '}
+                                            · {formatRunDuration(s.elapsed_ms)}
                                         </p>
                                     </div>
                                 ))}
@@ -1177,7 +1203,7 @@ export function SolverRunsPage() {
                         <div className="modal-footer">
                             <button
                                 type="button"
-                                className="btn primary"
+                                className="btn"
                                 onClick={() => setInspectedRunId(null)}
                             >
                                 Đóng

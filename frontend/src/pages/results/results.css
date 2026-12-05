@@ -140,6 +140,40 @@
     color: var(--ink);
 }
 
+.results-config-item .solver-status-label {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.results-config-item .solver-status-warning {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.results-config-item .solver-status-danger {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.solver-config-advanced {
+    margin-top: 16px;
+}
+
+.solver-config-advanced > summary {
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.solver-config-advanced[open] > summary {
+    margin-bottom: 12px;
+}
+
 .results-chart-card {
     margin-bottom: 22px;
 }
