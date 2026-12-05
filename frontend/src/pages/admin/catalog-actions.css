@@ -22,3 +22,13 @@
     display: inline-flex;
     color: var(--aqua);
 }
+
+@media (max-width: 760px) {
+    .tass-shell
+        .mvp-filter.catalog-subject-filters
+        > .catalog-subject-date-filter {
+        flex: 1 1 100%;
+        min-width: 100%;
+        width: 100%;
+    }
+}

@@ -800,7 +800,7 @@ export function AdminCatalogsPage() {
             </div>
 
             {tab === 'subjects' ? (
-                <div className="mvp-filter section-gap">
+                <div className="mvp-filter section-gap catalog-subject-filters">
                     <div className="input-wrap">
                         <Icon name="search" />
                         <input
@@ -814,15 +814,17 @@ export function AdminCatalogsPage() {
                             }}
                         />
                     </div>
-                    <DatePicker
-                        name="subject_as_of"
-                        label="Hiệu lực tại ngày"
-                        value={subjectAsOf}
-                        onChange={(nextValue) => {
-                            setSubjectAsOf(nextValue);
-                            setSubjectOffset(0);
-                        }}
-                    />
+                    <div className="catalog-subject-date-filter">
+                        <DatePicker
+                            name="subject_as_of"
+                            label="Hiệu lực tại ngày"
+                            value={subjectAsOf}
+                            onChange={(nextValue) => {
+                                setSubjectAsOf(nextValue);
+                                setSubjectOffset(0);
+                            }}
+                        />
+                    </div>
                     {subjectSearch || subjectAsOf ? (
                         <button
                             type="button"

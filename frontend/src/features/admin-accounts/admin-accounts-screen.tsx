@@ -286,7 +286,12 @@ export function AdminAccountsScreen() {
                 </section>
             ) : (
                 <section className="panel">
-                    <div className="table-scroll">
+                    <div
+                        className={`table-scroll ${styles.accountTableScroll}`}
+                        role="region"
+                        aria-label="Danh sách tài khoản. Cuộn ngang để xem trạng thái và thao tác."
+                        tabIndex={0}
+                    >
                         <table className="data-table mvp-table">
                             <thead>
                                 <tr>

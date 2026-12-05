@@ -229,6 +229,10 @@
     white-space: nowrap;
 }
 
+.accountTableScroll {
+    width: 100%;
+}
+
 .mvpForm {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -427,6 +431,15 @@
 }
 
 @media (max-width: 760px) {
+    .accountTableScroll {
+        box-shadow: inset -18px 0 14px -16px
+            color-mix(in oklch, var(--ink) 34%, transparent);
+    }
+
+    .accountTableScroll :global(.data-table) {
+        min-width: 790px;
+    }
+
     .accountIdentity > .accountAvatar:global(.avatar) {
         width: 34px;
         min-width: 34px;
