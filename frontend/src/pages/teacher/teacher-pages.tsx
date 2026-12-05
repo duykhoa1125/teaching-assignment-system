@@ -925,27 +925,29 @@ export function TeacherFeedbackPage() {
 
                 return (
                     <>
-                        <RolePageHeader
-                            title="Phản hồi của tôi"
-                            description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
-                            actions={
-                                open ? (
-                                    <button
-                                        type="button"
-                                        className="btn primary"
-                                        onClick={openComposeDialog}
-                                    >
-                                        <Icon name="plus" />
-                                        Gửi phản hồi
-                                    </button>
-                                ) : null
-                            }
-                        />
-                        <ReleaseVersionSelect
-                            data={data}
-                            releaseId={releaseId}
-                            onChange={setReleaseId}
-                        />
+                        <div className="page-control-row teacher-feedback-control-row">
+                            <RolePageHeader
+                                title="Phản hồi của tôi"
+                                description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
+                                actions={
+                                    open ? (
+                                        <button
+                                            type="button"
+                                            className="btn primary"
+                                            onClick={openComposeDialog}
+                                        >
+                                            <Icon name="plus" />
+                                            Gửi phản hồi
+                                        </button>
+                                    ) : null
+                                }
+                            />
+                            <ReleaseVersionSelect
+                                data={data}
+                                releaseId={releaseId}
+                                onChange={setReleaseId}
+                            />
+                        </div>
                         <div className={open ? 'banner' : 'banner amber'}>
                             <Icon name={open ? 'feedback' : 'clock'} />
                             <span>

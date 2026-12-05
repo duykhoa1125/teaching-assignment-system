@@ -1,3 +1,18 @@
+.tass-shell .teacher-feedback-control-row {
+    align-items: center;
+}
+
+.tass-shell .teacher-feedback-control-row .mvp-release-select {
+    margin-bottom: 0;
+}
+
+.tass-shell
+    .teacher-feedback-control-row:has(> .page-heading:empty):not(
+        :has(.mvp-release-select)
+    ) {
+    display: none;
+}
+
 .tass-shell .teacher-profile-semester-wrap {
     min-width: 0;
     max-width: 100%;
