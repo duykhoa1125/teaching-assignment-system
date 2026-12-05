@@ -1,0 +1,9 @@
+.tass-shell .audit-before {
+    background: var(--red-bg);
+    border-color: color-mix(in oklch, var(--red) 28%, var(--line));
+}
+
+.tass-shell .audit-after {
+    background: var(--aqua-soft);
+    border-color: color-mix(in oklch, var(--aqua) 28%, var(--line));
+}

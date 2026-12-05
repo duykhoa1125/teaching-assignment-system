@@ -224,7 +224,7 @@ export function AdminRulesPage() {
                                 <th>BIỂU THỨC / ĐỐI TƯỢNG</th>
                                 <th>NGUỒN / ĐIỀU KHOẢN</th>
                                 <th>PHIÊN BẢN / HIỆU LỰC</th>
-                                <th aria-label="Thao tác" />
+                                <th>THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody>

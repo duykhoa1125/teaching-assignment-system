@@ -498,7 +498,7 @@ export function AdminAccessPage() {
                     <h3>Phạm vi dữ liệu được cấp riêng</h3>
                     <p>
                         Không có đơn vị hoặc phạm vi thì chưa được mở dữ liệu
-                        nhà trường. Teacher luôn gắn với đúng hồ sơ cá nhân.
+                        nhà trường. Giáo viên luôn gắn với đúng hồ sơ cá nhân.
                     </p>
                 </section>
             </div>

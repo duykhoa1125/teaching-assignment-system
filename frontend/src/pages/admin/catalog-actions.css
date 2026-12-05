@@ -23,6 +23,11 @@
     color: var(--aqua);
 }
 
+.tass-shell .data-table td .catalog-level-code {
+    font-size: 13px;
+    font-weight: 600;
+}
+
 @media (max-width: 760px) {
     .tass-shell
         .mvp-filter.catalog-subject-filters

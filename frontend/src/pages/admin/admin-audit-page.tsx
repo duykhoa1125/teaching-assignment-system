@@ -2,6 +2,7 @@ import { DataTable } from '@/shared/ui/table';
 import { RefreshStatus } from '@/shared/ui/refresh-status';
 import { DatePicker } from '@/shared/ui/date-picker';
 import '@/pages/results/results.css';
+import './admin-audit.css';
 import './audit-filters.css';
 import { useState } from 'react';
 import { formatGovernanceDateTime } from '@/features/governance/model';
@@ -237,7 +238,7 @@ export function AdminAuditPage() {
                         <div className="mvp-grid">
                             <section>
                                 <h3>Trước thay đổi</h3>
-                                <pre className="mvp-json">
+                                <pre className="mvp-json audit-before">
                                     {JSON.stringify(
                                         selectedEntry.before,
                                         null,
@@ -247,7 +248,7 @@ export function AdminAuditPage() {
                             </section>
                             <section>
                                 <h3>Sau thay đổi</h3>
-                                <pre className="mvp-json">
+                                <pre className="mvp-json audit-after">
                                     {JSON.stringify(
                                         selectedEntry.after,
                                         null,
@@ -259,7 +260,7 @@ export function AdminAuditPage() {
                         <div className="modal-footer">
                             <button
                                 type="button"
-                                className="btn primary"
+                                className="btn"
                                 onClick={() => setSelectedEntry(null)}
                             >
                                 Đóng

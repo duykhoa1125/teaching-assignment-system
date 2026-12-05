@@ -693,7 +693,9 @@ export function AdminCatalogsPage() {
         {
             key: 'code',
             title: 'MÃ CẤP HỌC',
-            render: (row) => <strong>{row.level_code}</strong>,
+            render: (row) => (
+                <strong className="catalog-level-code">{row.level_code}</strong>
+            ),
         },
         {
             key: 'actions',
