@@ -15,6 +15,7 @@ import {
 import type { PlanSnapshot } from '@/features/governance/types';
 import {
     ActorIdentity,
+    PillBadge,
     RolePageHeader,
     RoleStateCard,
 } from '@/features/session/role-ui';
@@ -177,16 +178,28 @@ export function HistoryPage() {
                             <Icon name="assignment" />
                         </span>
                         <div className="grow">
-                            <strong>
-                                V{gov.version_no}/r{gov.revision_no} · Hiện hành
-                            </strong>
+                            <div
+                                className="flex"
+                                style={{ gap: 8, flexWrap: 'wrap' }}
+                            >
+                                <strong>
+                                    V{gov.version_no}/r{gov.revision_no}
+                                </strong>
+                                <PillBadge label="Hiện hành" dot />
+                            </div>
                             <p>
+                                {orderedSnapshots[0]
+                                    ? `${formatGovernanceDateTime(orderedSnapshots[0].at)} · `
+                                    : ''}
                                 {phaseDisplayLabels[gov.phase] ?? gov.phase} ·{' '}
                                 {gov.source_version_no !== null
                                     ? `Nguồn V${gov.source_version_no}`
                                     : 'Bản nháp đầu vào'}
                             </p>
                         </div>
+                        {orderedSnapshots[0] ? (
+                            <ActorIdentity actor={orderedSnapshots[0].by} />
+                        ) : null}
                         <Link className="btn small" to="/assignment">
                             Mở phương án
                         </Link>

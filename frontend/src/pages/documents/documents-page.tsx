@@ -256,8 +256,8 @@ export function DocumentsPage() {
                 ) : (
                     <div className="mvp-empty">
                         <StateIllustration kind="documents" />
-                        Chưa có tài liệu đã phát hành. PDF nháp không được ghi
-                        thành ExportRecord.
+                        Chưa có tài liệu đã phát hành. PDF nháp không được lưu
+                        vào danh sách phát hành chính thức.
                     </div>
                 )}
             </section>
@@ -265,9 +265,9 @@ export function DocumentsPage() {
             <div className="mvp-note">
                 <Icon name="shield" />
                 <span>
-                    Tệp cũ được tải từ đúng các byte đã lưu, không dựng lại bằng
-                    dữ liệu hiện hành. Dữ liệu nằm trên phiên trình duyệt; chưa
-                    thay kho lưu trữ máy chủ.
+                    Tài liệu đã phát hành được tải nguyên bản theo thời điểm
+                    lưu, không bị thay đổi theo dữ liệu mới. Dữ liệu nằm trên
+                    phiên trình duyệt; chưa thay kho lưu trữ máy chủ.
                 </span>
             </div>
 
@@ -320,10 +320,9 @@ export function DocumentsPage() {
                     <div className="mvp-note warning">
                         <Icon name="warning" />
                         <span>
-                            Phát hành chính thức yêu cầu{' '}
-                            <code>READY_TO_EXPORT</code>, mọi ý kiến đã xử lý và
-                            kiểm tra hiện hành đạt chuẩn tuần. Bản nháp chỉ dùng
-                            để rà soát.
+                            Phát hành chính thức yêu cầu trạng thái sẵn sàng
+                            phát hành, mọi ý kiến đã xử lý và kiểm tra hiện hành
+                            đạt chuẩn tuần. Bản nháp chỉ dùng để rà soát.
                         </span>
                     </div>
                 ) : null}
@@ -361,7 +360,7 @@ export function DocumentsPage() {
                     ) : (
                         <button
                             type="button"
-                            className="btn"
+                            className="btn primary"
                             disabled={exportBusy}
                             onClick={() => void handleGeneratePdf(true)}
                         >
