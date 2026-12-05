@@ -668,9 +668,11 @@ export function AppLayout() {
                 </header>
 
                 <main id="main-content" className="main" tabIndex={-1}>
-                    <PageHeadingTarget.Provider value={headingTarget}>
-                        <Outlet context={context} />
-                    </PageHeadingTarget.Provider>
+                    <div className="shell-page-body">
+                        <PageHeadingTarget.Provider value={headingTarget}>
+                            <Outlet context={context} />
+                        </PageHeadingTarget.Provider>
+                    </div>
                     <footer className="footer role-footer">
                         <span className="flex">
                             <i className="live-dot" />

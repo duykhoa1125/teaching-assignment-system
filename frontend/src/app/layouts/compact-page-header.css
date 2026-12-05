@@ -180,14 +180,25 @@
 }
 
 .tass-shell .main {
+    width: 100%;
+    max-width: 1840px;
+    margin: 0 auto;
+    box-sizing: border-box;
     flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     padding-top: 16px;
 }
 
+.tass-shell .shell-page-body {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    flex: 1 0 auto;
+}
+
 .tass-shell .role-footer {
-    margin-top: auto;
+    width: 100%;
 }
 
 .tass-shell .main .page-heading > div {
