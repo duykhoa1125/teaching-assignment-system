@@ -29,6 +29,7 @@ export function ShellSearch({
     return (
         <div className="modal-body">
             <div className="input-wrap">
+                <Icon name="search" />
                 <input
                     data-initial-focus
                     role="combobox"

@@ -59,13 +59,17 @@ export function AdminAuditPage() {
                 <div className="mvp-filter audit-filters">
                     <label className="audit-search">
                         Tìm nhật ký
-                        <input
-                            name="audit_search"
-                            aria-label="Tìm nhật ký"
-                            placeholder="Tìm người, hành động, đối tượng…"
-                            value={searchText}
-                            onChange={(e) => setSearchText(e.target.value)}
-                        />
+                        <div className="input-wrap">
+                            <Icon name="search" />
+                            <input
+                                name="audit_search"
+                                type="search"
+                                aria-label="Tìm nhật ký"
+                                placeholder="Tìm người, hành động, đối tượng…"
+                                value={searchText}
+                                onChange={(e) => setSearchText(e.target.value)}
+                            />
+                        </div>
                     </label>
                     <fieldset
                         className="audit-date-range"

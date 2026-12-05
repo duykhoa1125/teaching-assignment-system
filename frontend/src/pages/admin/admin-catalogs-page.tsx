@@ -797,16 +797,19 @@ export function AdminCatalogsPage() {
 
             {tab === 'subjects' ? (
                 <div className="mvp-filter section-gap">
-                    <input
-                        type="search"
-                        aria-label="Tìm môn học"
-                        placeholder="Tìm theo tên hoặc mã môn…"
-                        value={subjectSearch}
-                        onChange={(e) => {
-                            setSubjectSearch(e.target.value);
-                            setSubjectOffset(0);
-                        }}
-                    />
+                    <div className="input-wrap">
+                        <Icon name="search" />
+                        <input
+                            type="search"
+                            aria-label="Tìm môn học"
+                            placeholder="Tìm theo tên hoặc mã môn…"
+                            value={subjectSearch}
+                            onChange={(e) => {
+                                setSubjectSearch(e.target.value);
+                                setSubjectOffset(0);
+                            }}
+                        />
+                    </div>
                     <input
                         type="text"
                         aria-label="Lọc theo mã môn chính xác"

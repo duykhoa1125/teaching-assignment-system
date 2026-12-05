@@ -17,6 +17,19 @@
     max-width: 440px;
 }
 
+.tass-shell .input-wrap > .icon {
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tass-shell .mvp-filter > .input-wrap {
+    flex: 0 1 360px;
+    width: 360px;
+    max-width: 440px;
+    min-width: min(260px, 100%);
+}
+
 .tass-shell .toolbar .input-wrap {
     flex: 0 1 320px;
     width: 320px;
@@ -24,17 +37,21 @@
     max-width: 100%;
 }
 
+.tass-shell .mvp-filter > .input-wrap > input,
 .tass-shell .toolbar .input-wrap > input {
     width: 100%;
     min-width: 0;
     max-width: none;
+    padding-left: 35px;
 }
 
 @media (max-width: 700px) {
+    .tass-shell .mvp-filter > .input-wrap,
     .tass-shell .toolbar .input-wrap {
         flex: 1 1 100%;
         width: 100%;
         min-width: 0;
+        max-width: none;
     }
     .tass-shell
         .mvp-filter

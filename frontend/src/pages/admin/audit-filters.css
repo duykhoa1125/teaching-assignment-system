@@ -18,6 +18,14 @@
     flex: 0 1 320px;
 }
 
+.tass-shell .audit-filters .audit-search .input-wrap {
+    width: 100%;
+}
+
+.tass-shell .audit-filters .audit-search .input-wrap > input {
+    padding-left: 35px;
+}
+
 .tass-shell .audit-date-range {
     border: 0;
     padding: 0;
