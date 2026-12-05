@@ -356,6 +356,21 @@ export const VALIDATION_STATUS_LABELS: Record<string, string> = {
     INSUFFICIENT_DATA: 'Thiếu dữ liệu',
 };
 
+const VALIDATION_RULE_LABELS: Record<string, string> = {
+    SNAPSHOT_FRESHNESS: 'Độ mới của bản chụp nguồn',
+    REQUIRED_COVERAGE: 'Độ phủ phân công bắt buộc',
+    PREPARATION_READINESS: 'Mức sẵn sàng dữ liệu',
+    ELIGIBILITY_AND_PERIODS: 'Chuyên môn và hiệu lực hồ sơ',
+    WEEKLY_WORKLOAD_CAP: 'Giới hạn tải tuần',
+    ANNUAL_WORKLOAD: 'Tải cả năm',
+};
+
+export function validationRuleLabel(code: string): string {
+    return (
+        VALIDATION_RULE_LABELS[code.trim().toUpperCase()] ?? 'Quy tắc kiểm tra'
+    );
+}
+
 export function validationStatusLabel(status: ValidationStatus): string {
     return VALIDATION_STATUS_LABELS[status] ?? status;
 }

@@ -28,6 +28,7 @@ import {
     formatDateTimeShort,
     isReportReleasable,
     validationFindingRoute,
+    validationRuleLabel,
     validationStatusLabel,
 } from '@/features/results/model';
 import {
@@ -609,37 +610,28 @@ export function ChecksPage() {
                                                         className="mvp-check-result"
                                                     >
                                                         <div>
-                                                            <span className="mvp-code">
-                                                                {item.br_code}
-                                                            </span>
-                                                            <div
-                                                                style={{
-                                                                    marginTop: 4,
-                                                                }}
+                                                            <span
+                                                                className={`mvp-status ${item.result_status}`}
                                                             >
-                                                                <span
-                                                                    className={`mvp-status ${item.result_status}`}
-                                                                >
-                                                                    {validationStatusLabel(
-                                                                        item.result_status,
-                                                                    )}
-                                                                </span>
-                                                            </div>
+                                                                {validationStatusLabel(
+                                                                    item.result_status,
+                                                                )}
+                                                            </span>
                                                         </div>
                                                         <div>
                                                             <h3>
-                                                                {
-                                                                    item.subject_ref
-                                                                }{' '}
-                                                                ·{' '}
-                                                                {item.calculation_period ===
-                                                                'WEEKLY'
-                                                                    ? 'Theo tuần'
-                                                                    : item.calculation_period ===
-                                                                        'ANNUAL'
-                                                                      ? 'Theo năm'
-                                                                      : item.calculation_period}
+                                                                {validationRuleLabel(
+                                                                    item.br_code,
+                                                                )}
                                                             </h3>
+                                                            <span
+                                                                className="mvp-code"
+                                                                title={
+                                                                    item.br_code
+                                                                }
+                                                            >
+                                                                {item.br_code}
+                                                            </span>
                                                             <p>
                                                                 {item.message}
                                                             </p>
