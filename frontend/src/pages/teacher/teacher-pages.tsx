@@ -602,6 +602,7 @@ export function TeacherHomePage() {
 export function TeacherLoadPage() {
     const navigate = useNavigate();
     const [releaseId, setReleaseId] = useState<string | null>(null);
+    const [formulaHelpOpen, setFormulaHelpOpen] = useState(false);
 
     return (
         <TeacherPersonalGuard
@@ -620,8 +621,8 @@ export function TeacherLoadPage() {
                         string,
                         number,
                     ][] = [
-                        ['A', 'Số tiết được phân công', 0],
                         ['F', 'Tải cố định', teacher.fixed_periods],
+                        ['A', 'Số tiết được phân công', 0],
                         ['C', 'Công tác quy đổi', teacher.converted_periods],
                         ['R', 'Giảm trừ', teacher.reduction_periods],
                     ];
@@ -651,9 +652,6 @@ export function TeacherLoadPage() {
                                             {teacher.full_name} ·{' '}
                                             {teacher.department_name} ·{' '}
                                             {teacher.teacher_code}
-                                            {teacher.subjects.length > 0
-                                                ? ` · Môn dạy: ${teacher.subjects.join(' · ')}`
-                                                : ''}
                                         </p>
                                     </div>
                                     <PillBadge
@@ -758,18 +756,31 @@ export function TeacherLoadPage() {
                                 {breakdown.map(([letter, label, val]) => (
                                     <div key={letter}>
                                         <span>{letter}</span>
-                                        <strong>{formatPeriods(val)}</strong>
+                                        <strong>
+                                            {formatPeriods(val)} tiết
+                                        </strong>
                                         <small>{label}</small>
                                     </div>
                                 ))}
                             </div>
-                            <p className="personal-formula">
-                                T = F + A + C + R · W ={' '}
-                                {formatPeriods(teacher.working_periods)} · Q ={' '}
-                                {formatPeriods(teacher.quota_remaining)} · T − B
-                                = {teacher.delta > 0 ? '+' : ''}
-                                {formatPeriods(teacher.delta)}
-                            </p>
+                            <div className="personal-formula-row">
+                                <p className="personal-formula">
+                                    T = F + A + C + R · W ={' '}
+                                    {formatPeriods(teacher.working_periods)} · Q
+                                    = {formatPeriods(teacher.quota_remaining)} ·
+                                    T − B = {teacher.delta > 0 ? '+' : ''}
+                                    {formatPeriods(teacher.delta)}
+                                </p>
+                                <button
+                                    type="button"
+                                    className="personal-formula-help"
+                                    aria-label="Giải thích ký hiệu W, Q và B"
+                                    title="Giải thích ký hiệu W, Q và B"
+                                    onClick={() => setFormulaHelpOpen(true)}
+                                >
+                                    ?
+                                </button>
+                            </div>
                             {data.annual_warning ? (
                                 <div className="mvp-note warning">
                                     <Icon name="warning" />
@@ -802,6 +813,49 @@ export function TeacherLoadPage() {
                                 Xem phản hồi <Icon name="arrow" />
                             </button>
                         </div>
+                        <Dialog
+                            open={formulaHelpOpen}
+                            variant="prototype"
+                            onOpenChange={setFormulaHelpOpen}
+                            title="Cách đọc các chỉ số tải"
+                            description="Các ký hiệu dùng cùng đơn vị tiết trong một tuần."
+                        >
+                            <div className="detail-grid">
+                                <div>
+                                    <small>W · Tải đang đảm nhận</small>
+                                    <b>
+                                        Tổng tải trực tiếp trong tuần, gồm tải
+                                        cố định, gán trong đợt và công tác quy
+                                        đổi.
+                                    </b>
+                                </div>
+                                <div>
+                                    <small>
+                                        Q · Hạn mức còn có thể phân công
+                                    </small>
+                                    <b>
+                                        Phần định mức còn lại sau giảm trừ, tối
+                                        thiểu bằng 0 tiết.
+                                    </b>
+                                </div>
+                                <div>
+                                    <small>B · Định mức cơ sở</small>
+                                    <b>
+                                        Số tiết giảng dạy chuẩn theo hồ sơ của
+                                        bạn.
+                                    </b>
+                                </div>
+                            </div>
+                            <div className="modal-footer">
+                                <button
+                                    type="button"
+                                    className="btn primary"
+                                    onClick={() => setFormulaHelpOpen(false)}
+                                >
+                                    Đã hiểu
+                                </button>
+                            </div>
+                        </Dialog>
                     </>
                 );
             }}
