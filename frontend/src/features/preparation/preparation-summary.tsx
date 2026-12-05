@@ -1,4 +1,5 @@
 import { Select } from '@/shared/ui/select';
+import { formatRoundStatusLabel } from '@/features/catalogs/model';
 import { PillBadge, RolePageHeader } from '@/features/session/role-ui';
 import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
@@ -53,7 +54,7 @@ export function PreparationSummary({ data }: { data: PreparationData }) {
                 >
                     {rounds.map((r) => (
                         <option key={r.id} value={r.id}>
-                            {r.round_code} ({r.status})
+                            {r.round_code} ({formatRoundStatusLabel(r.status)})
                         </option>
                     ))}
                 </Select>

@@ -1,4 +1,21 @@
 /* Keep the original modal footer flush when a feature form owns its buttons. */
+.fe05-page .mvp-kpis {
+    margin: 12px 0;
+    gap: 10px;
+}
+.fe05-page .mvp-kpi {
+    padding: 13px 16px;
+}
+.fe05-page .mvp-kpi > strong {
+    font-size: 24px;
+    margin: 4px 0 2px;
+}
+.fe05-page .mvp-stepper {
+    margin: 12px 0 16px;
+}
+.fe05-page .mvp-stepper button {
+    padding: 10px 12px;
+}
 .tass-shell .prototype-dialog .modal-body .modal-footer {
     margin: 20px -27px -25px;
 }

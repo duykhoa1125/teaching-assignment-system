@@ -103,7 +103,11 @@ export function RequiredComponentsStep({
                 return (
                     <div
                         className="mvp-actions"
-                        style={{ justifyContent: 'flex-end' }}
+                        style={{
+                            justifyContent: 'flex-end',
+                            flexWrap: 'nowrap',
+                            gap: 6,
+                        }}
                     >
                         {app && !app.components_confirmed_at ? (
                             <button
@@ -116,7 +120,9 @@ export function RequiredComponentsStep({
                         ) : null}
                         <button
                             type="button"
-                            className="btn small"
+                            className="icon-btn"
+                            title="Sửa"
+                            aria-label={`Sửa ${DEMAND_TYPE_LABELS[row.demand_type]} #${row.id}`}
                             onClick={() =>
                                 setComponentModal({
                                     editing: row,
@@ -138,11 +144,12 @@ export function RequiredComponentsStep({
                             }
                         >
                             <Icon name="edit" />
-                            Sửa
                         </button>
                         <button
                             type="button"
-                            className="btn small danger"
+                            className="icon-btn"
+                            title="Xóa"
+                            aria-label={`Xóa ${DEMAND_TYPE_LABELS[row.demand_type]} #${row.id}`}
                             onClick={() =>
                                 setDeleteTarget({
                                     kind: 'component',
@@ -151,7 +158,7 @@ export function RequiredComponentsStep({
                                 })
                             }
                         >
-                            Xóa
+                            <Icon name="trash" />
                         </button>
                     </div>
                 );
@@ -215,7 +222,7 @@ export function RequiredComponentsStep({
                         value={componentAppFilter}
                         onChange={(e) => setComponentAppFilter(e.target.value)}
                     >
-                        <option value="">Tất cả cặp lớp–môn áp dụng</option>
+                        <option value="">Tất cả lớp–môn</option>
                         {applicableApps.map((app) => (
                             <option key={app.id} value={app.id}>
                                 {formatAppLabel(app)}

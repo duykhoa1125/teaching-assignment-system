@@ -1,7 +1,12 @@
 import { Link } from 'react-router';
 import { formatValidationStatus } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
-import { badgeStatusForIssue, resolveIssueTarget } from './model';
+import {
+    badgeStatusForIssue,
+    formatReadinessCopy,
+    formatReadinessIssueCode,
+    resolveIssueTarget,
+} from './model';
 import type { ReadinessIssue as Issue } from './types';
 import { roundPath } from './round-navigation';
 
@@ -19,15 +24,17 @@ export function ReadinessIssue({
     return (
         <article className="mvp-check-result">
             <div>
-                <code className="mvp-code">{issue.code}</code>
+                <span className="mvp-code" title={issue.code}>
+                    {formatReadinessIssueCode(issue.code)}
+                </span>
                 <br />
                 <span className={`mvp-status ${badge}`}>
                     {formatValidationStatus(badge)}
                 </span>
             </div>
             <div>
-                <h3>{issue.message}</h3>
-                <p>{issue.suggestion}</p>
+                <h3>{formatReadinessCopy(issue.message)}</h3>
+                <p>{formatReadinessCopy(issue.suggestion)}</p>
             </div>
             <Link
                 to={

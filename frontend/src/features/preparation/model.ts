@@ -1,3 +1,4 @@
+import { formatDate } from '../../shared/ui/format.ts';
 import { isValidIsoDate } from '../catalogs/model.ts';
 import type {
     ApplicabilityStatus,
@@ -404,6 +405,34 @@ export function buildReadinessQuery(
 
 export type PrototypeIssueBadge =
     'PASS' | 'VIOLATION' | 'LOCK_CONFLICT' | 'INSUFFICIENT_DATA' | 'PARTIAL';
+
+const ISSUE_CODE_LABELS: Record<string, string> = {
+    REQUIRED_COMPONENT_DEMAND_MISSING: 'Thiếu nhu cầu bắt buộc',
+    ROUND_SCOPE_UNCONFIRMED: 'Phạm vi đợt chưa xác nhận',
+    SCOPE_UNCONFIRMED: 'Phạm vi chưa xác nhận',
+    APPLICABILITY_UNDETERMINED: 'Chưa phân loại lớp–môn',
+    COMPONENTS_UNCONFIRMED: 'Tập bắt buộc chưa chốt',
+    CONFIGURATION_SELECTION_REQUIRED: 'Chưa chọn cấu hình',
+    PLAN_ROW_UNASSIGNED: 'Thành phần chưa phân công',
+    HARD_CAP_EXCEEDED: 'Vượt trần tiết/tuần',
+    LOCK_CONFLICT: 'Xung đột khóa phân công',
+};
+
+export function formatReadinessIssueCode(code: string): string {
+    const normalized = code.trim().toUpperCase();
+    return ISSUE_CODE_LABELS[normalized] ?? normalized.replace(/_/g, ' ');
+}
+
+export function formatReadinessCopy(text: string): string {
+    if (!text) return text;
+    return text
+        .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => formatDate(iso, iso))
+        .replace(/\bSTANDARD\b/g, 'Chính khóa')
+        .replace(/\bACTIVE\b/g, 'Đang hoạt động')
+        .replace(/\bINACTIVE\b/g, 'Ngưng hoạt động')
+        .replace(/\bDRAFT\b/g, 'Bản nháp')
+        .replace(/\bsolver\b/gi, 'đề xuất tự động');
+}
 
 export function badgeStatusForIssue(
     issue: ReadinessIssue,
