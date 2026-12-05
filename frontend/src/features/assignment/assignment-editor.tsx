@@ -9,6 +9,7 @@ import {
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { Drawer } from '@/shared/ui/drawer';
+import { formatDateRange } from '@/shared/ui/format';
 import {
     DEMAND_TYPE_LABELS,
     formatPeriods,
@@ -409,7 +410,7 @@ export function AssignmentEditor({
                 </div>
                 <div>
                     <small>Hiệu lực</small>
-                    {row.valid_from} → {row.valid_to}
+                    {formatDateRange(row.valid_from, row.valid_to, '—')}
                 </div>
                 <div>
                     <small>Lý do khóa</small>

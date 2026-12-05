@@ -447,7 +447,7 @@ function Workspace({
                 <RolePageHeader
                     roundLabel={round.round_code}
                     contextLabel={workspaceQuery.data?.context_label}
-                    title="Phân công giảng dạy"
+                    title="Phân công"
                     description="Kết nối đúng chuyên môn với từng nhu cầu của nhà trường."
                     actions={
                         <>

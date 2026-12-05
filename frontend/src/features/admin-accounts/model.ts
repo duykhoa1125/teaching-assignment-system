@@ -81,7 +81,7 @@ export function validateScopesForm(
             !ISO_DATE_PATTERN.test(scope.valid_from) ||
             !ISO_DATE_PATTERN.test(scope.valid_to)
         ) {
-            return `${rowLabel}: ngày hiệu lực phải có định dạng YYYY-MM-DD.`;
+            return `${rowLabel}: ngày hiệu lực không hợp lệ (DD/MM/YYYY).`;
         }
         if (scope.valid_from > scope.valid_to) {
             return `${rowLabel}: ngày bắt đầu không được lớn hơn ngày kết thúc.`;

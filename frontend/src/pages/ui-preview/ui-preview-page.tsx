@@ -78,7 +78,10 @@ export function UiPreviewPage() {
     const rows = examples.slice(offset, offset + 2);
     return (
         <>
-            <PageHeadingContent>
+            <PageHeadingContent
+                pageTitle="Thư viện giao diện"
+                description="Các thành phần dùng chung của TASS. Trang này không xuất hiện trong bản triển khai API."
+            >
                 <div className="page-heading">
                     <p className="eyebrow">DÀNH CHO PHÁT TRIỂN</p>
                     <h1>Thư viện giao diện</h1>

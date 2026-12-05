@@ -13,6 +13,7 @@ import type {
     TeacherRecordKind,
     TeacherRecordTarget,
 } from '@/features/teachers/types';
+import { formatDate, formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
 import styles from './teacher-profile-sections.module.css';
@@ -239,8 +240,11 @@ export function TeacherProfileSections({
                                         {departmentLabel(item.department_id)}
                                     </strong>
                                     <span className={styles.itemMeta}>
-                                        {item.valid_from} →{' '}
-                                        {item.valid_to ?? 'Không xác định'}
+                                        {formatDateRange(
+                                            item.valid_from,
+                                            item.valid_to,
+                                            'Không xác định',
+                                        )}
                                     </span>
                                 </div>
                                 <div className={styles.itemActionsWrap}>
@@ -310,8 +314,11 @@ export function TeacherProfileSections({
                                         {levelName(item.education_level_id)}
                                     </strong>
                                     <span className={styles.itemMeta}>
-                                        {item.valid_from} →{' '}
-                                        {item.valid_to ?? 'Không giới hạn'}
+                                        {formatDateRange(
+                                            item.valid_from,
+                                            item.valid_to,
+                                            'Không giới hạn',
+                                        )}
                                         {item.evidence_ref
                                             ? ` · Minh chứng: ${item.evidence_ref}`
                                             : ''}
@@ -388,7 +395,7 @@ export function TeacherProfileSections({
                                             ? `${item.years_of_experience} năm kinh nghiệm`
                                             : 'Chưa ghi số năm'}
                                         {item.as_of_date
-                                            ? ` · Tính đến ${item.as_of_date}`
+                                            ? ` · Tính đến ${formatDate(item.as_of_date)}`
                                             : ''}
                                         {item.evidence_ref
                                             ? ` · Minh chứng: ${item.evidence_ref}`
@@ -467,8 +474,12 @@ export function TeacherProfileSections({
                                         <span className={styles.itemMeta}>
                                             {item.position_code ??
                                                 'Định mức chuẩn'}{' '}
-                                            · {item.valid_from} →{' '}
-                                            {item.valid_to ?? 'Cuối kỳ'}
+                                            ·{' '}
+                                            {formatDateRange(
+                                                item.valid_from,
+                                                item.valid_to,
+                                                'Cuối kỳ',
+                                            )}
                                             {rule ? ` · ${rule}` : ''}
                                             {item.profile_ref
                                                 ? ` · ${item.profile_ref}`
@@ -548,8 +559,12 @@ export function TeacherProfileSections({
                                         <span className={styles.itemMeta}>
                                             {item.scope_description ??
                                                 className(item.class_id)}{' '}
-                                            · {item.valid_from} →{' '}
-                                            {item.valid_to ?? 'Cuối kỳ'}
+                                            ·{' '}
+                                            {formatDateRange(
+                                                item.valid_from,
+                                                item.valid_to,
+                                                'Cuối kỳ',
+                                            )}
                                             {rule ? ` · ${rule}` : ''}
                                         </span>
                                     </div>
@@ -610,8 +625,12 @@ export function TeacherProfileSections({
                                         {className(item.class_id)}
                                     </strong>
                                     <span className={styles.itemMeta}>
-                                        {item.taught_from} → {item.taught_to} ·{' '}
-                                        {item.source_kind}
+                                        {formatDateRange(
+                                            item.taught_from,
+                                            item.taught_to,
+                                            '—',
+                                        )}{' '}
+                                        · {item.source_kind}
                                     </span>
                                 </div>
                                 <PillBadge

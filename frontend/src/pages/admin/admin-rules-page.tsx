@@ -10,6 +10,9 @@ import { RolePageHeader, RoleStateCard } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
+import { Select } from '@/shared/ui/select';
+import { formatDateRange } from '@/shared/ui/format';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { Icon } from '@/shared/ui/icon';
@@ -22,6 +25,8 @@ export function AdminRulesPage() {
     const rulesQuery = useRulesQuery(canManageRules);
     const saveMutation = useSaveRuleMutation();
 
+    const [searchQuery, setSearchQuery] = useState('');
+    const [versionFilter, setVersionFilter] = useState('');
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [code, setCode] = useState('');
@@ -40,7 +45,7 @@ export function AdminRulesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi phép tính có một căn cứ."
+                    title="Bộ quy tắc"
                     description="Quy tắc minh họa, phiên bản, đối tượng và hiệu lực."
                 />
                 <Stage2Placeholder
@@ -56,7 +61,7 @@ export function AdminRulesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi phép tính có một căn cứ."
+                    title="Bộ quy tắc"
                     description="Quy tắc minh họa, phiên bản, đối tượng và hiệu lực."
                 />
                 <section className="panel">
@@ -74,7 +79,7 @@ export function AdminRulesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi phép tính có một căn cứ."
+                    title="Bộ quy tắc"
                     description="Quy tắc minh họa, phiên bản, đối tượng và hiệu lực."
                 />
                 <section className="panel">
@@ -98,6 +103,17 @@ export function AdminRulesPage() {
     }
 
     const rules = rulesQuery.data;
+    const versionOptions = Array.from(
+        new Set(rules.map((item) => item.version).filter(Boolean)),
+    );
+    const needle = searchQuery.trim().toLocaleLowerCase('vi');
+    const filteredRules = rules.filter((item) => {
+        if (versionFilter && item.version !== versionFilter) return false;
+        if (!needle) return true;
+        return `${item.code} ${item.name} ${item.expression} ${item.audience} ${item.source} ${item.clause} ${item.version}`
+            .toLocaleLowerCase('vi')
+            .includes(needle);
+    });
 
     function openForm(rule?: RuleRecord) {
         setFormError(null);
@@ -150,19 +166,54 @@ export function AdminRulesPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Mỗi phép tính có một căn cứ."
+                title="Bộ quy tắc"
                 description="Quy tắc minh họa, phiên bản, đối tượng và hiệu lực."
-                actions={
+            />
+
+            <div className="mvp-filter section-gap">
+                <div className="input-wrap">
+                    <Icon name="search" />
+                    <input
+                        type="search"
+                        aria-label="Tìm quy tắc"
+                        placeholder="Tìm theo mã, tên, biểu thức hoặc nguồn…"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+                <Select
+                    aria-label="Lọc theo phiên bản"
+                    value={versionFilter}
+                    onChange={(e) => setVersionFilter(e.target.value)}
+                >
+                    <option value="">Tất cả phiên bản</option>
+                    {versionOptions.map((item) => (
+                        <option key={item} value={item}>
+                            {item}
+                        </option>
+                    ))}
+                </Select>
+                {searchQuery || versionFilter ? (
                     <button
                         type="button"
-                        className="btn primary"
-                        onClick={() => openForm()}
+                        className="btn small"
+                        onClick={() => {
+                            setSearchQuery('');
+                            setVersionFilter('');
+                        }}
                     >
-                        <Icon name="plus" />
-                        Thêm quy tắc
+                        Xóa bộ lọc
                     </button>
-                }
-            />
+                ) : null}
+                <button
+                    type="button"
+                    className="btn primary filter-trailing-action"
+                    onClick={() => openForm()}
+                >
+                    <Icon name="plus" />
+                    Thêm quy tắc
+                </button>
+            </div>
 
             <section className="panel">
                 <div className="table-scroll">
@@ -177,39 +228,51 @@ export function AdminRulesPage() {
                             </tr>
                         </thead>
                         <tbody>
-                            {rules.map((item) => (
-                                <tr key={item.id}>
-                                    <td>
-                                        {item.code}
-                                        <small>{item.name}</small>
-                                    </td>
-                                    <td>
-                                        {item.expression}
-                                        <small>{item.audience}</small>
-                                    </td>
-                                    <td>
-                                        {item.source}
-                                        <small>{item.clause}</small>
-                                    </td>
-                                    <td>
-                                        {item.version}
-                                        <small>
-                                            {item.from} → {item.to}
-                                        </small>
-                                    </td>
-                                    <td>
-                                        <button
-                                            type="button"
-                                            className="icon-btn"
-                                            title="Chỉnh sửa"
-                                            aria-label={`Chỉnh sửa ${item.code}`}
-                                            onClick={() => openForm(item)}
-                                        >
-                                            <Icon name="edit" />
-                                        </button>
+                            {filteredRules.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5} className="muted">
+                                        Không có quy tắc khớp bộ lọc hiện tại.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                filteredRules.map((item) => (
+                                    <tr key={item.id}>
+                                        <td>
+                                            {item.code}
+                                            <small>{item.name}</small>
+                                        </td>
+                                        <td>
+                                            {item.expression}
+                                            <small>{item.audience}</small>
+                                        </td>
+                                        <td>
+                                            {item.source}
+                                            <small>{item.clause}</small>
+                                        </td>
+                                        <td>
+                                            {item.version}
+                                            <small>
+                                                {formatDateRange(
+                                                    item.from,
+                                                    item.to,
+                                                    '—',
+                                                )}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="icon-btn"
+                                                title="Chỉnh sửa"
+                                                aria-label={`Chỉnh sửa ${item.code}`}
+                                                onClick={() => openForm(item)}
+                                            >
+                                                <Icon name="edit" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -296,18 +359,20 @@ export function AdminRulesPage() {
                     </label>
                     <label className="field">
                         Từ ngày
-                        <input
-                            type="date"
+                        <DatePicker
+                            name="rule_from"
+                            label="Từ ngày"
                             value={from}
-                            onChange={(e) => setFrom(e.target.value)}
+                            onChange={setFrom}
                         />
                     </label>
                     <label className="field">
                         Đến ngày
-                        <input
-                            type="date"
+                        <DatePicker
+                            name="rule_to"
+                            label="Đến ngày"
                             value={to}
-                            onChange={(e) => setTo(e.target.value)}
+                            onChange={setTo}
                         />
                     </label>
                     {formError ? (

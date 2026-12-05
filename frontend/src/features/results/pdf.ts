@@ -1,3 +1,4 @@
+import { formatDateRange, formatDateTime } from '../../shared/ui/format.ts';
 import { DEMAND_TYPE_LABELS, formatPeriods } from '../preparation/model.ts';
 import type { PlanSnapshot } from '../governance/types.ts';
 
@@ -147,11 +148,10 @@ export async function renderSnapshotPdfBytes(
     }
     addBlock([
         line('Phân công giảng dạy', 38),
-        line(`${snapshot.interval.from} → ${snapshot.interval.to}`),
         line(
-            `Người lập: ${snapshot.by} · ${new Date(snapshot.at).toLocaleString('vi-VN')}`,
-            18,
+            formatDateRange(snapshot.interval.from, snapshot.interval.to, '—'),
         ),
+        line(`Người lập: ${snapshot.by} · ${formatDateTime(snapshot.at)}`, 18),
     ]);
     if (snapshot.annual_warning) {
         addBlock([

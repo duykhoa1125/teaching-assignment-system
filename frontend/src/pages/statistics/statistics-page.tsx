@@ -316,7 +316,7 @@ export function StatisticsPage() {
                 <RolePageHeader
                     roundLabel={activeRound.round_code}
                     contextLabel={`V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`}
-                    title="Thấy rõ đội ngũ. Hiểu đủ nhu cầu."
+                    title="Thống kê"
                     description="Tổng hợp theo môn, khối hoặc lớp và truy về các cặp còn thiếu."
                     actions={
                         <div className="mvp-actions">

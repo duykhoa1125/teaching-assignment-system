@@ -99,6 +99,9 @@ export type AdminOverviewResponse = {
         departments_count: number;
         classes_count: number;
         periods_count: number;
+        rules_count: number;
+        sources_count: number;
+        aliases_count: number;
     };
     role_counts: Record<AuthRole, number>;
     recent_audit: AdminAuditPreview[];

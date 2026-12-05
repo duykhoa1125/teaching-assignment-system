@@ -165,10 +165,10 @@ export function validateDemandForm(input: {
         errors.status = 'Trạng thái nhu cầu phải là ACTIVE hoặc INACTIVE.';
     }
     if (!isValidIsoDate(input.valid_from)) {
-        errors.valid_from = 'Ngày bắt đầu phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_from = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     }
     if (!isValidIsoDate(input.valid_to)) {
-        errors.valid_to = 'Ngày kết thúc phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_to = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     } else if (
         isValidIsoDate(input.valid_from) &&
         input.valid_to.trim() < input.valid_from.trim()
@@ -244,7 +244,7 @@ export function validateBatchDemands(params: {
     }
     if (!isValidIsoDate(params.validFrom) || !isValidIsoDate(params.validTo)) {
         return {
-            formError: 'Khoảng hiệu lực phải đúng định dạng YYYY-MM-DD.',
+            formError: 'Khoảng hiệu lực không hợp lệ (DD/MM/YYYY).',
             preview: [],
         };
     }
@@ -368,9 +368,9 @@ export function validateRequiredComponentForm(input: {
         errors.demand_type = 'Loại thành phần không hợp lệ.';
     }
     if (!isValidIsoDate(input.valid_from))
-        errors.valid_from = 'Ngày bắt đầu phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_from = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     if (!isValidIsoDate(input.valid_to))
-        errors.valid_to = 'Ngày kết thúc phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_to = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     else if (
         isValidIsoDate(input.valid_from) &&
         input.valid_to.trim() < input.valid_from.trim()

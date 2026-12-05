@@ -37,6 +37,7 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
 
@@ -212,7 +213,7 @@ export function ChecksPage() {
                             ? `V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`
                             : undefined
                     }
-                    title="Kiểm tra có căn cứ. Quyết định rõ ràng."
+                    title="Trung tâm kiểm tra"
                     description="Kết quả gắn với phiên bản, revision, snapshot nguồn và bộ quy tắc đang chọn."
                     actions={
                         <div className="mvp-actions">
@@ -485,7 +486,7 @@ export function ChecksPage() {
                                                 </i>
                                             </span>
                                             <strong>{passFindings}</strong>
-                                            <small>PASS</small>
+                                            <small>Quy tắc đạt</small>
                                         </div>
                                         <div
                                             className={`mvp-kpi ${violationFindings > 0 ? 'kpi-clay' : 'kpi-sage'}`}
@@ -497,7 +498,7 @@ export function ChecksPage() {
                                                 </i>
                                             </span>
                                             <strong>{violationFindings}</strong>
-                                            <small>VIOLATION</small>
+                                            <small>Cần xử lý</small>
                                         </div>
                                         <div
                                             className={`mvp-kpi ${insufficientFindings > 0 ? 'kpi-brass' : ''}`}
@@ -511,7 +512,7 @@ export function ChecksPage() {
                                             <strong>
                                                 {insufficientFindings}
                                             </strong>
-                                            <small>INSUFFICIENT_DATA</small>
+                                            <small>Chưa đủ cơ sở</small>
                                         </div>
                                         <div className="mvp-kpi">
                                             <span className="mvp-kpi-label">
@@ -802,8 +803,13 @@ export function ChecksPage() {
                                         className="muted"
                                         style={{ fontSize: 12, marginTop: 3 }}
                                     >
-                                        Hiệu lực {readiness.starts_on} →{' '}
-                                        {readiness.ends_on} ·{' '}
+                                        Hiệu lực{' '}
+                                        {formatDateRange(
+                                            readiness.starts_on,
+                                            readiness.ends_on,
+                                            '—',
+                                        )}{' '}
+                                        ·{' '}
                                         {readiness.preflight_only
                                             ? 'Chỉ kiểm tra dữ liệu nguồn'
                                             : 'Đã kiểm tra đủ dữ liệu tối ưu'}

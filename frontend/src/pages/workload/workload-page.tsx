@@ -27,6 +27,7 @@ import { ApiError } from '@/shared/api/http';
 import { Dialog } from '@/shared/ui/dialog';
 import { Drawer } from '@/shared/ui/drawer';
 import { Icon } from '@/shared/ui/icon';
+import { formatValidationStatus } from '@/shared/ui/format';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import '../results/results.css';
 
@@ -206,7 +207,7 @@ export function WorkloadPage() {
                 <RolePageHeader
                     roundLabel={activeRound.round_code}
                     contextLabel={`V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`}
-                    title="Mỗi thành phần tải, một nguồn rõ ràng."
+                    title="Tải & định mức"
                     description="Đối chiếu T = F + A + C + R, W = F + A + C, Q = max(0, B − R) trên đúng snapshot hiệu lực."
                     actions={
                         <div className="mvp-actions">
@@ -748,8 +749,10 @@ export function WorkloadPage() {
                                                     'INSUFFICIENT_DATA'
                                                 }`}
                                             >
-                                                {cap.status ??
-                                                    'INSUFFICIENT_DATA'}
+                                                {formatValidationStatus(
+                                                    cap.status ??
+                                                        'INSUFFICIENT_DATA',
+                                                )}
                                             </span>
                                         </td>
                                         <td className="mvp-source-cell">
@@ -913,7 +916,9 @@ export function WorkloadPage() {
                                 <span
                                     className={`mvp-status ${check.result_status}`}
                                 >
-                                    {check.result_status}
+                                    {formatValidationStatus(
+                                        check.result_status,
+                                    )}
                                 </span>
                                 <div>
                                     <strong>{check.br_code}</strong> (

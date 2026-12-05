@@ -1,15 +1,41 @@
 import { useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-
+import { Icon } from './icon';
 import { PageHeadingTarget } from './page-heading-context';
 
-/** Keep page-owned titles reactive while presenting them in the shell header. */
-export function PageHeadingContent({ children }: { children: ReactNode }) {
+/** Show page heading inline standalone, or project its guidance into a compact (?) tooltip in the header. */
+export function PageHeadingContent({
+    pageTitle,
+    description,
+    children,
+}: {
+    pageTitle?: string;
+    description?: string;
+    children?: ReactNode;
+}) {
     const target = useContext(PageHeadingTarget);
-    return target
-        ? createPortal(
-              <div className="header-page-copy">{children}</div>,
-              target,
-          )
-        : children;
+    if (!target) {
+        return children ?? null;
+    }
+
+    const guidance = description?.trim();
+    if (!guidance) {
+        return null;
+    }
+
+    return createPortal(
+        <button
+            type="button"
+            className="header-help-btn"
+            title={guidance}
+            aria-label={
+                pageTitle
+                    ? `Hướng dẫn trang ${pageTitle}: ${guidance}`
+                    : `Hướng dẫn trang: ${guidance}`
+            }
+        >
+            <Icon name="help" size={16} />
+        </button>,
+        target,
+    );
 }

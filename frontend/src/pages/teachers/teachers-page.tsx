@@ -4,7 +4,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeadingContent } from '@/shared/ui/page-heading-content';
 import '@/pages/admin/catalog-actions.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router';
+import { useLocation, useOutletContext } from 'react-router';
 import { useSession } from '@/features/session/use-session';
 import {
     buildTeacherListFilters,
@@ -18,6 +18,7 @@ import {
 } from '@/features/teachers/queries';
 import type { School, Teacher } from '@/features/teachers/types';
 import type { WorkspacePreview } from '@/features/workspace/types';
+import { formatSchoolStatus } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
@@ -29,7 +30,10 @@ import styles from './teachers-page.module.css';
 type OutletWorkspaceContext = WorkspacePreview['contexts'][number] | undefined;
 
 export function TeachersPage() {
+    const { pathname } = useLocation();
     const outletContext = useOutletContext<OutletWorkspaceContext>();
+    const pageTitleLabel =
+        pathname === '/admin/teachers' ? 'Hồ sơ giáo viên' : 'Hồ sơ & năng lực';
     const { isMockMode, account, role, activeContext } = useSession();
     const notify = useToast();
 
@@ -46,9 +50,7 @@ export function TeachersPage() {
         sessionSchoolId,
     );
     const [nameInput, setNameInput] = useState('');
-    const [codeInput, setCodeInput] = useState('');
     const [debouncedQ, setDebouncedQ] = useState('');
-    const [debouncedCode, setDebouncedCode] = useState('');
     const [offset, setOffset] = useState(0);
 
     const [formState, setFormState] = useState<{
@@ -65,15 +67,13 @@ export function TeachersPage() {
     const addButtonRef = useRef<HTMLButtonElement | null>(null);
     const schoolFilterId = useId();
     const nameFilterId = useId();
-    const codeFilterId = useId();
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
             setDebouncedQ(nameInput);
-            setDebouncedCode(codeInput);
         }, 220);
         return () => window.clearTimeout(timer);
-    }, [nameInput, codeInput]);
+    }, [nameInput]);
 
     function restoreDrawerTriggerIfNeeded(shouldRestore?: boolean) {
         if (!shouldRestore) return;
@@ -89,11 +89,10 @@ export function TeachersPage() {
             buildTeacherListFilters({
                 schoolId: sessionSchoolId ?? schoolFilter,
                 q: debouncedQ,
-                teacherCode: debouncedCode,
                 offset,
                 pageSize: TEACHERS_PAGE_SIZE,
             }),
-        [sessionSchoolId, schoolFilter, debouncedQ, debouncedCode, offset],
+        [sessionSchoolId, schoolFilter, debouncedQ, offset],
     );
 
     const schoolsQuery = useSchoolsQuery();
@@ -117,15 +116,12 @@ export function TeachersPage() {
 
     const hasActiveFilter =
         (sessionSchoolId === undefined && schoolFilter !== undefined) ||
-        nameInput.trim() !== '' ||
-        codeInput.trim() !== '';
+        nameInput.trim() !== '';
 
     function clearAllFilters() {
         setSchoolFilter(sessionSchoolId);
         setNameInput('');
-        setCodeInput('');
         setDebouncedQ('');
-        setDebouncedCode('');
         setOffset(0);
     }
 
@@ -138,7 +134,10 @@ export function TeachersPage() {
     return (
         <div className={styles.teachersRoot}>
             <div className={`${styles.pageHeading} page-heading`}>
-                <PageHeadingContent>
+                <PageHeadingContent
+                    pageTitle={pageTitleLabel}
+                    description="Tra cứu theo trường, mã giáo viên và cập nhật hồ sơ đội ngũ giảng dạy."
+                >
                     <div>
                         <div className={`${styles.eyebrow} eyebrow`}>
                             <span className={styles.sectionIndex}>
@@ -147,7 +146,7 @@ export function TeachersPage() {
                             <span className={styles.eyebrowDivider}>/</span>
                             <span>{activeSchoolLabel}</span>
                         </div>
-                        <h1>Hồ sơ rõ ràng, phân công có căn cứ.</h1>
+                        <h1>{pageTitleLabel}</h1>
                         <p className={styles.subtitle}>
                             Tra cứu theo trường, mã giáo viên và cập nhật hồ sơ
                             đội ngũ giảng dạy.
@@ -177,23 +176,6 @@ export function TeachersPage() {
             ) : null}
 
             <div className={styles.mvpToolbar}>
-                <div className={styles.toolbarMeta}>
-                    <span>
-                        {teachersQuery.isPlaceholderData
-                            ? 'Đang cập nhật kết quả…'
-                            : teachersQuery.isPending
-                              ? 'Đang tải danh sách giáo viên…'
-                              : rows.length > 0
-                                ? `Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
-                                : `0 hồ sơ khớp điều kiện · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
-                    </span>
-                    {teachersQuery.isFetching && !teachersQuery.isPending ? (
-                        <span className={styles.syncBadge} role="status">
-                            Đang cập nhật…
-                        </span>
-                    ) : null}
-                </div>
-
                 <div className={styles.mvpFilter}>
                     <Select
                         id={schoolFilterId}
@@ -226,8 +208,8 @@ export function TeachersPage() {
                             id={nameFilterId}
                             name="q"
                             type="search"
-                            aria-label="Tìm theo họ và tên"
-                            placeholder="Tìm theo họ và tên…"
+                            aria-label="Tìm theo tên hoặc mã giáo viên"
+                            placeholder="Tìm theo tên hoặc mã GV…"
                             value={nameInput}
                             onChange={(event) => {
                                 setNameInput(event.target.value);
@@ -235,20 +217,6 @@ export function TeachersPage() {
                             }}
                         />
                     </div>
-
-                    <input
-                        id={codeFilterId}
-                        name="teacher_code"
-                        type="search"
-                        className={styles.codeInput}
-                        aria-label="Lọc theo mã giáo viên"
-                        placeholder="Mã GV (chính xác)…"
-                        value={codeInput}
-                        onChange={(event) => {
-                            setCodeInput(event.target.value);
-                            setOffset(0);
-                        }}
-                    />
 
                     {hasActiveFilter ? (
                         <button
@@ -410,10 +378,9 @@ export function TeachersPage() {
                                                     <span
                                                         className={`${styles.mvpStatus} ${isActive ? styles.statusActive : styles.statusOther}`}
                                                     >
-                                                        {isActive
-                                                            ? 'ACTIVE'
-                                                            : (school?.status ??
-                                                              'CHƯA RÕ')}
+                                                        {formatSchoolStatus(
+                                                            school?.status,
+                                                        )}
                                                     </span>
                                                 </td>
                                                 <td>
@@ -587,10 +554,22 @@ export function TeachersPage() {
                                 <>
                                     Trang {currentPage}
                                     {rows.length > 0
-                                        ? ` · Dòng ${rangeStart}–${rangeEnd}`
-                                        : ' · Không có dữ liệu'}
+                                        ? ` · Dòng ${rangeStart}–${rangeEnd} · Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
+                                        : ` · 0 hồ sơ · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
                                 </>
                             )}
+                            {teachersQuery.isFetching &&
+                            !teachersQuery.isPending ? (
+                                <>
+                                    {' '}
+                                    <span
+                                        className={styles.syncBadge}
+                                        role="status"
+                                    >
+                                        Đang cập nhật…
+                                    </span>
+                                </>
+                            ) : null}
                         </span>
                         <div className={styles.paginationControls}>
                             <button
@@ -647,8 +626,7 @@ export function TeachersPage() {
                         mode === 'create' &&
                         ((schoolFilter !== undefined &&
                             schoolFilter !== saved.school_id) ||
-                            debouncedQ.trim() !== '' ||
-                            debouncedCode.trim() !== '')
+                            debouncedQ.trim() !== '')
                     ) {
                         clearAllFilters();
                     }

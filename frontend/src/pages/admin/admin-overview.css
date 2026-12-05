@@ -1,0 +1,251 @@
+/* Operational dashboard layout for AdminHomePage (KPI top accent, 60/40 row 2, compact row 3). */
+.tass-shell .admin-overview .mvp-kpis {
+    margin: 4px 0 18px;
+    gap: 14px;
+}
+
+.tass-shell .admin-overview .mvp-kpi {
+    min-height: 122px;
+    padding: 18px 20px;
+    border-top: 2px solid color-mix(in srgb, var(--kpi-accent) 44%, var(--line));
+}
+
+.tass-shell .admin-overview .mvp-kpi::after {
+    content: none;
+    display: none;
+}
+
+.tass-shell .admin-overview .admin-ops-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.tass-shell .admin-overview .admin-governance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tass-shell
+    .admin-overview
+    :is(.admin-ops-grid, .admin-governance-grid)
+    > .panel {
+    min-width: 0;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.tass-shell .admin-overview .admin-section-top h2 {
+    font: 650 18px/1.35 var(--heading);
+    letter-spacing: -0.35px;
+    margin: 4px 0 0;
+}
+
+/* Row 2 left (60%): Active space highlight & direct operational actions */
+.tass-shell .admin-overview .admin-period-card {
+    padding: 22px 24px;
+    background: linear-gradient(
+        155deg,
+        var(--surface) 0%,
+        color-mix(in srgb, var(--surface2) 86%, var(--tint)) 100%
+    );
+    border-color: color-mix(in srgb, var(--line) 72%, var(--primary));
+    gap: 16px;
+}
+
+.tass-shell .admin-overview .admin-period-meta {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.tass-shell .admin-overview .admin-period-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+}
+
+.tass-shell .admin-overview .admin-period-metrics > div {
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    min-width: 0;
+}
+
+.tass-shell .admin-overview .admin-period-metrics small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.tass-shell .admin-overview .admin-period-metrics strong {
+    display: block;
+    font: 650 15px/1.4 var(--heading);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.tass-shell .admin-overview .admin-period-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.tass-shell .admin-overview .admin-period-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Row 2 right (40%): Compact recent audit feed (3-4 items) */
+.tass-shell .admin-overview .admin-activity {
+    padding: 22px 24px 0;
+}
+
+.tass-shell .admin-overview .admin-activity-list {
+    padding: 12px 0 14px;
+}
+
+.tass-shell .admin-overview .admin-activity-list article {
+    padding: 0 0 12px;
+}
+
+.tass-shell .admin-overview .admin-activity-list article:last-child {
+    padding-bottom: 0;
+}
+
+.tass-shell .admin-overview .admin-activity-row {
+    min-width: 0;
+    flex: 1;
+}
+
+.tass-shell .admin-overview .admin-activity-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tass-shell .admin-overview .admin-activity-head strong {
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.45;
+    color: var(--ink);
+}
+
+.tass-shell .admin-overview .admin-activity-head time {
+    font: 400 10px/1.4 var(--body);
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tass-shell .admin-overview .admin-activity-meta {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+/* Row 3 left: Compact identity & access without hero slogan */
+.tass-shell .admin-overview .admin-identity {
+    padding: 22px 24px;
+    gap: 16px;
+}
+
+.tass-shell .admin-overview .admin-role-distribution {
+    margin-top: 4px;
+}
+
+.tass-shell .admin-overview .admin-role-note {
+    margin-top: 0;
+}
+
+.tass-shell .admin-overview .admin-feature-footer {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+/* Row 3 right: Shared school structure with live counts */
+.tass-shell .admin-overview .admin-directory {
+    padding: 22px 24px 10px;
+}
+
+.tass-shell .admin-overview .admin-directory > p {
+    margin: 4px 0 12px;
+    max-width: none;
+}
+
+.tass-shell .admin-overview .admin-link-row {
+    min-height: 54px;
+    padding: 10px 6px;
+    border-radius: 8px;
+}
+
+@media (max-width: 1100px) {
+    .tass-shell .admin-overview .admin-ops-grid,
+    .tass-shell .admin-overview .admin-governance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .tass-shell .admin-overview .mvp-kpis {
+        gap: 10px;
+    }
+    .tass-shell .admin-overview .mvp-kpi {
+        min-height: 112px;
+        padding: 15px 16px;
+    }
+    .tass-shell .admin-overview .admin-period-card,
+    .tass-shell .admin-overview .admin-identity {
+        padding: 18px;
+    }
+    .tass-shell .admin-overview .admin-activity {
+        padding: 18px 18px 0;
+    }
+    .tass-shell .admin-overview .admin-directory {
+        padding: 18px 18px 8px;
+    }
+    .tass-shell .admin-overview .admin-period-metrics {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .tass-shell .admin-overview .admin-period-actions-group {
+        width: 100%;
+    }
+    .tass-shell .admin-overview .admin-period-actions-group > .btn {
+        flex: 1;
+    }
+    .tass-shell .admin-overview .admin-activity-head {
+        flex-direction: column;
+        gap: 2px;
+    }
+    .tass-shell .admin-overview .admin-link-row {
+        min-height: 54px;
+    }
+}
+
+/* Access permission matrix contrast: let granted rows stand out clearly */
+.tass-shell .permission-value:not(.granted) {
+    color: var(--muted2);
+    font-weight: 400;
+    opacity: 0.65;
+}
+
+.tass-shell .permission-value.granted {
+    font-weight: 600;
+}

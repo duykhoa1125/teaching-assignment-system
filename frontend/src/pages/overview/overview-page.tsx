@@ -112,7 +112,10 @@ export function OverviewPage() {
 
     const renderPageHeader = () => (
         <div className={`${styles.pageHeading} page-heading`}>
-            <PageHeadingContent>
+            <PageHeadingContent
+                pageTitle="Tổng quan"
+                description="Những điều quan trọng cho kế hoạch giảng dạy, ở cùng một nơi."
+            >
                 <div>
                     <div className={`${styles.eyebrow} eyebrow`}>
                         <span className={styles.sectionIndex}>
@@ -121,7 +124,7 @@ export function OverviewPage() {
                         <span className={styles.eyebrowDivider}>/</span>
                         <span>{`${activeTitle} · ${activeYear}`}</span>
                     </div>
-                    <h1>Một góc nhìn. Cả học kỳ.</h1>
+                    <h1>Tổng quan</h1>
                     <p className={styles.subtitle}>
                         Những điều quan trọng cho kế hoạch giảng dạy, ở cùng một
                         nơi.

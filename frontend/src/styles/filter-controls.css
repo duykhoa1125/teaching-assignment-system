@@ -37,6 +37,11 @@
     max-width: 100%;
 }
 
+.tass-shell .mvp-filter > .date-picker {
+    width: auto;
+    flex: 0 1 170px;
+}
+
 .tass-shell .mvp-filter > .input-wrap > input,
 .tass-shell .toolbar .input-wrap > input {
     width: 100%;

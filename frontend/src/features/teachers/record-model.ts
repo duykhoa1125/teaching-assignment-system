@@ -61,45 +61,45 @@ export const EMPLOYMENT_STATUS_OPTIONS: readonly {
     value: TeacherEmploymentStatus;
     label: string;
 }[] = [
-    { value: 'TEACHING', label: 'Đang giảng dạy (TEACHING)' },
-    { value: 'ON_LEAVE', label: 'Nghỉ phép / thai sản (ON_LEAVE)' },
-    { value: 'INACTIVE', label: 'Ngưng công tác (INACTIVE)' },
+    { value: 'TEACHING', label: 'Đang giảng dạy' },
+    { value: 'ON_LEAVE', label: 'Nghỉ phép / thai sản' },
+    { value: 'INACTIVE', label: 'Ngưng công tác' },
 ];
 
 export const QUALIFICATION_STATUS_OPTIONS: readonly {
     value: TeachingQualificationStatus;
     label: string;
 }[] = [
-    { value: 'VERIFIED', label: 'Đã xác nhận (VERIFIED)' },
-    { value: 'PENDING', label: 'Chờ xác nhận (PENDING)' },
-    { value: 'INACTIVE', label: 'Ngưng hiệu lực (INACTIVE)' },
+    { value: 'VERIFIED', label: 'Đã xác nhận' },
+    { value: 'PENDING', label: 'Chờ xác nhận' },
+    { value: 'INACTIVE', label: 'Ngưng hiệu lực' },
 ];
 
 export const EXPERIENCE_STATUS_OPTIONS: readonly {
     value: TeachingExperienceStatus;
     label: string;
 }[] = [
-    { value: 'HAS_EXPERIENCE', label: 'Đã có kinh nghiệm (HAS_EXPERIENCE)' },
-    { value: 'NO_EXPERIENCE', label: 'Chưa có kinh nghiệm (NO_EXPERIENCE)' },
-    { value: 'UNKNOWN', label: 'Chưa rõ (UNKNOWN)' },
+    { value: 'HAS_EXPERIENCE', label: 'Đã có kinh nghiệm' },
+    { value: 'NO_EXPERIENCE', label: 'Chưa có kinh nghiệm' },
+    { value: 'UNKNOWN', label: 'Chưa rõ' },
 ];
 
 export const WORKLOAD_VERIFICATION_OPTIONS: readonly {
     value: WorkloadVerificationStatus;
     label: string;
 }[] = [
-    { value: 'VERIFIED', label: 'Đã xác nhận (VERIFIED)' },
-    { value: 'PENDING', label: 'Chờ xác nhận (PENDING)' },
-    { value: 'REJECTED', label: 'Từ chối (REJECTED)' },
+    { value: 'VERIFIED', label: 'Đã xác nhận' },
+    { value: 'PENDING', label: 'Chờ xác nhận' },
+    { value: 'REJECTED', label: 'Từ chối' },
 ];
 
 export const DUTY_PAYMENT_OPTIONS: readonly {
     value: TeacherDutyPaymentStatus;
     label: string;
 }[] = [
-    { value: 'UNPAID', label: 'Chưa chi trả (UNPAID)' },
-    { value: 'PAID', label: 'Đã chi trả (PAID)' },
-    { value: 'DEMO_CONFIRMED', label: 'Xác nhận định mức (DEMO_CONFIRMED)' },
+    { value: 'UNPAID', label: 'Chưa chi trả' },
+    { value: 'PAID', label: 'Đã chi trả' },
+    { value: 'DEMO_CONFIRMED', label: 'Xác nhận định mức' },
 ];
 
 export type TeacherRecordFieldErrors = Record<string, string>;
@@ -158,9 +158,9 @@ export function validateEmploymentForm(
         errors.position_code = 'Mã vị trí tối đa 50 ký tự.';
 
     if (!isIsoDate(validFrom))
-        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (YYYY-MM-DD).';
+        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (DD/MM/YYYY).';
     if (validTo && !isIsoDate(validTo)) {
-        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (YYYY-MM-DD).';
+        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (DD/MM/YYYY).';
     } else if (isIsoDate(validFrom) && validTo && validTo < validFrom) {
         errors.valid_to = 'Ngày kết thúc không được trước ngày bắt đầu.';
     }
@@ -208,9 +208,9 @@ export function validateQualificationForm(
     if (!subjectId) errors.subject_id = 'Vui lòng chọn môn học.';
     if (!educationLevelId) errors.education_level_id = 'Vui lòng chọn cấp học.';
     if (!isIsoDate(validFrom))
-        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (YYYY-MM-DD).';
+        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (DD/MM/YYYY).';
     if (validTo && !isIsoDate(validTo)) {
-        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (YYYY-MM-DD).';
+        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (DD/MM/YYYY).';
     } else if (isIsoDate(validFrom) && validTo && validTo < validFrom) {
         errors.valid_to = 'Ngày kết thúc không được trước ngày bắt đầu.';
     }
@@ -261,7 +261,7 @@ export function validateExperienceForm(
     if (!subjectId) errors.subject_id = 'Vui lòng chọn môn học.';
     if (!gradeId) errors.grade_id = 'Vui lòng chọn khối lớp.';
     if (!isIsoDate(asOfDate))
-        errors.as_of_date = 'Chọn ngày tính kinh nghiệm (YYYY-MM-DD).';
+        errors.as_of_date = 'Chọn ngày tính kinh nghiệm (DD/MM/YYYY).';
 
     let normalizedYears: number | null = null;
     if (draft.experienceStatus === 'UNKNOWN') {
@@ -353,7 +353,7 @@ export function validateWorkloadBasisForm(
         errors.profile_ref = 'Vui lòng nhập mã hồ sơ / quyết định định mức.';
     }
     if (!isIsoDate(validFrom))
-        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (YYYY-MM-DD).';
+        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (DD/MM/YYYY).';
     if (!isIsoDate(validTo)) {
         errors.valid_to = 'Vui lòng chọn ngày kết thúc (bắt buộc).';
     } else if (isIsoDate(validFrom) && validTo < validFrom) {
@@ -429,9 +429,9 @@ export function validateDutyForm(
         errors.scope_description = 'Vui lòng nhập mô tả phạm vi kiêm nhiệm.';
     }
     if (!isIsoDate(validFrom))
-        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (YYYY-MM-DD).';
+        errors.valid_from = 'Chọn ngày bắt đầu hợp lệ (DD/MM/YYYY).';
     if (validTo && !isIsoDate(validTo)) {
-        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (YYYY-MM-DD).';
+        errors.valid_to = 'Chọn ngày kết thúc hợp lệ (DD/MM/YYYY).';
     } else if (isIsoDate(validFrom) && validTo && validTo < validFrom) {
         errors.valid_to = 'Ngày kết thúc không được trước ngày bắt đầu.';
     }

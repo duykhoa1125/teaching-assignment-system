@@ -31,6 +31,7 @@ import { ApiError } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
+import { formatDate } from '@/shared/ui/format';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
@@ -222,7 +223,8 @@ function TeacherApiProfileView({
                                     {item.yearCode
                                         ? ` · ${item.yearCode}`
                                         : ''}{' '}
-                                    ({item.starts_on} – {item.ends_on})
+                                    ({formatDate(item.starts_on)} –{' '}
+                                    {formatDate(item.ends_on)})
                                 </option>
                             ))
                         )}
@@ -375,7 +377,7 @@ export function TeacherHomePage() {
 
     return (
         <TeacherPersonalGuard
-            title="Một học kỳ, phần việc của bạn."
+            title="Phân công của tôi"
             description="Theo dõi phân công cá nhân trên từng phiên bản đã được mở."
             releaseId={releaseId}
         >
@@ -393,7 +395,7 @@ export function TeacherHomePage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Một học kỳ, phần việc của bạn."
+                            title="Phân công của tôi"
                             description={`Phân công cá nhân · ${data.context_title} · ${data.academic_year}`}
                         />
                         <ReleaseVersionSelect
@@ -549,7 +551,7 @@ export function TeacherLoadPage() {
 
     return (
         <TeacherPersonalGuard
-            title="Tải giảng dạy của tôi."
+            title="Tải giảng dạy cá nhân"
             description="Đối chiếu công tác cá nhân trên cùng đơn vị tiết / tuần."
             releaseId={releaseId}
         >
@@ -562,7 +564,7 @@ export function TeacherLoadPage() {
                     return (
                         <>
                             <RolePageHeader
-                                title="Tải giảng dạy của tôi."
+                                title="Tải giảng dạy cá nhân"
                                 description="Số liệu cá nhân được hiển thị khi phương án được mở."
                             />
                             <PersonalUnreleasedPanel
@@ -589,7 +591,7 @@ export function TeacherLoadPage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Tải giảng dạy của tôi."
+                            title="Tải giảng dạy cá nhân"
                             description="Các thay đổi ở bản nháp sau không làm đổi nguồn tải này."
                         />
                         <ReleaseVersionSelect
@@ -703,7 +705,7 @@ export function TeacherFeedbackPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Phản hồi của tôi."
+                    title="Phản hồi của tôi"
                     description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
                 />
                 <Stage2Placeholder
@@ -717,7 +719,7 @@ export function TeacherFeedbackPage() {
 
     return (
         <TeacherPersonalGuard
-            title="Phản hồi của tôi."
+            title="Phản hồi của tôi"
             description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
             releaseId={releaseId}
         >
@@ -800,7 +802,7 @@ export function TeacherFeedbackPage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Phản hồi của tôi."
+                            title="Phản hồi của tôi"
                             description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
                             actions={
                                 open ? (

@@ -1,6 +1,8 @@
 package vn.edu.tass.backend.utils;
 
+import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
+import java.util.Arrays;
 import org.springframework.data.jpa.domain.Specification;
 import vn.edu.tass.backend.entity.AcademicYear;
 import vn.edu.tass.backend.entity.AssignmentRound;
@@ -31,10 +33,22 @@ public final class InputSpecifications {
     }
 
     public static <T> Specification<T> containsIgnoreCase(String field, String value) {
-        if (value == null) return null;
-        String escaped = value.toLowerCase(java.util.Locale.ROOT)
-            .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return (root, query, cb) -> cb.like(cb.lower(root.get(field)), "%" + escaped + "%", '\\');
+        return containsAnyIgnoreCase(value, field);
+    }
+
+    public static <T> Specification<T> containsAnyIgnoreCase(String value, String... fields) {
+        if (value == null || fields == null || fields.length == 0) return null;
+        String pattern = "%" + escapeLike(value.toLowerCase(java.util.Locale.ROOT)) + "%";
+        return (root, query, cb) -> {
+            Predicate[] predicates = Arrays.stream(fields)
+                .map(field -> cb.like(cb.lower(root.get(field)), pattern, '\\'))
+                .toArray(Predicate[]::new);
+            return predicates.length == 1 ? predicates[0] : cb.or(predicates);
+        };
+    }
+
+    private static String escapeLike(String lower) {
+        return lower.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     public static <T> Specification<T> activeOn(String from, String to, LocalDate date) {

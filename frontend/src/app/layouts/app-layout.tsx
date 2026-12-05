@@ -16,6 +16,7 @@ import { useTeacherPersonalQuery } from '@/features/session/queries';
 import { PillBadge, RoleStateCard } from '@/features/session/role-ui';
 import {
     accountPortraitSpec,
+    activeHomePath,
     filterRoleNavigation,
     hasSchoolScope as checkSchoolScope,
     resolveGuardedPageTitle,
@@ -45,7 +46,7 @@ type RailTooltipState = {
 };
 
 export function AppLayout() {
-    const [headingTarget, setHeadingTarget] = useState<HTMLDivElement | null>(
+    const [headingTarget, setHeadingTarget] = useState<HTMLSpanElement | null>(
         null,
     );
     const navigate = useNavigate();
@@ -275,6 +276,7 @@ export function AppLayout() {
         };
     }, [mobileOpen, quick, modal, setModal]);
 
+    const homePath = activeHomePath(account, role, APP_CAPABILITIES);
     const schoolDisplayName = isMockMode
         ? resolveMockSchoolLabel(account?.school_id ?? 1)
         : account && account.school_id > 0
@@ -303,15 +305,41 @@ export function AppLayout() {
                 }}
             >
                 <div className="brand">
-                    <div className="brandmark">
-                        <BrandMark size={27} />
-                    </div>
-                    <div className="brand-copy">
-                        <div className="brandword">
-                            tass<span>.</span>
-                        </div>
-                        <div className="brand-caption">THE ART OF BALANCE</div>
-                    </div>
+                    <Link
+                        to={homePath}
+                        className="brand-home-link"
+                        aria-label={`Về trang chủ ${roleDef.label}`}
+                        title={
+                            sidebarCollapsed
+                                ? undefined
+                                : `Về trang chủ (${roleDef.label})`
+                        }
+                        onMouseEnter={(event) =>
+                            showRailTip(
+                                event.currentTarget,
+                                `Trang chủ · ${roleDef.label}`,
+                            )
+                        }
+                        onFocus={(event) =>
+                            showRailTip(
+                                event.currentTarget,
+                                `Trang chủ · ${roleDef.label}`,
+                            )
+                        }
+                        onClick={() => {
+                            setRailTip(null);
+                            setMobileOpen(false);
+                        }}
+                    >
+                        <span className="brandmark">
+                            <BrandMark size={27} />
+                        </span>
+                        <span className="brand-copy">
+                            <span className="brandword">
+                                tass<span>.</span>
+                            </span>
+                        </span>
+                    </Link>
                     <button
                         type="button"
                         className="icon-btn sidebar-mobile-close"
@@ -363,7 +391,7 @@ export function AppLayout() {
                     onClick={(event) => openQuick(event.currentTarget)}
                 >
                     <span className="school-symbol">
-                        <Icon name="school" />
+                        <Icon name="schoolBuilding" />
                     </span>
                     <span className="grow stack">
                         <strong>
@@ -498,15 +526,6 @@ export function AppLayout() {
                                 <i style={{ width: `${progress}%` }} />
                             </div>
                         </div>
-                    ) : isMockMode ? (
-                        <div className="role-boundary">
-                            <Icon name="shield" />
-                            <span>
-                                {role === 'TEACHER'
-                                    ? 'Chỉ dữ liệu cá nhân'
-                                    : 'Phạm vi theo vai trò đang chọn'}
-                            </span>
-                        </div>
                     ) : null}
 
                     <button
@@ -586,49 +605,60 @@ export function AppLayout() {
                         >
                             <Icon name="menu" />
                         </button>
-                        <div className="header-page-stack">
-                            <div
-                                ref={setHeadingTarget}
-                                className="header-page-title"
-                            />
-                            <nav
-                                className="breadcrumb header-breadcrumb"
-                                aria-label="Đường dẫn trang"
+                        <nav
+                            className="breadcrumb header-breadcrumb"
+                            aria-label="Đường dẫn trang"
+                        >
+                            <Link
+                                to={homePath}
+                                className="header-crumb-home"
+                                aria-label={`Tổng quan ${roleDef.label}`}
+                                title={roleDef.label}
                             >
-                                <Link
-                                    to={roleDef.home}
-                                    aria-label={`Tổng quan ${roleDef.label}`}
-                                    title={roleDef.label}
+                                <Icon name={roleDef.icon} />
+                            </Link>
+                            <span
+                                className="header-crumb-sep"
+                                aria-hidden="true"
+                            >
+                                /
+                            </span>
+                            <div className="header-title-group">
+                                <h1
+                                    id="breadcrumb"
+                                    className="header-page-name"
+                                    aria-current="page"
                                 >
-                                    <Icon name={roleDef.icon} />
-                                </Link>
-                                <span aria-hidden="true">/</span>
-                                <b id="breadcrumb" aria-current="page">
                                     {resolveGuardedPageTitle(
                                         pathname,
                                         role,
                                         hasSchoolScope,
                                     )}
-                                </b>
-                            </nav>
-                        </div>
+                                </h1>
+                                <span
+                                    ref={setHeadingTarget}
+                                    className="header-help-slot"
+                                />
+                            </div>
+                        </nav>
                     </div>
                     <div className="top-actions">
                         <button
                             ref={searchRef}
                             type="button"
                             className="global-search"
-                            aria-label="Tìm kiếm nhanh"
+                            aria-label="Tìm kiếm nhanh (Ctrl K)"
+                            title="Tìm kiếm nhanh (Ctrl K)"
                             onClick={() => setModal('search')}
                         >
                             <Icon name="search" />
-                            <span>Tìm trong không gian này...</span>
                             <kbd>Ctrl K</kbd>
                         </button>
                         <button
                             type="button"
                             className="icon-btn"
                             aria-label="Thông báo"
+                            title="Thông báo"
                             disabled={!hasSchoolScope}
                             onClick={() => setModal('notifications')}
                         >

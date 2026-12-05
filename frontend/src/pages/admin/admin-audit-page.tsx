@@ -14,6 +14,7 @@ import {
 } from '@/features/session/role-ui';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
+import { formatAuditResult } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 
@@ -38,7 +39,7 @@ export function AdminAuditPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Biết ai đã đổi điều gì."
+                    title="Nhật ký quản trị"
                     description="Nhật ký chỉ đọc: tác nhân, vai trò, đối tượng, kết quả và trước/sau."
                 />
                 <Stage2Placeholder title="Nhật ký quản trị thuộc Giai đoạn 2" />
@@ -51,7 +52,7 @@ export function AdminAuditPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Biết ai đã đổi điều gì."
+                title="Nhật ký quản trị"
                 description="Nhật ký chỉ đọc: tác nhân, vai trò, đối tượng, kết quả và trước/sau."
             />
 
@@ -153,7 +154,9 @@ export function AdminAuditPage() {
                                         <th>NGƯỜI THAO TÁC</th>
                                         <th>HÀNH ĐỘNG / ĐỐI TƯỢNG</th>
                                         <th>KẾT QUẢ</th>
-                                        <th aria-label="Chi tiết" />
+                                        <th style={{ textAlign: 'right' }}>
+                                            CHI TIẾT
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -177,10 +180,12 @@ export function AdminAuditPage() {
                                                 <span
                                                     className={`mvp-status ${item.result === 'SUCCESS' ? 'PASS' : 'VIOLATION'}`}
                                                 >
-                                                    {item.result}
+                                                    {formatAuditResult(
+                                                        item.result,
+                                                    )}
                                                 </span>
                                             </td>
-                                            <td>
+                                            <td style={{ textAlign: 'right' }}>
                                                 <button
                                                     type="button"
                                                     className="btn small"

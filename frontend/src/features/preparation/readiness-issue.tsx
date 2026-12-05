@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { formatValidationStatus } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { badgeStatusForIssue, resolveIssueTarget } from './model';
 import type { ReadinessIssue as Issue } from './types';
@@ -20,7 +21,9 @@ export function ReadinessIssue({
             <div>
                 <code className="mvp-code">{issue.code}</code>
                 <br />
-                <span className={`mvp-status ${badge}`}>{badge}</span>
+                <span className={`mvp-status ${badge}`}>
+                    {formatValidationStatus(badge)}
+                </span>
             </div>
             <div>
                 <h3>{issue.message}</h3>

@@ -26,6 +26,7 @@ const actionGlyphs = {
     trash: Trash2,
     unlink: Unlink,
     unconfirm: BadgeX,
+    schoolBuilding: School,
 };
 
 const originalByGlyph = new Map<LucideIcon, PrototypeIconName>([
@@ -92,7 +93,7 @@ export function Icon({
         <Glyph
             size={size}
             strokeWidth={1.6}
-            className={`icon ${className ?? ''}`}
+            className={`icon ${styles.icon} ${className ?? ''}`}
             aria-hidden="true"
             focusable="false"
         />

@@ -20,7 +20,7 @@ export function SettingsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một không gian mang dấu ấn của bạn."
+                    title="Hồ sơ & cài đặt"
                     description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
                 />
                 <p>
@@ -47,7 +47,7 @@ export function SettingsPage() {
     return (
         <>
             <RolePageHeader
-                title="Một không gian mang dấu ấn của bạn."
+                title="Hồ sơ & cài đặt"
                 description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
             />
             <div className="role-module-grid">

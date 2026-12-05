@@ -53,7 +53,7 @@ export function RolePageHeader({
 
     return (
         <div className="page-heading">
-            <PageHeadingContent>
+            <PageHeadingContent pageTitle={title} description={description}>
                 <div>
                     <div className="eyebrow">
                         <span className="section-index">
@@ -63,7 +63,9 @@ export function RolePageHeader({
                         <span>{contextLabel ?? scopeLabel}</span>
                     </div>
                     <h1>{title}</h1>
-                    <p className="subtitle">{description}</p>
+                    {description ? (
+                        <p className="subtitle">{description}</p>
+                    ) : null}
                 </div>
             </PageHeadingContent>
             {actions ? <div className="flex">{actions}</div> : null}

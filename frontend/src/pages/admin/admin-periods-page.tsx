@@ -44,6 +44,11 @@ import {
 import { useSession } from '@/features/session/use-session';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import {
+    formatDate,
+    formatDateRange,
+    formatDateTime,
+} from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { DataTable, Pagination, type Column } from '@/shared/ui/table';
 import { useToast } from '@/shared/ui/toast-context';
@@ -414,9 +419,24 @@ export function AdminPeriodsPage() {
             render: (row) => {
                 const sem = semesterMap.get(row.semester_id);
                 const yr = sem ? yearMap.get(sem.academic_year_id) : undefined;
-                return sem
-                    ? `HK${sem.semester_no} · ${yr ? yearLabel(yr.id) : ''} (${sem.starts_on} → ${sem.ends_on})`
-                    : `Học kỳ #${row.semester_id}`;
+                if (!sem) return `Học kỳ #${row.semester_id}`;
+                const schoolName = yr
+                    ? schoolNames.get(yr.school_id)
+                    : undefined;
+                const detailLine = [
+                    schoolName,
+                    formatDateRange(sem.starts_on, sem.ends_on, '—'),
+                ]
+                    .filter(Boolean)
+                    .join(' · ');
+                return (
+                    <span className="stack">
+                        <strong>
+                            {`HK${sem.semester_no}${yr ? ` · ${yr.year_code}` : ''}`}
+                        </strong>
+                        <small className="muted">{detailLine}</small>
+                    </span>
+                );
             },
         },
         {
@@ -444,7 +464,7 @@ export function AdminPeriodsPage() {
         },
         {
             key: 'revision',
-            title: 'SOURCE TOKEN',
+            title: 'MÃ NGUỒN',
             render: (row) => (
                 <span className="stack">
                     <code className="mvp-code">
@@ -454,10 +474,7 @@ export function AdminPeriodsPage() {
                         Cập nhật:{' '}
                         {row.source_updated_at ? (
                             <time dateTime={row.source_updated_at}>
-                                {new Intl.DateTimeFormat('vi-VN', {
-                                    dateStyle: 'short',
-                                    timeStyle: 'short',
-                                }).format(new Date(row.source_updated_at))}
+                                {formatDateTime(row.source_updated_at)}
                             </time>
                         ) : (
                             'Chưa cập nhật'
@@ -530,7 +547,7 @@ export function AdminPeriodsPage() {
         {
             key: 'range',
             title: 'KHOẢNG THỜI GIAN',
-            render: (row) => `${row.starts_on} → ${row.ends_on}`,
+            render: (row) => formatDateRange(row.starts_on, row.ends_on, '—'),
         },
         {
             key: 'actions',
@@ -592,7 +609,7 @@ export function AdminPeriodsPage() {
         {
             key: 'range',
             title: 'KHOẢNG THỜI GIAN',
-            render: (row) => `${row.starts_on} → ${row.ends_on}`,
+            render: (row) => formatDateRange(row.starts_on, row.ends_on, '—'),
         },
         {
             key: 'actions',
@@ -646,7 +663,7 @@ export function AdminPeriodsPage() {
         <div className="admin-overview fe05-page">
             <div className="page-toolbar">
                 <RolePageHeader
-                    title="Thời gian là một phần của dữ liệu."
+                    title="Năm học & đợt"
                     description="Năm học, học kỳ, đợt và bộ quy tắc được ghi nhận cùng nhau."
                     actions={
                         tab !== 'rounds' || canWriteRounds ? (
@@ -729,16 +746,12 @@ export function AdminPeriodsPage() {
                         }}
                     >
                         <option value="">Tất cả trạng thái</option>
-                        <option value="PREPARING">
-                            Đang chuẩn bị (PREPARING)
-                        </option>
-                        <option value="DRAFT">Bản nháp (DRAFT)</option>
-                        <option value="ACTIVE">Đang mở (ACTIVE)</option>
-                        <option value="IN_PROGRESS">
-                            Đang phân công (IN_PROGRESS)
-                        </option>
-                        <option value="CLOSED">Đã đóng (CLOSED)</option>
-                        <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
+                        <option value="PREPARING">Đang chuẩn bị</option>
+                        <option value="DRAFT">Bản nháp</option>
+                        <option value="ACTIVE">Đang mở</option>
+                        <option value="IN_PROGRESS">Đang phân công</option>
+                        <option value="CLOSED">Đã đóng</option>
+                        <option value="ARCHIVED">Lưu trữ</option>
                     </Select>
                 </div>
             ) : null}
@@ -975,16 +988,12 @@ export function AdminPeriodsPage() {
                                 })
                             }
                         >
-                            <option value="PREPARING">
-                                Đang chuẩn bị (PREPARING)
-                            </option>
-                            <option value="DRAFT">Bản nháp (DRAFT)</option>
-                            <option value="ACTIVE">Đang mở (ACTIVE)</option>
-                            <option value="IN_PROGRESS">
-                                Đang phân công (IN_PROGRESS)
-                            </option>
-                            <option value="CLOSED">Đã đóng (CLOSED)</option>
-                            <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
+                            <option value="PREPARING">Đang chuẩn bị</option>
+                            <option value="DRAFT">Bản nháp</option>
+                            <option value="ACTIVE">Đang mở</option>
+                            <option value="IN_PROGRESS">Đang phân công</option>
+                            <option value="CLOSED">Đã đóng</option>
+                            <option value="ARCHIVED">Lưu trữ</option>
                         </SelectField>
                         <InputField
                             label="Mở đợt lúc (ISO-8601, tùy chọn)"
@@ -1080,8 +1089,8 @@ export function AdminPeriodsPage() {
                             <option value="">Chọn năm học…</option>
                             {years.map((y) => (
                                 <option key={y.id} value={y.id}>
-                                    {yearLabel(y.id)} ({y.starts_on} →{' '}
-                                    {y.ends_on})
+                                    {yearLabel(y.id)} ({formatDate(y.starts_on)}{' '}
+                                    → {formatDate(y.ends_on)})
                                 </option>
                             ))}
                         </SelectField>

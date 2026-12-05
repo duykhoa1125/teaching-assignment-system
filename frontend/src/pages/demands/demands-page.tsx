@@ -44,8 +44,10 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
 import { Drawer } from '@/shared/ui/drawer';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { DataTable, Pagination, type Column } from '@/shared/ui/table';
@@ -445,7 +447,7 @@ export function DemandsPage() {
         {
             key: 'validity',
             title: 'HIỆU LỰC',
-            render: (row) => `${row.valid_from} → ${row.valid_to}`,
+            render: (row) => formatDateRange(row.valid_from, row.valid_to, '—'),
         },
         {
             key: 'status',
@@ -517,7 +519,7 @@ export function DemandsPage() {
         <div className="fe05-page">
             <div className="page-control-row">
                 <RolePageHeader
-                    title="Nhu cầu, theo từng lớp và giai đoạn."
+                    title="Nhu cầu giảng dạy"
                     description="Chính khóa, chuyên đề và tăng tiết được phân công độc lập."
                     actions={
                         <div className="mvp-actions">
@@ -553,7 +555,7 @@ export function DemandsPage() {
                         >
                             {activeRound?.round_code ?? 'Đang tải'} ·{' '}
                             {activeSemester
-                                ? `Học kỳ ${activeSemester.semester_no} (${activeSemester.starts_on} → ${activeSemester.ends_on})`
+                                ? `Học kỳ ${activeSemester.semester_no} (${formatDateRange(activeSemester.starts_on, activeSemester.ends_on, '—')})`
                                 : ''}
                         </strong>
                     </div>
@@ -634,15 +636,15 @@ export function DemandsPage() {
                     }}
                 >
                     <option value="">Tất cả trạng thái</option>
-                    <option value="ACTIVE">Hiệu lực (ACTIVE)</option>
-                    <option value="INACTIVE">Tạm ngưng (INACTIVE)</option>
+                    <option value="ACTIVE">Đang hiệu lực</option>
+                    <option value="INACTIVE">Tạm ngưng</option>
                 </Select>
-                <input
-                    type="date"
-                    aria-label="Lọc theo ngày hiệu lực as_of"
+                <DatePicker
+                    name="as_of"
+                    label="Lọc theo ngày hiệu lực"
                     value={asOfFilter}
-                    onChange={(e) => {
-                        setAsOfFilter(e.target.value);
+                    onChange={(nextValue) => {
+                        setAsOfFilter(nextValue);
                         setOffset(0);
                     }}
                 />
@@ -1359,12 +1361,8 @@ export function DemandsPage() {
                                     })
                                 }
                             >
-                                <option value="ACTIVE">
-                                    Hiệu lực (ACTIVE)
-                                </option>
-                                <option value="INACTIVE">
-                                    Tạm ngưng (INACTIVE)
-                                </option>
+                                <option value="ACTIVE">Đang hiệu lực</option>
+                                <option value="INACTIVE">Tạm ngưng</option>
                             </SelectField>
                             <InputField
                                 label="Hiệu lực từ ngày"

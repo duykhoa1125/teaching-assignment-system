@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../shared/ui/format.ts';
 import type {
     AssignmentRow,
     SolverRunDto,
@@ -142,7 +143,7 @@ export function interpretSolverRun(
         const noOp = appliedRev !== null && appliedRev === run.base_revision;
         return {
             tone: 'PASS',
-            badge: noOp ? 'APPLIED (không đổi)' : 'APPLIED',
+            badge: noOp ? 'Đã áp dụng (không đổi)' : 'Đã áp dụng',
             title: noOp
                 ? 'Phương án hiện hành đã khớp kết quả tối ưu'
                 : `Đã áp dụng kết quả lên revision r${appliedRev ?? run.base_revision}`,
@@ -157,7 +158,7 @@ export function interpretSolverRun(
     if (outcome === 'STALE') {
         return {
             tone: 'VIOLATION',
-            badge: 'STALE',
+            badge: 'Đã cũ',
             title: 'Bản nháp hoặc nguồn dữ liệu đã thay đổi khi chạy',
             description:
                 'Hệ thống từ chối áp dụng nghiệm cũ (apply_outcome = STALE) để bảo vệ thay đổi mới hơn. Làm mới/tải lại bản hiện hành trước khi chạy lại.',
@@ -169,7 +170,7 @@ export function interpretSolverRun(
     if (outcome === 'NOT_DRAFT') {
         return {
             tone: 'VIOLATION',
-            badge: 'NOT_DRAFT',
+            badge: 'Không phải bản nháp',
             title: 'Phiên bản không còn ở trạng thái nháp',
             description:
                 'Phiên bản đã mở lấy ý kiến hoặc phát hành nên nghiệm từ solver không thể tự ghi đè.',
@@ -181,7 +182,7 @@ export function interpretSolverRun(
     if (outcome === 'REJECTED') {
         return {
             tone: 'VIOLATION',
-            badge: 'REJECTED',
+            badge: 'Bị từ chối',
             title: 'Nghiệm đề xuất không vượt qua hậu kiểm khi áp dụng',
             description:
                 'Bản nháp gốc được giữ nguyên do phát hiện vi phạm ràng buộc hoặc thay đổi khóa.',
@@ -193,7 +194,7 @@ export function interpretSolverRun(
     if (summary?.cp_sat_status === 'INFEASIBLE') {
         return {
             tone: 'VIOLATION',
-            badge: 'INFEASIBLE',
+            badge: 'Vô nghiệm',
             title: 'Không tồn tại phương án thỏa toàn bộ ràng buộc cứng',
             description:
                 'Các khóa hiện tại, năng lực giảng dạy hoặc trần tải tuần đang làm bài toán vô nghiệm. Cần kiểm tra dữ liệu và khóa trước khi chạy lại.',
@@ -205,7 +206,7 @@ export function interpretSolverRun(
     if (run.status === 'FAILED' || outcome === 'FAILED') {
         return {
             tone: 'VIOLATION',
-            badge: run.failure_code || 'FAILED',
+            badge: run.failure_code || 'Thất bại',
             title: 'Lượt chạy gặp sự cố kỹ thuật',
             description:
                 'Phân công đang lưu hoàn toàn được giữ nguyên. Kiểm tra mã lỗi và nhật ký trước khi thử lại.',
@@ -235,15 +236,7 @@ export function formatRunDuration(ms: number | null | undefined): string {
 }
 
 export function formatDateTimeShort(iso: string | null | undefined): string {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
+    return formatDateTime(iso, '—');
 }
 
 export type WeeklyCapInfo = {

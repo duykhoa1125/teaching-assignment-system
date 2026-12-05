@@ -39,6 +39,7 @@ import { ApiError, parseSolverRunLocation } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
+import { formatSolverBadge } from '@/shared/ui/format';
 import { useToast } from '@/shared/ui/toast-context';
 import '../results/results.css';
 
@@ -348,7 +349,7 @@ export function SolverRunsPage() {
                             ? `V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`
                             : 'Chưa có phương án'
                     }
-                    title="Đề xuất có thể kiểm tra lại."
+                    title="Lượt sinh đề xuất"
                     description="Cấu hình năm mục tiêu và theo dõi từng lượt giải."
                     actions={
                         <div className="mvp-actions">
@@ -708,9 +709,11 @@ export function SolverRunsPage() {
                                                 ?.optimality_proven &&
                                             currentRun.summary.cp_sat_status !==
                                                 'INFEASIBLE'
-                                                ? `${currentRun.summary.cp_sat_status} (HEURISTIC)`
-                                                : currentRun.summary
-                                                      .cp_sat_status}
+                                                ? `${formatSolverBadge(currentRun.summary.cp_sat_status)} (Thử nghiệm)`
+                                                : formatSolverBadge(
+                                                      currentRun.summary
+                                                          .cp_sat_status,
+                                                  )}
                                         </span>
                                     ) : null}
                                     {activeInterpretation.active ? (
@@ -951,7 +954,9 @@ export function SolverRunsPage() {
                                                         <span
                                                             className={`mvp-status ${interp.tone}`}
                                                         >
-                                                            {run.status}
+                                                            {formatSolverBadge(
+                                                                run.status,
+                                                            )}
                                                         </span>
                                                     </td>
                                                     <td>
@@ -965,8 +970,13 @@ export function SolverRunsPage() {
                                                             }`}
                                                         >
                                                             {run.summary
-                                                                ?.apply_outcome ??
-                                                                interp.badge}
+                                                                ?.apply_outcome
+                                                                ? formatSolverBadge(
+                                                                      run
+                                                                          .summary
+                                                                          .apply_outcome,
+                                                                  )
+                                                                : interp.badge}
                                                         </span>
                                                     </td>
                                                     <td className="mono">

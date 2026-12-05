@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
+import { formatDateRange } from '@/shared/ui/format';
 import type {
     EducationLevel,
     Grade,
@@ -467,8 +468,8 @@ function TeacherRecordFormBody({
                 <option value="">Chọn học kỳ</option>
                 {semesters.map((item) => (
                     <option key={item.id} value={item.id}>
-                        Học kỳ {item.semester_no} ({item.starts_on} →{' '}
-                        {item.ends_on})
+                        Học kỳ {item.semester_no} (
+                        {formatDateRange(item.starts_on, item.ends_on, '—')})
                     </option>
                 ))}
             </Select>

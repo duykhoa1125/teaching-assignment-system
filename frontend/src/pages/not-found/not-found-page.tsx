@@ -4,7 +4,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 export function NotFoundPage() {
     return (
         <>
-            <PageHeadingContent>
+            <PageHeadingContent pageTitle="Không tìm thấy trang">
                 <div className="page-heading">
                     <p className="eyebrow">404</p>
                     <h1>Không tìm thấy trang</h1>

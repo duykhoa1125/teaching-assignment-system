@@ -80,7 +80,11 @@ export function Tooltips() {
                     tip.style.left = `${left}px`;
                     tip.style.top = `${Math.max(8, top)}px`;
                 },
-                immediate ? 0 : 400,
+                immediate
+                    ? 0
+                    : candidate.classList.contains('header-help-btn')
+                      ? 120
+                      : 400,
             );
         };
         const pointerOver = (event: PointerEvent) => {

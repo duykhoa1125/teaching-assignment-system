@@ -80,7 +80,7 @@ export function FeedbackPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Lắng nghe, rồi hoàn thiện phương án."
+                    title="Phản hồi"
                     description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 />
                 <Stage2Placeholder title="Phản hồi theo phiên bản thuộc Giai đoạn 2" />
@@ -92,7 +92,7 @@ export function FeedbackPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Lắng nghe, rồi hoàn thiện phương án."
+                    title="Phản hồi"
                     description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 />
                 <section className="panel">
@@ -110,7 +110,7 @@ export function FeedbackPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Lắng nghe, rồi hoàn thiện phương án."
+                    title="Phản hồi"
                     description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 />
                 <section className="panel">
@@ -288,7 +288,7 @@ export function FeedbackPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Lắng nghe, rồi hoàn thiện phương án."
+                title="Phản hồi"
                 description="Nội dung nguồn giữ nguyên; quyết định và phiên bản kết quả được ghi riêng."
                 roundLabel={gov.round_code}
                 actions={

@@ -1,5 +1,6 @@
 import { Select } from '@/shared/ui/select';
 import { PillBadge, RolePageHeader } from '@/features/session/role-ui';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import type { PreparationData } from './use-preparation-data';
 
@@ -19,7 +20,7 @@ export function PreparationSummary({ data }: { data: PreparationData }) {
     return (
         <>
             <RolePageHeader
-                title="Chuẩn bị rõ, phân công vững."
+                title="Chuẩn bị dữ liệu"
                 description="Bốn bước xác nhận đầu vào trước khi mở lấy ý kiến."
             />
 
@@ -31,7 +32,7 @@ export function PreparationSummary({ data }: { data: PreparationData }) {
                     <strong style={{ color: 'var(--ink)', fontWeight: 500 }}>
                         {activeRound?.round_code ?? 'Đang tải đợt'} ·{' '}
                         {activeSemester
-                            ? `Học kỳ ${activeSemester.semester_no} (${activeSemester.starts_on} → ${activeSemester.ends_on})`
+                            ? `Học kỳ ${activeSemester.semester_no} (${formatDateRange(activeSemester.starts_on, activeSemester.ends_on, '—')})`
                             : 'Chọn đợt phân công'}
                     </strong>
                     {activeRound?.source_revision_token ? (

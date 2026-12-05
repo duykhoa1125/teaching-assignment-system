@@ -1,6 +1,7 @@
 import { Select } from '@/shared/ui/select';
 import '@/pages/results/results.css';
 import { useState } from 'react';
+import { useLocation } from 'react-router';
 import {
     ALIAS_KIND_LABELS,
     validateAliasDraft,
@@ -30,6 +31,9 @@ import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function SourcesPage() {
+    const { pathname } = useLocation();
+    const pageTitleLabel =
+        pathname === '/admin/sources' ? 'Nguồn & bí danh' : 'Nguồn & đối soát';
     const toast = useToast();
     const { account } = useSession();
     const canManageSources = APP_CAPABILITIES.sourcesManagement;
@@ -62,7 +66,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <Stage2Placeholder
@@ -78,7 +82,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <section className="panel">
@@ -96,7 +100,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <section className="panel">
@@ -214,7 +218,7 @@ export function SourcesPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Mỗi dữ liệu, một đường về nguồn."
+                title={pageTitleLabel}
                 description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 actions={
                     <div className="mvp-actions">
@@ -249,7 +253,7 @@ export function SourcesPage() {
                                 <th>SHEET / Ô</th>
                                 <th>GIÁ TRỊ GỐC → CHUẨN</th>
                                 <th>XÁC NHẬN</th>
-                                <th aria-label="Thao tác" />
+                                <th style={{ textAlign: 'right' }}>THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -282,7 +286,7 @@ export function SourcesPage() {
                                             </div>
                                         ) : null}
                                     </td>
-                                    <td>
+                                    <td style={{ textAlign: 'right' }}>
                                         <button
                                             type="button"
                                             className="btn small"

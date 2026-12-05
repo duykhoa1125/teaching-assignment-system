@@ -24,6 +24,7 @@ import type {
     TeacherRecordKind,
     TeacherRecordTarget,
 } from '@/features/teachers/types';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { getShellPortalContainer } from '@/shared/ui/portal';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
@@ -388,8 +389,12 @@ export function TeacherDetailDrawer({
                                                 value={semester.id}
                                             >
                                                 Học kỳ {semester.semester_no} (
-                                                {semester.starts_on} →{' '}
-                                                {semester.ends_on})
+                                                {formatDateRange(
+                                                    semester.starts_on,
+                                                    semester.ends_on,
+                                                    '—',
+                                                )}
+                                                )
                                             </option>
                                         ))}
                                     </Select>

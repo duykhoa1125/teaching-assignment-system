@@ -51,7 +51,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <Stage2Placeholder title="Xuất tài liệu PDF thuộc Giai đoạn 2" />
@@ -63,7 +63,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <section className="panel">
@@ -81,7 +81,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <section className="panel">
@@ -187,7 +187,7 @@ export function DocumentsPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Tài liệu giữ nguyên nguồn đã phát hành."
+                title="Tài liệu đã phát hành"
                 description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 roundLabel={gov.round_code}
                 actions={

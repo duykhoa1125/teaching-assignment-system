@@ -50,7 +50,9 @@ import {
     PillBadge,
 } from '@/features/session/role-ui';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import { formatDate } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { DataTable, Pagination, type Column } from '@/shared/ui/table';
@@ -112,7 +114,6 @@ export function AdminCatalogsPage() {
 
     // Subject filters + pagination
     const [subjectSearch, setSubjectSearch] = useState('');
-    const [subjectCodeFilter, setSubjectCodeFilter] = useState('');
     const [subjectAsOf, setSubjectAsOf] = useState('');
     const [subjectOffset, setSubjectOffset] = useState(0);
 
@@ -143,12 +144,11 @@ export function AdminCatalogsPage() {
         () =>
             buildSubjectFilters({
                 q: subjectSearch,
-                subjectCode: subjectCodeFilter,
                 asOf: subjectAsOf,
                 offset: subjectOffset,
                 limit: CATALOG_PAGE_SIZE,
             }),
-        [subjectSearch, subjectCodeFilter, subjectAsOf, subjectOffset],
+        [subjectSearch, subjectAsOf, subjectOffset],
     );
     const subjectsQuery = useSubjectsQuery(subjectFilters);
 
@@ -493,8 +493,12 @@ export function AdminCatalogsPage() {
             title: 'HIỆU LỰC',
             render: (row) => (
                 <span>
-                    {row.valid_from}
-                    <small>{row.valid_to ?? 'Vô thời hạn'}</small>
+                    {formatDate(row.valid_from)}
+                    <small>
+                        {row.valid_to
+                            ? formatDate(row.valid_to)
+                            : 'Vô thời hạn'}
+                    </small>
                 </span>
             ),
         },
@@ -752,7 +756,7 @@ export function AdminCatalogsPage() {
         <div className="admin-overview fe05-page">
             <div className="page-toolbar">
                 <RolePageHeader
-                    title="Một bộ danh mục nhất quán."
+                    title="Danh mục nhà trường"
                     description="Mã duy nhất, hiệu lực rõ ràng; ngừng sử dụng thay vì xóa lịch sử."
                     actions={
                         <button
@@ -810,32 +814,21 @@ export function AdminCatalogsPage() {
                             }}
                         />
                     </div>
-                    <input
-                        type="text"
-                        aria-label="Lọc theo mã môn chính xác"
-                        placeholder="Mã môn chính xác (vd: TOAN)"
-                        value={subjectCodeFilter}
-                        onChange={(e) => {
-                            setSubjectCodeFilter(e.target.value);
-                            setSubjectOffset(0);
-                        }}
-                    />
-                    <input
-                        type="date"
-                        aria-label="Hiệu lực tại ngày"
+                    <DatePicker
+                        name="subject_as_of"
+                        label="Hiệu lực tại ngày"
                         value={subjectAsOf}
-                        onChange={(e) => {
-                            setSubjectAsOf(e.target.value);
+                        onChange={(nextValue) => {
+                            setSubjectAsOf(nextValue);
                             setSubjectOffset(0);
                         }}
                     />
-                    {subjectSearch || subjectCodeFilter || subjectAsOf ? (
+                    {subjectSearch || subjectAsOf ? (
                         <button
                             type="button"
                             className="btn small"
                             onClick={() => {
                                 setSubjectSearch('');
-                                setSubjectCodeFilter('');
                                 setSubjectAsOf('');
                                 setSubjectOffset(0);
                             }}
@@ -958,9 +951,7 @@ export function AdminCatalogsPage() {
                             ) : (
                                 <RoleStateCard
                                     kind={
-                                        subjectSearch ||
-                                        subjectCodeFilter ||
-                                        subjectAsOf
+                                        subjectSearch || subjectAsOf
                                             ? 'search'
                                             : 'empty'
                                     }
@@ -1299,12 +1290,8 @@ export function AdminCatalogsPage() {
                                 })
                             }
                         >
-                            <option value="ACTIVE">
-                                Đang hoạt động (ACTIVE)
-                            </option>
-                            <option value="INACTIVE">
-                                Ngưng sử dụng (INACTIVE)
-                            </option>
+                            <option value="ACTIVE">Đang hoạt động</option>
+                            <option value="INACTIVE">Ngưng sử dụng</option>
                         </SelectField>
                         {classModal.submitError ? (
                             <p className="mvp-error full" role="alert">

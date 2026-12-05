@@ -8,6 +8,7 @@ import {
     type KeyboardEvent,
 } from 'react';
 import { Icon } from './icon';
+import { formatDate } from './format';
 import './date-picker.css';
 
 const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -18,17 +19,28 @@ const parse = (value: string) =>
 
 /** Local calendar dates stay YYYY-MM-DD at the form/query boundary. */
 export function DatePicker({
+    id: suppliedId,
     value,
     onChange,
     name,
     label,
+    disabled,
+    ariaInvalid,
+    ariaDescribedBy,
+    autoFocusFlag,
 }: {
+    id?: string;
     value: string;
     onChange: (value: string) => void;
     name: string;
     label: string;
+    disabled?: boolean;
+    ariaInvalid?: boolean;
+    ariaDescribedBy?: string;
+    autoFocusFlag?: boolean;
 }) {
-    const id = useId();
+    const generatedId = useId();
+    const id = suppliedId ?? generatedId;
     const trigger = useRef<HTMLButtonElement>(null);
     const popup = useRef<HTMLDivElement>(null);
     const [cursor, setCursor] = useState(() => parse(value));
@@ -135,16 +147,18 @@ export function DatePicker({
                 ref={trigger}
                 type="button"
                 className="date-picker-trigger"
-                aria-label={`${label}${value ? `: ${parse(value).toLocaleDateString('vi-VN')}` : ''}`}
+                disabled={disabled}
+                data-dialog-autofocus={autoFocusFlag || undefined}
+                aria-invalid={ariaInvalid}
+                aria-describedby={ariaDescribedBy}
+                aria-label={`${label}${value ? `: ${formatDate(value)}` : ''}`}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-controls={id}
                 onClick={handleOpen}
             >
                 <span className={value ? '' : 'date-picker-placeholder'}>
-                    {value
-                        ? parse(value).toLocaleDateString('vi-VN')
-                        : 'dd/mm/yyyy'}
+                    {value ? formatDate(value) : 'dd/mm/yyyy'}
                 </span>
                 <Icon name="calendar" size={16} />
             </button>

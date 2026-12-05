@@ -44,7 +44,7 @@ export function HistoryPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
+                    title="Lịch sử phiên bản"
                     description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <Stage2Placeholder title="Lịch sử snapshot thuộc Giai đoạn 2" />
@@ -56,7 +56,7 @@ export function HistoryPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
+                    title="Lịch sử phiên bản"
                     description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
@@ -74,7 +74,7 @@ export function HistoryPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
+                    title="Lịch sử phiên bản"
                     description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
@@ -152,7 +152,7 @@ export function HistoryPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Một phương án hiện hành. Đầy đủ dấu vết."
+                title="Lịch sử phiên bản"
                 description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 roundLabel={gov.round_code}
                 actions={

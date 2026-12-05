@@ -13,6 +13,17 @@
     min-width: 0;
 }
 
+.tass-shell .mvp-filter > .filter-trailing-action {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+}
+
+@media (max-width: 760px) {
+    .tass-shell .mvp-filter > .filter-trailing-action {
+        flex: 0 0 auto;
+    }
+}
+
 .tass-shell .matrix-viewport .matrix-assignment.teacher-highlight {
     box-shadow: none;
 }

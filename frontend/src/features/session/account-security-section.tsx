@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/shared/ui/dialog';
+import { formatDateTime as formatCanonicalDateTime } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
 import {
@@ -19,11 +20,7 @@ import styles from './account-security.module.css';
 type ActiveSecurityDialog = 'username' | 'email' | 'password' | null;
 
 function formatDateTime(iso: string | null): string {
-    if (!iso) return 'Chưa ghi nhận';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime())
-        ? iso
-        : parsed.toLocaleString('vi-VN');
+    return formatCanonicalDateTime(iso);
 }
 
 export function AccountSecuritySection() {

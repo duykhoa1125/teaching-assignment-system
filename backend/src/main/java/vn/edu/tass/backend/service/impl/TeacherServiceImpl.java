@@ -47,7 +47,7 @@ public class TeacherServiceImpl implements TeacherService {
         Specification<vn.edu.tass.backend.entity.Teacher> filters = Specification.allOf(
             InputSpecifications.equal("schoolId", effectiveSchoolId),
             InputSpecifications.equal("teacherCode", InputSpecifications.optionalText(teacherCode, "teacher_code")),
-            InputSpecifications.containsIgnoreCase("fullName", InputSpecifications.optionalText(q, "q")));
+            InputSpecifications.containsAnyIgnoreCase(InputSpecifications.optionalText(q, "q"), "fullName", "teacherCode"));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();
     }

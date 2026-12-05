@@ -2,6 +2,7 @@ import { Select } from '@/shared/ui/select';
 import { Link } from 'react-router';
 import { DEMAND_TYPE_LABELS } from '@/features/preparation/model';
 import { PillBadge, RoleStateCard } from '@/features/session/role-ui';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { DataTable, type Column } from '@/shared/ui/table';
@@ -78,7 +79,7 @@ export function RequiredComponentsStep({
         {
             key: 'range',
             title: 'HIỆU LỰC',
-            render: (row) => `${row.valid_from} → ${row.valid_to}`,
+            render: (row) => formatDateRange(row.valid_from, row.valid_to, '—'),
         },
         {
             key: 'demand',

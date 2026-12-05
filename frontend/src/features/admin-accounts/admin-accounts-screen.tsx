@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
     useAcademicYearsQuery,
     useGradesQuery,
@@ -12,6 +12,7 @@ import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
 import type { AccountStatus, AuthRole } from '@/features/session/types';
 import { useSession } from '@/features/session/use-session';
 import { useTeachersListQuery } from '@/features/teachers/queries';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { RefreshStatus } from '@/shared/ui/refresh-status';
@@ -64,6 +65,51 @@ export function AdminAccountsScreen() {
     const [resetTarget, setResetTarget] = useState<AdminAccountDto | null>(
         null,
     );
+    const [actionMenu, setActionMenu] = useState<{
+        account: AdminAccountDto;
+        top: number;
+        right: number;
+    } | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+    useEffect(() => {
+        if (!actionMenu) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            const target = event.target as Node | null;
+            if (
+                target &&
+                (menuRef.current?.contains(target) ||
+                    menuTriggerRef.current?.contains(target))
+            ) {
+                return;
+            }
+            setActionMenu(null);
+        }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setActionMenu(null);
+                menuTriggerRef.current?.focus();
+            }
+        }
+
+        function handleViewportChange() {
+            setActionMenu(null);
+        }
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('resize', handleViewportChange);
+        window.addEventListener('scroll', handleViewportChange, true);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('resize', handleViewportChange);
+            window.removeEventListener('scroll', handleViewportChange, true);
+        };
+    }, [actionMenu]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -128,7 +174,7 @@ export function AdminAccountsScreen() {
     return (
         <div className={styles.root}>
             <RolePageHeader
-                title="Mỗi tài khoản, một phạm vi rõ ràng."
+                title="Tài khoản & vai trò"
                 description="Cấp tài khoản mới, phân vai trò, thiết lập phạm vi khối/năm học và kiểm soát trạng thái truy cập."
             />
 
@@ -388,12 +434,11 @@ export function AdminAccountsScreen() {
                                                                                 styles.scopeDates
                                                                             }
                                                                         >
-                                                                            {
-                                                                                scope.valid_from
-                                                                            }{' '}
-                                                                            →{' '}
-                                                                            {scope.valid_to ??
-                                                                                '—'}
+                                                                            {formatDateRange(
+                                                                                scope.valid_from,
+                                                                                scope.valid_to,
+                                                                                '—',
+                                                                            )}
                                                                         </div>
                                                                     </div>
                                                                 ),
@@ -462,47 +507,77 @@ export function AdminAccountsScreen() {
                                                     >
                                                         <button
                                                             type="button"
-                                                            className="btn small"
+                                                            className="icon-btn"
+                                                            title="Phân vai trò"
+                                                            aria-label={`Phân vai trò cho ${item.login_name}`}
                                                             onClick={() =>
                                                                 setRolesTarget(
                                                                     item,
                                                                 )
                                                             }
                                                         >
-                                                            Vai trò
+                                                            <Icon name="shield" />
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="btn small"
+                                                            className="icon-btn"
+                                                            title="Phạm vi quản lý"
+                                                            aria-label={`Phạm vi quản lý cho ${item.login_name}`}
                                                             onClick={() =>
                                                                 setScopesTarget(
                                                                     item,
                                                                 )
                                                             }
                                                         >
-                                                            Phạm vi
+                                                            <Icon name="access" />
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="btn small"
-                                                            onClick={() =>
-                                                                setStatusTarget(
-                                                                    item,
-                                                                )
+                                                            className="icon-btn"
+                                                            title="Thao tác khác"
+                                                            aria-label={`Thao tác khác cho ${item.login_name}`}
+                                                            aria-haspopup="menu"
+                                                            aria-expanded={
+                                                                actionMenu
+                                                                    ?.account
+                                                                    .id ===
+                                                                item.id
                                                             }
+                                                            onClick={(
+                                                                event,
+                                                            ) => {
+                                                                if (
+                                                                    actionMenu
+                                                                        ?.account
+                                                                        .id ===
+                                                                    item.id
+                                                                ) {
+                                                                    setActionMenu(
+                                                                        null,
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                const trigger =
+                                                                    event.currentTarget;
+                                                                menuTriggerRef.current =
+                                                                    trigger;
+                                                                const rect =
+                                                                    trigger.getBoundingClientRect();
+                                                                setActionMenu({
+                                                                    account:
+                                                                        item,
+                                                                    top:
+                                                                        rect.bottom +
+                                                                        6,
+                                                                    right: Math.max(
+                                                                        12,
+                                                                        window.innerWidth -
+                                                                            rect.right,
+                                                                    ),
+                                                                });
+                                                            }}
                                                         >
-                                                            Trạng thái
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn small"
-                                                            onClick={() =>
-                                                                setResetTarget(
-                                                                    item,
-                                                                )
-                                                            }
-                                                        >
-                                                            Đặt lại MK
+                                                            <Icon name="dots" />
                                                         </button>
                                                     </div>
                                                 </td>
@@ -649,6 +724,46 @@ export function AdminAccountsScreen() {
                     })
                 }
             />
+
+            {actionMenu ? (
+                <div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label={`Thao tác khác cho ${actionMenu.account.login_name}`}
+                    className={styles.rowMenuPopover}
+                    style={{
+                        top: `${actionMenu.top}px`,
+                        right: `${actionMenu.right}px`,
+                    }}
+                >
+                    <button
+                        type="button"
+                        role="menuitem"
+                        className={styles.rowMenuItem}
+                        onClick={() => {
+                            const target = actionMenu.account;
+                            setActionMenu(null);
+                            setStatusTarget(target);
+                        }}
+                    >
+                        <Icon name="lock" />
+                        <span>Trạng thái tài khoản</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="menuitem"
+                        className={styles.rowMenuItem}
+                        onClick={() => {
+                            const target = actionMenu.account;
+                            setActionMenu(null);
+                            setResetTarget(target);
+                        }}
+                    >
+                        <Icon name="reset" />
+                        <span>Đặt lại mật khẩu</span>
+                    </button>
+                </div>
+            ) : null}
         </div>
     );
 }
