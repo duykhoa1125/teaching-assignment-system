@@ -86,7 +86,7 @@ export function UpdateAccountStatusDialog({
                     >
                         {ALL_ACCOUNT_STATUSES.map((candidate) => (
                             <option key={candidate} value={candidate}>
-                                {accountStatusLabels[candidate]} ({candidate})
+                                {accountStatusLabels[candidate]}
                             </option>
                         ))}
                     </Select>

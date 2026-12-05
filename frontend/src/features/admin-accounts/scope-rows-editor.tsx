@@ -47,7 +47,7 @@ export function ScopeRowsEditor({
     }
 
     return (
-        <div className={styles.full}>
+        <div className={`${styles.full} ${styles.scopeEditor} scope-editor`}>
             <div className={styles.scopeEditorHeader}>
                 <strong>Phạm vi quản lý (Khối / Năm học)</strong>
                 <button
@@ -90,7 +90,7 @@ export function ScopeRowsEditor({
                                     <option value="">Chọn khối…</option>
                                     {grades.map((grade) => (
                                         <option key={grade.id} value={grade.id}>
-                                            {grade.name} ({grade.grade_code})
+                                            {grade.name}
                                         </option>
                                     ))}
                                 </Select>

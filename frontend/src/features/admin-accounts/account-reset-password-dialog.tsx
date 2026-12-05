@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import {
@@ -22,6 +23,8 @@ export function ResetAccountPasswordDialog({
     const mutation = useResetAccountPasswordMutation();
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [mustChangePassword, setMustChangePassword] = useState(true);
     const [errors, setErrors] = useState<ResetPasswordValidationErrors>({});
     const [apiError, setApiError] = useState<string | null>(null);
@@ -33,6 +36,8 @@ export function ResetAccountPasswordDialog({
         setLastAccountId(account?.id ?? null);
         setNewPassword('');
         setConfirmPassword('');
+        setShowNewPassword(false);
+        setShowConfirmPassword(false);
         setMustChangePassword(true);
         setErrors({});
         setApiError(null);
@@ -70,7 +75,11 @@ export function ResetAccountPasswordDialog({
         <Dialog
             open={account !== null}
             onOpenChange={(open) => {
-                if (!open && !mutation.isPending) onOpenChange(false);
+                if (!open && !mutation.isPending) {
+                    setShowNewPassword(false);
+                    setShowConfirmPassword(false);
+                    onOpenChange(false);
+                }
             }}
             title="Đặt lại mật khẩu tài khoản"
             description={
@@ -93,22 +102,42 @@ export function ResetAccountPasswordDialog({
 
                 <label className={`${styles.field} ${styles.full}`}>
                     <span>Mật khẩu mới (8–128 ký tự)</span>
-                    <input
-                        type="password"
-                        data-dialog-autofocus
-                        autoComplete="new-password"
-                        value={newPassword}
-                        disabled={mutation.isPending}
-                        aria-invalid={errors.newPassword ? 'true' : undefined}
-                        onChange={(event) => {
-                            setNewPassword(event.target.value);
-                            setErrors((prev) => ({
-                                ...prev,
-                                newPassword: undefined,
-                            }));
-                            setApiError(null);
-                        }}
-                    />
+                    <span className="auth-password account-password-field">
+                        <input
+                            type={showNewPassword ? 'text' : 'password'}
+                            data-dialog-autofocus
+                            autoComplete="new-password"
+                            value={newPassword}
+                            disabled={mutation.isPending}
+                            aria-invalid={
+                                errors.newPassword ? 'true' : undefined
+                            }
+                            onChange={(event) => {
+                                setNewPassword(event.target.value);
+                                setErrors((prev) => ({
+                                    ...prev,
+                                    newPassword: undefined,
+                                }));
+                                setApiError(null);
+                            }}
+                        />
+                        <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={
+                                showNewPassword
+                                    ? 'Ẩn mật khẩu mới'
+                                    : 'Hiện mật khẩu mới'
+                            }
+                            aria-pressed={showNewPassword}
+                            disabled={mutation.isPending}
+                            onClick={() =>
+                                setShowNewPassword((shown) => !shown)
+                            }
+                        >
+                            <Icon glyph={showNewPassword ? EyeOff : Eye} />
+                        </button>
+                    </span>
                     {errors.newPassword ? (
                         <span className={styles.fieldError}>
                             {errors.newPassword}
@@ -118,23 +147,41 @@ export function ResetAccountPasswordDialog({
 
                 <label className={`${styles.field} ${styles.full}`}>
                     <span>Xác nhận mật khẩu mới</span>
-                    <input
-                        type="password"
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        disabled={mutation.isPending}
-                        aria-invalid={
-                            errors.confirmPassword ? 'true' : undefined
-                        }
-                        onChange={(event) => {
-                            setConfirmPassword(event.target.value);
-                            setErrors((prev) => ({
-                                ...prev,
-                                confirmPassword: undefined,
-                            }));
-                            setApiError(null);
-                        }}
-                    />
+                    <span className="auth-password account-password-field">
+                        <input
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            value={confirmPassword}
+                            disabled={mutation.isPending}
+                            aria-invalid={
+                                errors.confirmPassword ? 'true' : undefined
+                            }
+                            onChange={(event) => {
+                                setConfirmPassword(event.target.value);
+                                setErrors((prev) => ({
+                                    ...prev,
+                                    confirmPassword: undefined,
+                                }));
+                                setApiError(null);
+                            }}
+                        />
+                        <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={
+                                showConfirmPassword
+                                    ? 'Ẩn mật khẩu xác nhận'
+                                    : 'Hiện mật khẩu xác nhận'
+                            }
+                            aria-pressed={showConfirmPassword}
+                            disabled={mutation.isPending}
+                            onClick={() =>
+                                setShowConfirmPassword((shown) => !shown)
+                            }
+                        >
+                            <Icon glyph={showConfirmPassword ? EyeOff : Eye} />
+                        </button>
+                    </span>
                     {errors.confirmPassword ? (
                         <span className={styles.fieldError}>
                             {errors.confirmPassword}

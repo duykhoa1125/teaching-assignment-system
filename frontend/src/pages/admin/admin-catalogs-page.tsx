@@ -561,7 +561,7 @@ export function AdminCatalogsPage() {
         },
         {
             key: 'year',
-            title: 'NĂM HỌC',
+            title: 'NĂM HỌC / TRƯỜNG',
             render: (row) => yearLabel(row.academic_year_id),
         },
         {
@@ -630,7 +630,7 @@ export function AdminCatalogsPage() {
         {
             key: 'code',
             title: 'MÃ KHỐI',
-            render: (row) => <code className="mvp-code">{row.grade_code}</code>,
+            render: (row) => <strong>{row.grade_code}</strong>,
         },
         {
             key: 'level',
@@ -693,7 +693,7 @@ export function AdminCatalogsPage() {
         {
             key: 'code',
             title: 'MÃ CẤP HỌC',
-            render: (row) => <code className="mvp-code">{row.level_code}</code>,
+            render: (row) => <strong>{row.level_code}</strong>,
         },
         {
             key: 'actions',

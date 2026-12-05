@@ -66,6 +66,56 @@
     overscroll-behavior: contain;
 }
 
+.tass-shell .workspace-popover {
+    border-color: color-mix(in oklch, var(--line) 65%, var(--muted));
+    box-shadow: 0 20px 44px rgba(20, 24, 16, 0.18);
+}
+
+.tass-shell .shell-dialog .account-portrait-avatar > .avatar {
+    width: 48px;
+    height: 48px;
+}
+
+.tass-shell .account-password-field > input {
+    padding-right: 45px;
+}
+
+.tass-shell .prototype-dialog:has(.scope-dialog-form) .modal {
+    display: flex;
+    max-height: 90dvh;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.tass-shell .prototype-dialog:has(.scope-dialog-form) .modal-header {
+    flex: 0 0 auto;
+}
+
+.tass-shell .prototype-dialog:has(.scope-dialog-form) .modal-body {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+
+.tass-shell .scope-dialog-form {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tass-shell .scope-dialog-form > .scope-editor {
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.tass-shell .scope-dialog-form > .scope-dialog-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+}
+
 @media print {
     .tass-shell [data-auth-root] {
         display: none !important;

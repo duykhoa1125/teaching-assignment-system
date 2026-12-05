@@ -86,7 +86,10 @@ export function EditAccountScopesDialog({
             variant="prototype"
             wide
         >
-            <form className={styles.mvpForm} onSubmit={handleSubmit}>
+            <form
+                className={`${styles.mvpForm} scope-dialog-form`}
+                onSubmit={handleSubmit}
+            >
                 <ScopeRowsEditor
                     scopes={scopes}
                     onChange={(next) => {
@@ -110,7 +113,7 @@ export function EditAccountScopesDialog({
                     </div>
                 ) : null}
 
-                <div className={styles.formActions}>
+                <div className={`${styles.formActions} scope-dialog-footer`}>
                     <button
                         type="button"
                         className="btn"

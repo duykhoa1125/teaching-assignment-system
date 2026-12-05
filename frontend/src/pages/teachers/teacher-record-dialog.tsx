@@ -1,5 +1,4 @@
 import { useId, useState, type FormEvent } from 'react';
-import { formatDateRange } from '@/shared/ui/format';
 import type {
     EducationLevel,
     Grade,
@@ -42,6 +41,17 @@ import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import { Select } from '@/shared/ui/select';
 import styles from './teachers-page.module.css';
+
+const POSITION_OPTIONS = [
+    { value: 'TEACHER', label: 'Giáo viên' },
+    { value: 'DEPARTMENT_HEAD', label: 'Tổ trưởng chuyên môn' },
+] as const;
+
+function semesterYearLabel(semester: Semester) {
+    const startYear = semester.starts_on.slice(0, 4);
+    const endYear = semester.ends_on.slice(0, 4);
+    return startYear === endYear ? startYear : `${startYear}–${endYear}`;
+}
 
 export type TeacherRecordModalState =
     | { mode: 'create'; kind: TeacherRecordKind }
@@ -468,8 +478,7 @@ function TeacherRecordFormBody({
                 <option value="">Chọn học kỳ</option>
                 {semesters.map((item) => (
                     <option key={item.id} value={item.id}>
-                        Học kỳ {item.semester_no} (
-                        {formatDateRange(item.starts_on, item.ends_on, '—')})
+                        Học kỳ {item.semester_no} ({semesterYearLabel(item)})
                     </option>
                 ))}
             </Select>
@@ -595,13 +604,11 @@ function TeacherRecordFormBody({
                     </div>
                     <div className={styles.field}>
                         <label htmlFor={f4}>
-                            Mã vị trí{' '}
+                            Vị trí công tác{' '}
                             <span className={styles.requiredMark}>*</span>
                         </label>
-                        <input
+                        <Select
                             id={f4}
-                            type="text"
-                            maxLength={50}
                             value={positionCode}
                             disabled={busy}
                             aria-invalid={Boolean(fieldErrors.position_code)}
@@ -609,7 +616,20 @@ function TeacherRecordFormBody({
                                 setPositionCode(e.target.value);
                                 clearError('position_code');
                             }}
-                        />
+                        >
+                            {!POSITION_OPTIONS.some(
+                                (option) => option.value === positionCode,
+                            ) ? (
+                                <option value={positionCode}>
+                                    Vị trí hiện tại
+                                </option>
+                            ) : null}
+                            {POSITION_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </Select>
                         {fieldErrors.position_code ? (
                             <span className={styles.fieldError} role="alert">
                                 {fieldErrors.position_code}
@@ -989,13 +1009,11 @@ function TeacherRecordFormBody({
                     </div>
                     <div className={styles.field}>
                         <label htmlFor={f4}>
-                            Mã vị trí{' '}
+                            Vị trí công tác{' '}
                             <span className={styles.requiredMark}>*</span>
                         </label>
-                        <input
+                        <Select
                             id={f4}
-                            type="text"
-                            maxLength={50}
                             value={positionCode}
                             disabled={busy}
                             aria-invalid={Boolean(fieldErrors.position_code)}
@@ -1003,7 +1021,20 @@ function TeacherRecordFormBody({
                                 setPositionCode(e.target.value);
                                 clearError('position_code');
                             }}
-                        />
+                        >
+                            {!POSITION_OPTIONS.some(
+                                (option) => option.value === positionCode,
+                            ) ? (
+                                <option value={positionCode}>
+                                    Vị trí hiện tại
+                                </option>
+                            ) : null}
+                            {POSITION_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </Select>
                         {fieldErrors.position_code ? (
                             <span className={styles.fieldError} role="alert">
                                 {fieldErrors.position_code}

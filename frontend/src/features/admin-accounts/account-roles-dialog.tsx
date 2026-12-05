@@ -124,9 +124,7 @@ export function EditAccountRolesDialog({
                                         onChange={() => toggleRole(roleCode)}
                                     />
                                     <span>
-                                        <strong>
-                                            {def.label} ({def.name})
-                                        </strong>
+                                        <strong>{def.label}</strong>
                                         <small>{def.description}</small>
                                     </span>
                                 </label>

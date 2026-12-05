@@ -925,11 +925,6 @@ export function AppLayout() {
                                     ? (context?.school ?? schoolDisplayName)
                                     : 'Chưa có phạm vi truy cập'}
                             </h3>
-                            <p>
-                                {hasMultiRole
-                                    ? `Đang dùng: ${roleDef.label}`
-                                    : roleDef.label}
-                            </p>
                         </div>
                     </div>
                     <div className="detail-grid">
@@ -1052,7 +1047,20 @@ export function AppLayout() {
                         </div>
                     ) : null}
                 </div>
-                <div className="modal-footer">
+                <div
+                    className="modal-footer"
+                    style={{ justifyContent: 'space-between' }}
+                >
+                    {isAuthenticated ? (
+                        <button
+                            className="btn ghost account-logout-btn"
+                            type="button"
+                            onClick={() => void logout('logout')}
+                        >
+                            <Icon name="logout" />
+                            Đăng xuất
+                        </button>
+                    ) : null}
                     <button
                         className="btn"
                         type="button"
@@ -1060,15 +1068,6 @@ export function AppLayout() {
                     >
                         Đóng
                     </button>
-                    {isAuthenticated ? (
-                        <button
-                            className="btn danger"
-                            type="button"
-                            onClick={() => void logout('logout')}
-                        >
-                            Đăng xuất
-                        </button>
-                    ) : null}
                 </div>
             </ShellModal>
             <ShellModal

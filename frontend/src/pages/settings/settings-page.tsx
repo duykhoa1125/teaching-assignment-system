@@ -10,6 +10,7 @@ import { useSession } from '@/features/session/use-session';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
+import './settings-page.css';
 
 export function SettingsPage() {
     const { isMockMode, account, role, activeContext, setModal, logout } =
@@ -50,7 +51,7 @@ export function SettingsPage() {
                 title="Hồ sơ & cài đặt"
                 description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
             />
-            <div className="role-module-grid">
+            <div className="role-module-grid settings-module-grid">
                 <section className="panel role-module account-settings">
                     <h2>Hồ sơ cá nhân</h2>
                     <div className="account-portrait">

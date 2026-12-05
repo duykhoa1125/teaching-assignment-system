@@ -163,7 +163,7 @@ function TeacherFormBody({
                     ) : (
                         schools.map((school) => (
                             <option key={school.id} value={school.id}>
-                                {`${school.name} (${school.school_code})`}
+                                {school.name}
                             </option>
                         ))
                     )}

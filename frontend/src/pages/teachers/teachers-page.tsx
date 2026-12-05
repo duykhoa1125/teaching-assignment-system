@@ -179,7 +179,6 @@ export function TeachersPage() {
         setOffset(0);
     }
 
-    const currentPage = Math.floor(offset / TEACHERS_PAGE_SIZE) + 1;
     const rangeStart = rows.length > 0 ? offset + 1 : 0;
     const rangeEnd = offset + rows.length;
     const selectedSchool =
@@ -636,16 +635,11 @@ export function TeachersPage() {
 
                     <nav className={styles.tableBottom} aria-label="Phân trang">
                         <span aria-live="polite">
-                            {teachersQuery.isPlaceholderData ? (
-                                'Đang cập nhật kết quả…'
-                            ) : (
-                                <>
-                                    Trang {currentPage}
-                                    {rows.length > 0
-                                        ? ` · Dòng ${rangeStart}–${rangeEnd} · Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
-                                        : ` · 0 hồ sơ · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
-                                </>
-                            )}
+                            {teachersQuery.isPlaceholderData
+                                ? 'Đang cập nhật kết quả…'
+                                : rows.length > 0
+                                  ? `Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
+                                  : `Hiển thị 0 · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
                             {teachersQuery.isFetching &&
                             !teachersQuery.isPending ? (
                                 <>

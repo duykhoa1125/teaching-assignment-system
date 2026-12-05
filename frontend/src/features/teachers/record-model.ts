@@ -153,7 +153,7 @@ export function validateEmploymentForm(
 
     if (!departmentId) errors.department_id = 'Vui lòng chọn tổ chuyên môn.';
     if (!semesterId) errors.semester_id = 'Vui lòng chọn học kỳ.';
-    if (!positionCode) errors.position_code = 'Vui lòng nhập mã vị trí.';
+    if (!positionCode) errors.position_code = 'Vui lòng chọn vị trí công tác.';
     else if (positionCode.length > 50)
         errors.position_code = 'Mã vị trí tối đa 50 ký tự.';
 
@@ -341,7 +341,7 @@ export function validateWorkloadBasisForm(
 
     if (!semesterId) errors.semester_id = 'Vui lòng chọn học kỳ.';
     if (!educationLevelId) errors.education_level_id = 'Vui lòng chọn cấp học.';
-    if (!positionCode) errors.position_code = 'Vui lòng nhập mã vị trí.';
+    if (!positionCode) errors.position_code = 'Vui lòng chọn vị trí công tác.';
     else if (positionCode.length > 50)
         errors.position_code = 'Mã vị trí tối đa 50 ký tự.';
 
