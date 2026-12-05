@@ -46,20 +46,26 @@ function buildAccount(input: {
     login_name: string;
     display_name: string;
     roles: AuthRole[];
+    email?: string | null;
+    email_linked_at?: string | null;
     status?: 'ACTIVE' | 'LOCKED' | 'DISABLED';
     manager_scopes?: ManagerScope[];
 }): AuthAccount {
+    const email = input.email ?? null;
+    const emailLinked = email !== null;
     return {
         user_id: input.user_id,
         school_id: input.school_id,
         teacher_id: input.teacher_id,
         login_name: input.login_name,
-        email: null,
-        email_linked: false,
-        email_linked_at: null,
+        email,
+        email_linked: emailLinked,
+        email_linked_at: emailLinked
+            ? (input.email_linked_at ?? '2026-08-01T08:00:00Z')
+            : null,
         can_change_username: true,
         username_changed_at: null,
-        can_change_password: false,
+        can_change_password: emailLinked,
         display_name: input.display_name,
         status: input.status ?? 'ACTIVE',
         must_change_password: false,
@@ -75,16 +81,20 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 1,
         school_id: 1,
         teacher_id: null,
-        login_name: 'quantri@tass.demo',
+        login_name: 'quantri.anhoa',
         display_name: 'Lê Hải An',
+        email: 'lehaian@thpt-anhoa.edu.vn',
+        email_linked_at: '2026-08-01T08:00:00Z',
         roles: ['ADMINISTRATOR'],
     }),
     buildAccount({
         user_id: 2,
         school_id: 1,
         teacher_id: null,
-        login_name: 'quanly@tass.demo',
+        login_name: 'quanly.anhoa',
         display_name: 'Nguyễn Minh Khoa',
+        email: 'minhkhoa@thpt-anhoa.edu.vn',
+        email_linked_at: '2026-08-01T08:15:00Z',
         roles: ['ACADEMIC_MANAGER'],
         manager_scopes: AN_HOA_SCOPES,
     }),
@@ -92,7 +102,7 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 3,
         school_id: 1,
         teacher_id: 101,
-        login_name: 'giaovien@tass.demo',
+        login_name: 'gv.minhan',
         display_name: 'Nguyễn Minh An',
         roles: ['TEACHER'],
     }),
@@ -100,7 +110,7 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 4,
         school_id: 1,
         teacher_id: null,
-        login_name: 'kiemnhiem@tass.demo',
+        login_name: 'kiemnhiem.anhoa',
         display_name: 'Nguyễn Minh Khoa',
         roles: ['ADMINISTRATOR', 'ACADEMIC_MANAGER'],
         manager_scopes: AN_HOA_SCOPES,
@@ -109,7 +119,7 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 5,
         school_id: 1,
         teacher_id: 105,
-        login_name: 'tamkhoa@tass.demo',
+        login_name: 'tamkhoa.anhoa',
         display_name: 'Võ Thanh Bình',
         roles: ['TEACHER'],
         status: 'LOCKED',
@@ -118,7 +128,7 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 6,
         school_id: 0,
         teacher_id: null,
-        login_name: 'chuaphamvi@tass.demo',
+        login_name: 'chuaphamvi.anhoa',
         display_name: 'Lê Bình Minh',
         roles: ['ACADEMIC_MANAGER'],
     }),
@@ -126,7 +136,7 @@ export const demoAccounts: AuthAccount[] = [
         user_id: 7,
         school_id: 2,
         teacher_id: 201,
-        login_name: 'gvthcs@tass.demo',
+        login_name: 'gv.binhminh',
         display_name: 'Bùi Quang Huy',
         roles: ['TEACHER'],
     }),

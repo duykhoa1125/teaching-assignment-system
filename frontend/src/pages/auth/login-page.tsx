@@ -23,19 +23,19 @@ const QUICK_ACCOUNTS: readonly {
 }[] = [
     {
         id: 'admin',
-        login: 'quantri@tass.demo',
+        login: 'quantri.anhoa',
         label: 'Quản trị',
         icon: 'shield',
     },
     {
         id: 'manager',
-        login: 'quanly@tass.demo',
+        login: 'quanly.anhoa',
         label: 'Điều phối',
         icon: 'assignment',
     },
     {
         id: 'teacher',
-        login: 'giaovien@tass.demo',
+        login: 'gv.minhan',
         label: 'Giáo viên',
         icon: 'user',
     },
@@ -49,25 +49,25 @@ const OTHER_ACCOUNTS: readonly {
 }[] = [
     {
         id: 'dual',
-        login: 'kiemnhiem@tass.demo',
+        login: 'kiemnhiem.anhoa',
         label: 'Kiêm nhiệm',
         description: 'Hai vai trò, một tài khoản',
     },
     {
         id: 'locked',
-        login: 'tamkhoa@tass.demo',
+        login: 'tamkhoa.anhoa',
         label: 'Tạm khóa',
         description: 'Trạng thái tài khoản bị khóa',
     },
     {
         id: 'unscoped',
-        login: 'chuaphamvi@tass.demo',
+        login: 'chuaphamvi.anhoa',
         label: 'Chưa có phạm vi',
         description: 'Chưa được gán đơn vị quản lý',
     },
     {
         id: 'teacher-thcs',
-        login: 'gvthcs@tass.demo',
+        login: 'gv.binhminh',
         label: 'Giáo viên THCS',
         description: 'KHTN · đợt THCS trải nghiệm',
     },
@@ -409,10 +409,9 @@ export function LoginPage() {
                                                 name="login"
                                                 autoComplete="username"
                                                 spellCheck={false}
-                                                inputMode="email"
                                                 placeholder={
                                                     isMockMode
-                                                        ? 'quanly@tass.demo'
+                                                        ? 'quanly.anhoa hoặc email'
                                                         : 'ten.dang.nhap hoặc email'
                                                 }
                                                 value={loginDraft}

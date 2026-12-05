@@ -37,7 +37,7 @@ export const layoutPreview: WorkspacePreview = {
     ],
     account: {
         name: 'Nguyễn Minh Khoa',
-        email: 'quanly@tass.demo',
+        email: 'minhkhoa@thpt-anhoa.edu.vn',
         role: 'Quản lý đào tạo',
         roleCode: 'Academic Manager',
     },

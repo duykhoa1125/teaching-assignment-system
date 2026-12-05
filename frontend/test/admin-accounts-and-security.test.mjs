@@ -19,7 +19,14 @@ import {
     validateLinkEmail,
 } from '../src/features/session/account-security.ts';
 import { ApiError } from '../src/shared/api/http.ts';
-import { DEMO_LOGIN_PASSWORD } from '../src/mocks/fixtures/accounts.ts';
+import {
+    DEMO_LOGIN_PASSWORD,
+    demoAccounts,
+} from '../src/mocks/fixtures/accounts.ts';
+import {
+    USERNAME_PATTERN,
+    EMAIL_PATTERN,
+} from '../src/features/session/account-security.ts';
 import { mockServer } from '../src/mocks/node.ts';
 import { mockStore } from '../src/mocks/store.ts';
 
@@ -61,6 +68,35 @@ test('admin-accounts feature modules never import src/mocks or lucide-react', ()
             `${file} must not import lucide-react`,
         );
     }
+});
+
+test('demoAccounts fixtures obey backend login_name/email contracts and cover linked and unlinked states', () => {
+    const logins = new Set();
+    let linkedCount = 0;
+    let unlinkedCount = 0;
+
+    for (const acc of demoAccounts) {
+        assert.match(acc.login_name, USERNAME_PATTERN);
+        assert.equal(acc.login_name.includes('@'), false);
+        assert.equal(logins.has(acc.login_name), false);
+        logins.add(acc.login_name);
+
+        if (acc.email_linked) {
+            linkedCount++;
+            assert.ok(acc.email);
+            assert.match(acc.email, EMAIL_PATTERN);
+            assert.ok(acc.email_linked_at);
+            assert.equal(acc.can_change_password, true);
+        } else {
+            unlinkedCount++;
+            assert.equal(acc.email, null);
+            assert.equal(acc.email_linked_at, null);
+            assert.equal(acc.can_change_password, false);
+        }
+    }
+
+    assert.ok(linkedCount >= 1);
+    assert.ok(unlinkedCount >= 1);
 });
 
 test('account-security validators enforce backend username, email, password rules and map API errors', () => {
@@ -200,7 +236,7 @@ test('MSW self-service security enforces 1-time username/email and email-gated p
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'giaovien@tass.demo',
+            login: 'gv.minhan',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -221,6 +257,15 @@ test('MSW self-service security enforces 1-time username/email and email-gated p
     });
     assert.equal(blockedPass.status, 422);
     assert.equal((await blockedPass.json()).code, 'EMAIL_LINK_REQUIRED');
+
+    // Same username change -> 400 INVALID_REQUEST (does not consume 1-time rename)
+    const sameRename = await fetch(`${base}/auth/change-username`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ new_username: 'gv.minhan' }),
+    });
+    assert.equal(sameRename.status, 400);
+    assert.equal((await sameRename.json()).code, 'INVALID_REQUEST');
 
     // Username change succeeds ONCE before email linking
     const renamedRes = await fetch(`${base}/auth/change-username`, {
@@ -307,7 +352,7 @@ test('MSW /api/admin/accounts enforces RBAC, school isolation, no-email create, 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quanly@tass.demo',
+            login: 'quanly.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -315,16 +360,19 @@ test('MSW /api/admin/accounts enforces RBAC, school isolation, no-email create, 
     assert.equal(forbiddenList.status, 403);
     assert.equal((await forbiddenList.json()).code, 'ACCESS_DENIED');
 
-    // Login as school_id=1 Administrator (user_id=1)
+    // Login as school_id=1 Administrator (user_id=1) — works with both username and linked email
     const adminLogin = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quantri@tass.demo',
+            login: 'quantri.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
     assert.equal(adminLogin.status, 200);
+    const adminSession = await adminLogin.json();
+    assert.equal(adminSession.email_linked, true);
+    assert.equal(adminSession.can_change_password, true);
 
     // List isolates to school_id=1 (accounts 1..5) and excludes school_id=0 (6) and school_id=2 (7)
     const listRes = await fetch(`${base}/admin/accounts?limit=20&offset=0`);
@@ -375,7 +423,9 @@ test('MSW /api/admin/accounts enforces RBAC, school isolation, no-email create, 
         }),
     });
     assert.equal(createRes.status, 201);
-    assert.ok(createRes.headers.get('Location')?.startsWith('/api/admin/accounts/'));
+    assert.ok(
+        createRes.headers.get('Location')?.startsWith('/api/admin/accounts/'),
+    );
     const created = await createRes.json();
     assert.equal(created.login_name, 'gv.tran.ha');
     assert.equal(created.email, null);
@@ -401,20 +451,23 @@ test('MSW /api/admin/accounts enforces RBAC, school isolation, no-email create, 
     assert.equal((await selfLock.json()).code, 'SELF_STATUS_CHANGE_FORBIDDEN');
 
     // Invalid scope range outside academic year -> 422 INVALID_SCOPE
-    const badScope = await fetch(`${base}/admin/accounts/${created.id}/scopes`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            manager_scopes: [
-                {
-                    grade_id: 10,
-                    academic_year_id: 1,
-                    valid_from: '2025-01-01',
-                    valid_to: '2025-12-31',
-                },
-            ],
-        }),
-    });
+    const badScope = await fetch(
+        `${base}/admin/accounts/${created.id}/scopes`,
+        {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                manager_scopes: [
+                    {
+                        grade_id: 10,
+                        academic_year_id: 1,
+                        valid_from: '2025-01-01',
+                        valid_to: '2025-12-31',
+                    },
+                ],
+            }),
+        },
+    );
     assert.equal(badScope.status, 422);
     assert.equal((await badScope.json()).code, 'INVALID_SCOPE');
 

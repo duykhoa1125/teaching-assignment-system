@@ -217,10 +217,7 @@ test('round-context resolves real round_id and semester_id when provided', () =>
         },
     ];
 
-    assert.equal(
-        resolveDefaultRound(rounds, 'round-9', undefined, 9)?.id,
-        9,
-    );
+    assert.equal(resolveDefaultRound(rounds, 'round-9', undefined, 9)?.id, 9);
     assert.equal(
         resolveSemesterForRound(null, semesters, 'semester-2', 2)?.id,
         2,
@@ -237,7 +234,7 @@ test('MSW GET /api/teachers/:id/profile enforces RBAC, school isolation, and sem
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quantri@tass.demo',
+            login: 'quantri.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -282,7 +279,7 @@ test('MSW GET /api/teachers/:id/profile enforces RBAC, school isolation, and sem
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'giaovien@tass.demo',
+            login: 'gv.minhan',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });

@@ -4,7 +4,6 @@ import {
     useGradesQuery,
 } from '@/features/catalogs/queries';
 import {
-    PersonIdentity,
     PillBadge,
     RolePageHeader,
     RoleStateCard,
@@ -14,6 +13,7 @@ import type { AccountStatus, AuthRole } from '@/features/session/types';
 import { useSession } from '@/features/session/use-session';
 import { useTeachersListQuery } from '@/features/teachers/queries';
 import { Icon } from '@/shared/ui/icon';
+import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { RefreshStatus } from '@/shared/ui/refresh-status';
 import { Select } from '@/shared/ui/select';
 import { Pagination } from '@/shared/ui/table';
@@ -52,14 +52,18 @@ export function AdminAccountsScreen() {
     const [offset, setOffset] = useState(0);
 
     const [createOpen, setCreateOpen] = useState(false);
-    const [rolesTarget, setRolesTarget] = useState<AdminAccountDto | null>(null);
+    const [rolesTarget, setRolesTarget] = useState<AdminAccountDto | null>(
+        null,
+    );
     const [scopesTarget, setScopesTarget] = useState<AdminAccountDto | null>(
         null,
     );
     const [statusTarget, setStatusTarget] = useState<AdminAccountDto | null>(
         null,
     );
-    const [resetTarget, setResetTarget] = useState<AdminAccountDto | null>(null);
+    const [resetTarget, setResetTarget] = useState<AdminAccountDto | null>(
+        null,
+    );
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -126,16 +130,6 @@ export function AdminAccountsScreen() {
             <RolePageHeader
                 title="Mỗi tài khoản, một phạm vi rõ ràng."
                 description="Cấp tài khoản mới, phân vai trò, thiết lập phạm vi khối/năm học và kiểm soát trạng thái truy cập."
-                actions={
-                    <button
-                        type="button"
-                        className="btn primary"
-                        onClick={() => setCreateOpen(true)}
-                    >
-                        <Icon name="plus" size={16} />
-                        Cấp tài khoản
-                    </button>
-                }
             />
 
             <div className={styles.mvpToolbar}>
@@ -207,6 +201,14 @@ export function AdminAccountsScreen() {
                                 !accountsQuery.isPending
                             }
                         />
+                        <button
+                            type="button"
+                            className="btn primary"
+                            onClick={() => setCreateOpen(true)}
+                        >
+                            <Icon name="plus" size={16} />
+                            Cấp tài khoản
+                        </button>
                     </div>
                 </div>
             </div>
@@ -268,30 +270,65 @@ export function AdminAccountsScreen() {
                                                             styles.accountIdentity
                                                         }
                                                     >
-                                                        <PersonIdentity
-                                                            name={
-                                                                item.display_name
-                                                            }
-                                                            detail={
-                                                                item.login_name
-                                                            }
+                                                        <PortraitAvatar
                                                             portraitKey={
                                                                 spec.portraitKey
                                                             }
                                                             colorIndex={
                                                                 spec.colorIndex
                                                             }
-                                                        />
-                                                        <span
                                                             className={
-                                                                styles.accountMeta
+                                                                styles.accountAvatar
+                                                            }
+                                                        />
+                                                        <div
+                                                            className={
+                                                                styles.accountIdentityCopy
                                                             }
                                                         >
+                                                            <strong
+                                                                className={
+                                                                    styles.accountName
+                                                                }
+                                                            >
+                                                                {
+                                                                    item.display_name
+                                                                }
+                                                            </strong>
+                                                            <span
+                                                                className={
+                                                                    styles.accountLogin
+                                                                }
+                                                            >
+                                                                {
+                                                                    item.login_name
+                                                                }
+                                                            </span>
                                                             {item.email_linked &&
-                                                            item.email
-                                                                ? item.email
-                                                                : 'Chưa liên kết email'}
-                                                        </span>
+                                                            item.email ? (
+                                                                <span
+                                                                    className={`${styles.accountEmailChip} ${styles.accountEmailLinked}`}
+                                                                >
+                                                                    <Icon name="mail" />
+                                                                    <span>
+                                                                        {
+                                                                            item.email
+                                                                        }
+                                                                    </span>
+                                                                </span>
+                                                            ) : (
+                                                                <span
+                                                                    className={`${styles.accountEmailChip} ${styles.accountEmailPending}`}
+                                                                >
+                                                                    <Icon name="mail" />
+                                                                    <span>
+                                                                        Chưa
+                                                                        liên kết
+                                                                        email
+                                                                    </span>
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td>

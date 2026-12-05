@@ -53,7 +53,8 @@ const ROLE_PRIORITY: readonly AuthRole[] = [
     'TEACHER',
 ];
 const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN =
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 type StoredMockAuth = { userId: number; activeRole: AuthRole };
@@ -154,9 +155,9 @@ const MOCK_RULE_DEFINITIONS: RuleDefinitionOption[] = [
         rule_set_code: 'RULE_THPT_2026_V1',
         rule_code: 'DEMO_BASE',
         rule_type: 'DEMO',
-        source_document: 'Thông tư định mức giảng dạy mẫu',
+        source_document: 'Thông tư định mức giảng dạy THPT 2026',
         valid_from: '2026-08-01',
-        valid_to: '2026-12-31',
+        valid_to: '2027-07-31',
     },
     {
         id: 2,
@@ -164,9 +165,39 @@ const MOCK_RULE_DEFINITIONS: RuleDefinitionOption[] = [
         rule_set_code: 'RULE_THPT_2026_V1',
         rule_code: 'DEMO_HOMEROOM',
         rule_type: 'DEMO',
-        source_document: 'Quy định giảm trừ chủ nhiệm mẫu',
+        source_document: 'Quy định giảm trừ chủ nhiệm THPT',
         valid_from: '2026-08-01',
-        valid_to: '2026-12-31',
+        valid_to: '2027-07-31',
+    },
+    {
+        id: 3,
+        rule_set_version_id: 1,
+        rule_set_code: 'RULE_THPT_2026_V1',
+        rule_code: 'DEMO_PERSONAL',
+        rule_type: 'DEMO',
+        source_document: 'Quy định giảm trừ kiêm nhiệm chuyên môn THPT',
+        valid_from: '2026-08-01',
+        valid_to: '2027-07-31',
+    },
+    {
+        id: 4,
+        rule_set_version_id: 2,
+        rule_set_code: 'RULE_THCS_2026_V1',
+        rule_code: 'DEMO_BASE_THCS',
+        rule_type: 'DEMO',
+        source_document: 'Thông tư định mức giảng dạy THCS 2026',
+        valid_from: '2026-08-01',
+        valid_to: '2027-07-31',
+    },
+    {
+        id: 5,
+        rule_set_version_id: 2,
+        rule_set_code: 'RULE_THCS_2026_V1',
+        rule_code: 'DEMO_HOMEROOM_THCS',
+        rule_type: 'DEMO',
+        source_document: 'Quy định giảm trừ chủ nhiệm THCS',
+        valid_from: '2026-08-01',
+        valid_to: '2027-07-31',
     },
 ];
 
@@ -189,13 +220,23 @@ let generation = 0;
 let activeAuth: StoredMockAuth | null = readMockSection<StoredMockAuth>('auth');
 
 const savedAccounts = readMockSection<StoredAccountsEnvelope>('accounts');
-let accountsState: StoredMockAccount[] = savedAccounts?.accounts?.length
-    ? structuredClone(savedAccounts.accounts)
+const hasValidSavedAccounts =
+    Boolean(savedAccounts?.accounts?.length) &&
+    savedAccounts!.accounts.every((entry) =>
+        USERNAME_PATTERN.test(entry.account.login_name),
+    );
+let accountsState: StoredMockAccount[] = hasValidSavedAccounts
+    ? structuredClone(savedAccounts!.accounts)
     : createInitialAccounts();
+if (!hasValidSavedAccounts) {
+    activeAuth = null;
+}
 let nextAccountId =
-    savedAccounts?.nextAccountId ?? initialNextAccountId(accountsState);
+    (hasValidSavedAccounts ? savedAccounts?.nextAccountId : undefined) ??
+    initialNextAccountId(accountsState);
 let nextScopeId =
-    savedAccounts?.nextScopeId ?? initialNextScopeId(accountsState);
+    (hasValidSavedAccounts ? savedAccounts?.nextScopeId : undefined) ??
+    initialNextScopeId(accountsState);
 
 function persistDirectory() {
     writeMockSection('directory', {
@@ -293,6 +334,27 @@ function requireManagedAccountEntry(
         );
     }
     return entry;
+}
+function assertSemesterInTeacherSchool(semesterId: number, schoolId: number) {
+    const semester = preparationStore.detailSemester(semesterId);
+    const year = preparationStore.detailAcademicYear(semester.academic_year_id);
+    if (year.school_id !== schoolId) {
+        throw new MockError(
+            422,
+            'DATA_CONSTRAINT',
+            'Học kỳ không thuộc trường của giáo viên.',
+        );
+    }
+    return semester;
+}
+function assertRuleDefinitionExists(ruleDefinitionId: number) {
+    if (!MOCK_RULE_DEFINITIONS.some((item) => item.id === ruleDefinitionId)) {
+        throw new MockError(
+            422,
+            'DATA_CONSTRAINT',
+            `Không tìm thấy quy tắc #${ruleDefinitionId}.`,
+        );
+    }
 }
 function resolveAndValidateScopes(
     adminSchoolId: number,
@@ -659,6 +721,26 @@ export const mockStore = {
 
         if (kind === 'employment') {
             const input = payload as TeacherEmploymentRequest;
+            assertSemesterInTeacherSchool(input.semester_id, teacher.school_id);
+            const dept = MOCK_DEPARTMENTS.find(
+                (item) =>
+                    item.id === input.department_id &&
+                    item.school_id === teacher.school_id,
+            );
+            if (!dept) {
+                throw new MockError(
+                    422,
+                    'DATA_CONSTRAINT',
+                    'Tổ bộ môn không thuộc trường của giáo viên.',
+                );
+            }
+            if (input.valid_to && input.valid_from > input.valid_to) {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'Ngày hiệu lực kết thúc phải từ ngày bắt đầu trở đi.',
+                );
+            }
             const dto: TeacherEmployment = {
                 id: recordId,
                 teacher_id: input.teacher_id,
@@ -729,6 +811,39 @@ export const mockStore = {
 
         if (kind === 'experience') {
             const input = payload as TeachingExperienceRequest;
+            if (
+                input.experience_status === 'UNKNOWN' &&
+                input.years_of_experience !== null
+            ) {
+                throw new MockError(
+                    422,
+                    'DATA_CONSTRAINT',
+                    'Trạng thái UNKNOWN yêu cầu số năm kinh nghiệm để trống.',
+                );
+            }
+            if (
+                input.experience_status === 'NO_EXPERIENCE' &&
+                (input.years_of_experience !== 0 || !input.evidence_ref?.trim())
+            ) {
+                throw new MockError(
+                    422,
+                    'DATA_CONSTRAINT',
+                    'Trạng thái NO_EXPERIENCE yêu cầu 0 năm và nguồn xác minh.',
+                );
+            }
+            if (
+                input.experience_status === 'HAS_EXPERIENCE' &&
+                (input.years_of_experience === null ||
+                    input.years_of_experience <= 0 ||
+                    input.years_of_experience >= 1000 ||
+                    !input.evidence_ref?.trim())
+            ) {
+                throw new MockError(
+                    422,
+                    'DATA_CONSTRAINT',
+                    'Trạng thái HAS_EXPERIENCE yêu cầu số năm > 0 và nguồn xác minh.',
+                );
+            }
             const dto: TeachingExperience = {
                 id: recordId,
                 teacher_id: input.teacher_id,
@@ -771,6 +886,24 @@ export const mockStore = {
 
         if (kind === 'workload_basis') {
             const input = payload as TeacherWorkloadBasisRequest;
+            assertSemesterInTeacherSchool(input.semester_id, teacher.school_id);
+            if (input.rule_definition_id !== null) {
+                assertRuleDefinitionExists(input.rule_definition_id);
+            }
+            if (input.unit !== 'PERIOD_PER_WEEK') {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'unit phải là PERIOD_PER_WEEK.',
+                );
+            }
+            if (input.valid_to && input.valid_from > input.valid_to) {
+                throw new MockError(
+                    400,
+                    'INVALID_REQUEST',
+                    'valid_to phải lớn hơn hoặc bằng valid_from.',
+                );
+            }
             const dto: TeacherWorkloadBasis = {
                 id: recordId,
                 teacher_id: input.teacher_id,
@@ -814,6 +947,15 @@ export const mockStore = {
         }
 
         const input = payload as TeacherDutyRequest;
+        assertSemesterInTeacherSchool(input.semester_id, teacher.school_id);
+        assertRuleDefinitionExists(input.rule_definition_id);
+        if (input.valid_to && input.valid_from > input.valid_to) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'valid_to phải lớn hơn hoặc bằng valid_from.',
+            );
+        }
         if (input.duty_type === 'HOMEROOM' && !input.class_id) {
             throw new MockError(
                 400,
@@ -928,6 +1070,27 @@ export const mockStore = {
                 'Kịch bản mẫu: giáo viên đang được tham chiếu.',
             );
         data = data.filter((teacher) => teacher.id !== id);
+        teacherRecords.employments = teacherRecords.employments.filter(
+            (item) => item.teacher_id !== id,
+        );
+        teacherRecords.qualifications = teacherRecords.qualifications.filter(
+            (item) => item.teacher_id !== id,
+        );
+        teacherRecords.experiences = teacherRecords.experiences.filter(
+            (item) => item.teacher_id !== id,
+        );
+        teacherRecords.workload_bases = teacherRecords.workload_bases.filter(
+            (item) => item.teacher_id !== id,
+        );
+        teacherRecords.duties = teacherRecords.duties.filter(
+            (item) => item.teacher_id !== id,
+        );
+        for (const entry of accountsState) {
+            if (entry.account.teacher_id === id) {
+                entry.account.teacher_id = null;
+            }
+        }
+        persistAccounts();
         preparationStore.touchSchoolSource();
         persistDirectory();
     },
@@ -1075,6 +1238,13 @@ export const mockStore = {
                 409,
                 'USERNAME_ALREADY_CHANGED',
                 'Mỗi tài khoản chỉ được đổi tên đăng nhập một lần duy nhất.',
+            );
+        }
+        if (normalized === entry.account.login_name.toLowerCase()) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'Tên đăng nhập mới phải khác tên đăng nhập hiện tại.',
             );
         }
         if (
