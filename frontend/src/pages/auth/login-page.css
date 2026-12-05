@@ -44,3 +44,24 @@
 .tass-shell .auth-demo-box .auth-local-note {
     margin-bottom: 0;
 }
+
+.tass-shell .auth-status-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.tass-shell .auth-status-mark > .icon {
+    width: 25px;
+    height: 25px;
+}
+
+.tass-shell .auth-role-choices > button:focus-visible {
+    border-color: var(--primary);
+}
+
+@media (max-width: 760px) {
+    .tass-shell .auth-entry input::placeholder {
+        font-size: 14px;
+    }
+}

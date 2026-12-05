@@ -47,6 +47,25 @@
     color: var(--muted);
 }
 
+.tass-shell .shell-dialog .shell-search-body {
+    display: flex;
+    flex-direction: column;
+    max-height: min(70vh, 680px);
+    overflow: hidden;
+}
+
+.tass-shell .shell-search-body > .input-wrap,
+.tass-shell .shell-search-body > .help-keys {
+    flex: 0 0 auto;
+}
+
+.tass-shell .shell-search-body > .search-results {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 @media print {
     .tass-shell [data-auth-root] {
         display: none !important;

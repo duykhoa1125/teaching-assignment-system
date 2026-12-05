@@ -145,7 +145,11 @@ function RequireSession() {
         return <Outlet />;
     }
     if (isValidatingSession) {
-        return <LoadingState label="Đang khôi phục phiên làm việc…" />;
+        return (
+            <div className="session-restore-screen">
+                <LoadingState label="Đang khôi phục phiên làm việc…" />
+            </div>
+        );
     }
     if (!isAuthenticated) {
         return <Navigate to="/login" replace />;
@@ -182,7 +186,11 @@ function LoginRoute() {
         useSession();
 
     if (isValidatingSession) {
-        return <LoadingState label="Đang khôi phục phiên làm việc…" />;
+        return (
+            <div className="session-restore-screen">
+                <LoadingState label="Đang khôi phục phiên làm việc…" />
+            </div>
+        );
     }
     if (isAuthenticated && account) {
         return (

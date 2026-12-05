@@ -150,3 +150,10 @@ h3 {
         animation: none !important;
     }
 }
+/* Keep the brief auth restore state centered while the session request resolves. */
+.session-restore-screen {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    padding: 24px;
+}

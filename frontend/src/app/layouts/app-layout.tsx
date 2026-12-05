@@ -649,6 +649,7 @@ export function AppLayout() {
                             className="global-search"
                             aria-label="Tìm kiếm nhanh (Ctrl K)"
                             title="Tìm kiếm nhanh (Ctrl K)"
+                            disabled={!hasSchoolScope}
                             onClick={() => setModal('search')}
                         >
                             <Icon name="search" />
