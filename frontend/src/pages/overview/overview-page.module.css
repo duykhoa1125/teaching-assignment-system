@@ -549,7 +549,8 @@
     display: flex;
     position: relative;
     height: 308px;
-    padding: 0 0 80px 34px;
+    padding: 0 8px 80px 34px;
+    box-sizing: border-box;
 }
 
 .chartYAxis {

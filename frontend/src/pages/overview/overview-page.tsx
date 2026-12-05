@@ -235,25 +235,15 @@ export function OverviewPage() {
 
             <ReadinessBanner
                 actions={
-                    <>
-                        <button
-                            type="button"
-                            className="btn"
-                            onClick={() => void navigate('/statistics')}
-                        >
-                            <Icon name="chart" />
-                            Thống kê
-                        </button>
-                        <button
-                            type="button"
-                            className="btn primary"
-                            disabled={!canRunSolver}
-                            onClick={() => void navigate('/solver-runs')}
-                        >
-                            <Icon name="spark" />
-                            Sinh đề xuất
-                        </button>
-                    </>
+                    <button
+                        type="button"
+                        className="btn small"
+                        disabled={!canRunSolver}
+                        onClick={() => void navigate('/solver-runs')}
+                    >
+                        <Icon name="spark" />
+                        Sinh đề xuất
+                    </button>
                 }
                 readiness={dashboard.readiness}
                 validationStatus={dashboard.validation_status}
@@ -276,7 +266,7 @@ export function OverviewPage() {
                         <div>
                             <div className={`${styles.eyebrow} eyebrow`}>
                                 <span className={styles.sectionIndex}>
-                                    01 / WORKLOAD
+                                    01 / TẢI GIẢNG DẠY
                                 </span>
                             </div>
                             <h2>Nhịp tải giảng dạy</h2>

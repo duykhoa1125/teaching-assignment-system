@@ -155,9 +155,6 @@ export function ReadinessBanner({
                 <Link to="/checks" className="btn small">
                     Kiểm tra phương án
                 </Link>
-                <Link to="/preparation" className="btn small">
-                    Chuẩn bị dữ liệu
-                </Link>
                 {actions}
             </div>
         </div>
@@ -490,7 +487,7 @@ export function CoveragePanel({
                 <div>
                     <div className={styles.eyebrow}>
                         <span className={styles.sectionIndex}>
-                            02 / COVERAGE
+                            02 / TIẾN ĐỘ PHÂN CÔNG
                         </span>
                     </div>
                     <h2>Tiến độ phân công</h2>
@@ -647,7 +644,6 @@ export function ActionIssuesPanel({
                         {totalIssues}
                     </span>
                 </div>
-                <span className={styles.sectionIndex}>03</span>
             </div>
 
             <div className={styles.panelBody}>
