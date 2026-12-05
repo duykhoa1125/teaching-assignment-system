@@ -117,9 +117,11 @@ function hashName(name: string): number {
 export function ActorIdentity({
     actor,
     accounts,
+    compact = true,
 }: {
     actor: string;
     accounts?: readonly AuthAccount[];
+    compact?: boolean;
 }) {
     if (!actor) {
         return <span className="muted">Chưa ghi nhận</span>;
@@ -142,7 +144,7 @@ export function ActorIdentity({
                 name={actor}
                 portraitKey={spec.portraitKey}
                 colorIndex={spec.colorIndex}
-                compact
+                compact={compact}
             />
         );
     }
@@ -152,7 +154,7 @@ export function ActorIdentity({
             name={actor}
             portraitKey={(hash % 12) + 1}
             colorIndex={hash % 6}
-            compact
+            compact={compact}
         />
     );
 }

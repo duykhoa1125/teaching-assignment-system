@@ -170,6 +170,7 @@ export function AdminAuditPage() {
                                             <td>
                                                 <ActorIdentity
                                                     actor={item.actor}
+                                                    compact={false}
                                                 />
                                             </td>
                                             <td>
