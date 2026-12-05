@@ -8,6 +8,29 @@
     font-size: 12px;
     color: var(--muted);
 }
+.assignment-plan-status,
+.assignment-plan-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.assignment-plan-status {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.assignment-workspace .required-marker {
+    color: var(--red);
+    font-weight: 700;
+}
+.assignment-workspace .matrix-viewport .matrix-table td:last-child {
+    padding-right: 20px;
+}
+.tass-shell .assignment-popover {
+    border-color: color-mix(in oklch, var(--line) 70%, var(--muted));
+    box-shadow: 0 24px 60px rgba(20, 24, 16, 0.24);
+}
 .assignment-footer {
     flex-wrap: wrap;
     gap: 14px;
@@ -56,6 +79,21 @@
     .assignment-context select {
         width: 100%;
         min-width: 0;
+    }
+    .assignment-plan-status {
+        grid-column: 1 / -1;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .assignment-plan-meta {
+        gap: 7px;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+    .assignment-plan-status > .btn {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
     .assignment-workspace .banner > .grow {
         min-width: 0;

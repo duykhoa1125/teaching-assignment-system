@@ -81,7 +81,7 @@ export function toRuleSetVersionOptions(
     return items.map((item) => ({
         id: item.id,
         code: item.rule_set_code,
-        name: `${item.rule_set_code} v${item.version_no} (${item.institution_type})`,
+        name: `${item.rule_set_code} v${item.version_no}`,
         detail: `${item.status} · ${item.valid_from} → ${item.valid_to ?? 'Không giới hạn'}`,
     }));
 }

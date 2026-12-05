@@ -341,7 +341,7 @@ function Workspace({
                     title:
                         input.kind === 'create'
                             ? 'Đã tạo phương án nháp'
-                            : 'Đã làm mới snapshot',
+                            : 'Đã làm mới bản chụp',
                     description: `V${String(result.version_no).padStart(2, '0')} / r${result.revision_no}`,
                     tone: 'success',
                 });
@@ -521,23 +521,19 @@ function Workspace({
                         </label>
                     )}
                     {plan && correctRound ? (
-                        <div
-                            className="flex grow"
-                            style={{
-                                justifyContent: 'flex-end',
-                                flexWrap: 'wrap',
-                                gap: 10,
-                            }}
-                        >
-                            <span className="muted">
-                                r{plan.revision_no} · {assigned}/{rows.length}{' '}
-                                đã gán
-                            </span>
-                            <span
-                                className={`pill ${canEditPlan(plan) ? 'amber' : ''}`}
-                            >
-                                {PLAN_STATUS_LABELS[plan.status] ?? plan.status}
-                            </span>
+                        <div className="assignment-plan-status">
+                            <div className="assignment-plan-meta">
+                                <span className="muted">
+                                    r{plan.revision_no} · {assigned}/
+                                    {rows.length} đã gán
+                                </span>
+                                <span
+                                    className={`pill ${canEditPlan(plan) ? 'amber' : ''}`}
+                                >
+                                    {PLAN_STATUS_LABELS[plan.status] ??
+                                        plan.status}
+                                </span>
+                            </div>
                             {canEditPlan(plan) && (
                                 <button
                                     className="btn small"
@@ -886,11 +882,12 @@ function Workspace({
                                 />
                             )}
                             <div className="table-bottom">
-                                <span>
-                                    {view === 'matrix'
-                                        ? 'CK · Chính khóa / CĐ · Chuyên đề / TT · Tăng tiết'
-                                        : 'Chọn nhiều dòng để khóa hoặc mở khóa nhanh'}
-                                </span>
+                                {view === 'table' && (
+                                    <span>
+                                        Chọn nhiều dòng để khóa hoặc mở khóa
+                                        nhanh
+                                    </span>
+                                )}
                                 <span>
                                     {filtered.length} nhu cầu ·{' '}
                                     {

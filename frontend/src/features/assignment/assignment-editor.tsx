@@ -95,7 +95,7 @@ export function AssignmentPopover({
         <div
             ref={ref}
             popover="auto"
-            className="quick-popover"
+            className="quick-popover assignment-popover"
             role="dialog"
             aria-label={label}
             style={style}

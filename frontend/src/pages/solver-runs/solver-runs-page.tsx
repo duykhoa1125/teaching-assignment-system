@@ -437,7 +437,7 @@ export function SolverRunsPage() {
                             ) : (
                                 configOptions.map((item) => (
                                     <option key={item.id} value={item.id}>
-                                        {item.code} · {item.name}
+                                        {item.name}
                                     </option>
                                 ))
                             )}
@@ -464,7 +464,7 @@ export function SolverRunsPage() {
                             ) : (
                                 ruleOptions.map((item) => (
                                     <option key={item.id} value={item.id}>
-                                        {item.code} · {item.name}
+                                        {item.name}
                                     </option>
                                 ))
                             )}
