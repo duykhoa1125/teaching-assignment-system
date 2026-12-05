@@ -16,8 +16,29 @@
 }
 
 .tass-shell .auth-demo-box .auth-quick button {
-    text-align: center;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 6px;
+    padding: 10px 6px;
+    text-align: center;
+    line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+    .tass-shell .auth-demo-box {
+        padding: 12px;
+    }
+
+    .tass-shell .auth-demo-box .auth-quick {
+        gap: 6px;
+    }
+
+    .tass-shell .auth-demo-box .auth-quick button {
+        font-size: 10.5px;
+        padding: 10px 3px;
+        white-space: nowrap;
+    }
 }
 
 .tass-shell .auth-demo-box .auth-local-note {
