@@ -22,7 +22,7 @@ export function ReadinessIssue({
     const badge = badgeStatusForIssue(issue);
     const target = resolveIssueTarget(issue);
     return (
-        <article className="mvp-check-result">
+        <article className="mvp-check-result preparation-readiness-issue">
             <div>
                 <span className="mvp-code" title={issue.code}>
                     {formatReadinessIssueCode(issue.code)}

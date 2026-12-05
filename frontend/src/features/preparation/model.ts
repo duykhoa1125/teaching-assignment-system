@@ -304,7 +304,7 @@ export function validateBatchDemands(params: {
                 class_code: row.class_code,
                 periods_per_week: periods,
                 status: 'ERROR',
-                message: `Đã có nhu cầu ACTIVE (#${conflicting.id}, ${conflicting.valid_from} → ${conflicting.valid_to}) giao với khoảng này.`,
+                message: `Đã có nhu cầu đang hoạt động (#${conflicting.id}, ${formatDate(conflicting.valid_from)} → ${formatDate(conflicting.valid_to)}) giao với khoảng này.`,
             };
         }
         return {

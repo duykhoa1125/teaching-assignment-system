@@ -109,7 +109,7 @@ export function ScopeStep({
                             })
                         }
                     >
-                        <Icon name="unlink" />
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),

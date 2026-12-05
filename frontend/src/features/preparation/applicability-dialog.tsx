@@ -36,7 +36,10 @@ export function ApplicabilityDialog({
             busy={saveAppMutation.isPending}
         >
             {appModal ? (
-                <form className="mvp-form" onSubmit={handleSaveApplicability}>
+                <form
+                    className="mvp-form preparation-applicability-form"
+                    onSubmit={handleSaveApplicability}
+                >
                     <SelectField
                         label="Phạm vi khối–môn"
                         required
@@ -111,13 +114,9 @@ export function ApplicabilityDialog({
                             })
                         }
                     >
-                        <option value="APPLICABLE">Áp dụng (APPLICABLE)</option>
-                        <option value="NOT_APPLICABLE">
-                            Không áp dụng (NOT_APPLICABLE)
-                        </option>
-                        <option value="UNDETERMINED">
-                            Chưa xác định (UNDETERMINED)
-                        </option>
+                        <option value="APPLICABLE">Áp dụng</option>
+                        <option value="NOT_APPLICABLE">Không áp dụng</option>
+                        <option value="UNDETERMINED">Chưa xác định</option>
                     </SelectField>
                     <TextareaField
                         label={

@@ -4,6 +4,11 @@
     overflow-wrap: anywhere;
 }
 
+.tass-shell .fe05-page .mvp-table td.demand-preview-message {
+    width: auto;
+    white-space: normal;
+}
+
 .tass-shell .demand-filters {
     display: flex;
     flex-wrap: nowrap;

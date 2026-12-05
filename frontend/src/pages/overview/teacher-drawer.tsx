@@ -102,7 +102,7 @@ export function TeacherDrawer({
                             </span>
                         </div>
                         <h2 id={titleId}>Hồ sơ giáo viên</h2>
-                        <p>{`${teacher.teacher_code} · ${teacher.department_name}`}</p>
+                        <p>{teacher.teacher_code}</p>
                     </div>
                     <button
                         ref={closeButtonRef}
@@ -123,7 +123,6 @@ export function TeacherDrawer({
                         />
                         <div>
                             <h2>{teacher.full_name}</h2>
-                            <p>{teacher.department_name}</p>
                         </div>
                     </div>
 

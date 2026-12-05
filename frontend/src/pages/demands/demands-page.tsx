@@ -1179,9 +1179,20 @@ export function DemandsPage() {
                                                                 item.status ===
                                                                 'OK'
                                                                     ? ''
-                                                                    : 'red'
+                                                                    : item.status ===
+                                                                        'WARNING'
+                                                                      ? 'amber'
+                                                                      : 'red'
                                                             }
-                                                            label={item.status}
+                                                            label={
+                                                                item.status ===
+                                                                'OK'
+                                                                    ? 'Hợp lệ'
+                                                                    : item.status ===
+                                                                        'WARNING'
+                                                                      ? 'Cần xem lại'
+                                                                      : 'Lỗi'
+                                                            }
                                                         />
                                                     </td>
                                                     <td className="demand-preview-message">
