@@ -2,7 +2,7 @@
     position: fixed;
     z-index: var(--z-toast);
     right: 24px;
-    bottom: 24px;
+    bottom: 48px;
     display: grid;
     gap: 12px;
     width: min(380px, calc(100vw - 32px));
@@ -146,8 +146,8 @@
 @media (max-width: 720px) {
     .stack {
         right: 12px;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        max-height: calc(100dvh - 32px);
+        bottom: max(36px, calc(env(safe-area-inset-bottom, 0px) + 24px));
+        max-height: calc(100dvh - 56px);
     }
 }
 

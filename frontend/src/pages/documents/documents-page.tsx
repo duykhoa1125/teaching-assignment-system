@@ -184,6 +184,27 @@ export function DocumentsPage() {
         );
     }
 
+    async function handleCopySha256(doc: ExportDocumentRecord) {
+        try {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error(
+                    'Trình duyệt chưa hỗ trợ sao chép vào clipboard.',
+                );
+            }
+            await navigator.clipboard.writeText(doc.sha256);
+            toast({
+                title: 'Đã sao chép mã SHA-256',
+                tone: 'success',
+            });
+        } catch {
+            toast({
+                title: 'Không thể sao chép mã SHA-256',
+                description: 'Hãy kiểm tra quyền clipboard của trình duyệt.',
+                tone: 'error',
+            });
+        }
+    }
+
     return (
         <div className="fe05-page">
             <RolePageHeader
@@ -231,8 +252,21 @@ export function DocumentsPage() {
                                     {formatPeriods(doc.bytes / 1024)} KB ·{' '}
                                     {doc.validation_id}
                                 </p>
-                                <div className="mvp-code">
-                                    SHA-256 {doc.sha256}
+                                <div className="document-hash-row">
+                                    <span className="mvp-code">
+                                        SHA-256 {doc.sha256.slice(0, 12)}…
+                                        {doc.sha256.slice(-8)}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="btn small"
+                                        aria-label={`Sao chép mã SHA-256 của ${doc.filename}`}
+                                        onClick={() =>
+                                            void handleCopySha256(doc)
+                                        }
+                                    >
+                                        Sao chép
+                                    </button>
                                 </div>
                             </div>
                             <div className="mvp-actions">
@@ -245,7 +279,7 @@ export function DocumentsPage() {
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn primary"
+                                    className="btn"
                                     onClick={() => handleDownloadStored(doc)}
                                 >
                                     Tải lại PDF
@@ -283,7 +317,7 @@ export function DocumentsPage() {
                 wide
             >
                 <div className="mvp-filter" style={{ marginBottom: 16 }}>
-                    <label>
+                    <label className="document-view-label">
                         Góc nhìn{' '}
                         <Select
                             name="export_mode"

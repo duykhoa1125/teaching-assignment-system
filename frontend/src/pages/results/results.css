@@ -312,3 +312,31 @@
     max-height: none;
     overflow-y: auto;
 }
+
+.tass-shell .document-hash-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.tass-shell .document-hash-row .mvp-code {
+    overflow-wrap: anywhere;
+}
+
+.tass-shell .mvp-filter .document-view-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tass-shell .mvp-document-head .document-view-subtitle {
+    width: fit-content;
+    margin-top: 10px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--ink);
+    font-weight: 600;
+}

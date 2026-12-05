@@ -44,6 +44,10 @@ export function SnapshotDocumentMarkup({
                         '—',
                     )}
                 </p>
+                <p className="document-view-subtitle">
+                    Góc nhìn:{' '}
+                    {mode === 'teachers' ? 'Theo giáo viên' : 'Theo lớp'}
+                </p>
                 <div className="document-author">
                     <ActorIdentity actor={snapshot.by} />
                     <span>· {formatGovernanceDateTime(snapshot.at)}</span>
