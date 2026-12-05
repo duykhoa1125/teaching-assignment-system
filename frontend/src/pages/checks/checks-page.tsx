@@ -231,7 +231,11 @@ export function ChecksPage() {
                             {activeTab === 'validation' ? (
                                 <button
                                     type="button"
-                                    className="btn primary"
+                                    className={
+                                        validationNotFound
+                                            ? 'btn'
+                                            : 'btn primary'
+                                    }
                                     disabled={
                                         !plan || runValidationMutation.isPending
                                     }
@@ -677,7 +681,7 @@ export function ChecksPage() {
                     <section className="panel">
                         <div className="panel-head">
                             <div>
-                                <h2>Tham số đánh giá sẵn sàng (Readiness)</h2>
+                                <h2>Tham số đánh giá sẵn sàng</h2>
                                 <p>
                                     Chọn cấu hình tối ưu cùng bộ quy tắc, hoặc
                                     để trống cả hai để chỉ kiểm tra dữ liệu nền.
@@ -749,7 +753,7 @@ export function ChecksPage() {
                         <div className="section-gap">
                             <RoleStateCard
                                 kind="error"
-                                title="Không thể đánh giá tiền kiểm readiness"
+                                title="Không thể đánh giá tiền kiểm nguồn"
                                 detail={formatPreparationApiError(
                                     readinessQuery.error,
                                 )}
@@ -859,7 +863,7 @@ export function ChecksPage() {
                                     className={`mvp-kpi ${errorCount > 0 ? 'kpi-clay' : 'kpi-sage'}`}
                                 >
                                     <span className="mvp-kpi-label">
-                                        LỖI CHẶN (ERROR)
+                                        LỖI CHẶN
                                         <i>
                                             <Icon name="shield" />
                                         </i>
@@ -871,7 +875,7 @@ export function ChecksPage() {
                                     className={`mvp-kpi ${warningCount > 0 ? 'kpi-brass' : ''}`}
                                 >
                                     <span className="mvp-kpi-label">
-                                        CẢNH BÁO (WARNING)
+                                        CẢNH BÁO
                                         <i>
                                             <Icon name="warning" />
                                         </i>

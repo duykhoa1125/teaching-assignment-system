@@ -28,6 +28,12 @@
     box-shadow: none;
 }
 
+/* Remove legacy placeholder box when .mvp-empty already renders a StateIllustration SVG. */
+.tass-shell .mvp-empty:has(svg)::before {
+    content: none;
+    display: none;
+}
+
 /* Shared by catalogs/periods as well as results; do not depend on visiting a
    results route first to load these rules. Only the table region may scroll. */
 .tass-shell .fe05-page .mvp-table td {

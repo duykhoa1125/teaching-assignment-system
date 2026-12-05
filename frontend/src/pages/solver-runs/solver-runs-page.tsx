@@ -566,52 +566,54 @@ export function SolverRunsPage() {
                     <div className="mvp-note">
                         <Icon name="spark" />
                         <span>
-                            Thứ tự tối ưu từ điển cố định{' '}
-                            <strong>Z → L1 → M → kinh nghiệm → thay đổi</strong>
-                            .
+                            Các phân công đã khóa luôn được giữ cố định; bản
+                            nháp chỉ cập nhật khi hệ thống xác nhận áp dụng
+                            thành công.
                             {currentRun?.summary?.demo_only
-                                ? ' Kết quả từ engine hiện tại dùng cho thử nghiệm (demo_only); chứng minh tối ưu hoặc từ bỏ chỉ dựa trên cờ exactOptimalityProven từ solver.'
-                                : ' Các phân công đã khóa luôn giữ cứng; bản nháp chỉ thay đổi khi backend báo apply_outcome = APPLIED.'}
+                                ? ' Lượt chạy thử nghiệm ưu tiên phân công đầy đủ và cân đối tải theo cấu hình đã chọn.'
+                                : ''}
                         </span>
                     </div>
 
-                    <div className="mvp-vector">
-                        {stageKeys.map((key, idx) => {
-                            const meta = SOLVER_STAGE_META[key]!;
-                            const budget = stageSeconds[key];
-                            const val = vectorValues?.[idx];
-                            const stageSummary =
-                                currentRun?.summary?.stages.find(
-                                    (s) => s.name === key,
+                    {vectorValues ? (
+                        <div className="mvp-vector">
+                            {stageKeys.map((key, idx) => {
+                                const meta = SOLVER_STAGE_META[key]!;
+                                const budget = stageSeconds[key];
+                                const val = vectorValues[idx];
+                                const stageSummary =
+                                    currentRun?.summary?.stages.find(
+                                        (s) => s.name === key,
+                                    );
+                                return (
+                                    <div key={key}>
+                                        <small>{meta.shortLabel}</small>
+                                        <strong>
+                                            {val !== undefined && val !== null
+                                                ? val
+                                                : budget !== undefined
+                                                  ? `${String(budget)}s`
+                                                  : '—'}
+                                        </strong>
+                                        <p>
+                                            {meta.label}
+                                            {stageSummary ? (
+                                                <>
+                                                    <br />
+                                                    <span className="mvp-code">
+                                                        {stageSummary.status} ·{' '}
+                                                        {stageSummary.exactOptimalityProven
+                                                            ? 'tối ưu'
+                                                            : 'tạm dừng'}
+                                                    </span>
+                                                </>
+                                            ) : null}
+                                        </p>
+                                    </div>
                                 );
-                            return (
-                                <div key={key}>
-                                    <small>{meta.shortLabel}</small>
-                                    <strong>
-                                        {val !== undefined && val !== null
-                                            ? val
-                                            : budget !== undefined
-                                              ? `${String(budget)}s`
-                                              : '—'}
-                                    </strong>
-                                    <p>
-                                        {meta.label}
-                                        {stageSummary ? (
-                                            <>
-                                                <br />
-                                                <span className="mvp-code">
-                                                    {stageSummary.status} ·{' '}
-                                                    {stageSummary.exactOptimalityProven
-                                                        ? 'exact'
-                                                        : 'no proof'}
-                                                </span>
-                                            </>
-                                        ) : null}
-                                    </p>
-                                </div>
-                            );
-                        })}
-                    </div>
+                            })}
+                        </div>
+                    ) : null}
 
                     <div className="mvp-page-meta">
                         <span>
@@ -900,8 +902,8 @@ export function SolverRunsPage() {
                             <div>
                                 <h2>Lịch sử lượt sinh đề xuất</h2>
                                 <p>
-                                    Theo dõi trạng thái backend, chứng minh tối
-                                    ưu và kết quả áp dụng từng lượt
+                                    Theo dõi trạng thái xử lý, chất lượng đề
+                                    xuất và kết quả áp dụng từng lượt
                                 </p>
                             </div>
                         </div>
@@ -1026,7 +1028,7 @@ export function SolverRunsPage() {
                 variant="prototype"
                 onOpenChange={setConfigModalOpen}
                 title="Cấu hình năm mục tiêu đang dùng"
-                description="Thứ tự từ điển cố định Z → L1 → M → kinh nghiệm → thay đổi; không gộp trọng số."
+                description="Thứ tự ưu tiên năm mục tiêu từ độ phủ phân công đến cân đối tải và hạn chế xáo trộn."
             >
                 <div className="mvp-note">
                     <Icon name="rules" />
@@ -1035,6 +1037,23 @@ export function SolverRunsPage() {
                         chọn trực tiếp ở thanh tham số phía trên trước khi bấm{' '}
                         <strong>Sinh đề xuất</strong>.
                     </span>
+                </div>
+                <div className="mvp-vector" style={{ marginBottom: 16 }}>
+                    {stageKeys.map((key) => {
+                        const meta = SOLVER_STAGE_META[key]!;
+                        const budget = stageSeconds[key];
+                        return (
+                            <div key={key}>
+                                <small>{meta.shortLabel}</small>
+                                <strong>
+                                    {budget !== undefined
+                                        ? `${String(budget)}s`
+                                        : '—'}
+                                </strong>
+                                <p>{meta.label}</p>
+                            </div>
+                        );
+                    })}
                 </div>
                 <pre className="mvp-json">
                     {JSON.stringify(
