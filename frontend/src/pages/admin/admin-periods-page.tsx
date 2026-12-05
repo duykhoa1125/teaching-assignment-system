@@ -82,6 +82,19 @@ type DeleteTarget =
     | { kind: 'semester'; row: Semester }
     | { kind: 'year'; row: AcademicYear };
 
+function toDateTimeLocalValue(value: string): string {
+    const date = new Date(value);
+    if (!value || Number.isNaN(date.getTime())) return '';
+    const pad = (part: number) => String(part).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function toIsoDateTimeValue(value: string): string {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
+
 export function AdminPeriodsPage() {
     const toast = useToast();
     const { isMockMode, account, contextId, activeContext } = useSession();
@@ -929,7 +942,7 @@ export function AdminPeriodsPage() {
                         ? 'Cập nhật đợt phân công'
                         : 'Tạo đợt phân công'
                 }
-                description="Mã đợt phân công là duy nhất trong cùng học kỳ. source_revision_token chỉ đọc từ backend."
+                description="Mã đợt phân công là duy nhất trong cùng học kỳ. Mốc mở và đóng được chọn theo giờ địa phương."
                 busy={saveRoundMutation.isPending}
             >
                 {roundModal ? (
@@ -950,12 +963,18 @@ export function AdminPeriodsPage() {
                             }
                         >
                             <option value="">Chọn học kỳ…</option>
-                            {semesters.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    HK{s.semester_no} ·{' '}
-                                    {yearLabel(s.academic_year_id)}
-                                </option>
-                            ))}
+                            {semesters.map((s) => {
+                                const yearCode =
+                                    yearMap
+                                        .get(s.academic_year_id)
+                                        ?.year_code.replace('-', '–') ??
+                                    `Năm học #${s.academic_year_id}`;
+                                return (
+                                    <option key={s.id} value={s.id}>
+                                        Học kỳ {s.semester_no} ({yearCode})
+                                    </option>
+                                );
+                            })}
                         </SelectField>
                         <InputField
                             label="Mã đợt phân công"
@@ -996,40 +1015,48 @@ export function AdminPeriodsPage() {
                             <option value="ARCHIVED">Lưu trữ</option>
                         </SelectField>
                         <InputField
-                            label="Mở đợt lúc (ISO-8601, tùy chọn)"
-                            placeholder="2026-08-01T08:00:00Z"
-                            value={roundModal.draft.opens_at}
+                            label="Mở đợt lúc (tùy chọn)"
+                            type="datetime-local"
+                            value={toDateTimeLocalValue(
+                                roundModal.draft.opens_at,
+                            )}
                             error={roundModal.errors.opens_at}
                             onChange={(e) =>
                                 setRoundModal({
                                     ...roundModal,
                                     draft: {
                                         ...roundModal.draft,
-                                        opens_at: e.target.value,
+                                        opens_at: toIsoDateTimeValue(
+                                            e.target.value,
+                                        ),
                                     },
                                 })
                             }
                         />
                         <InputField
-                            label="Đóng đợt lúc (ISO-8601, tùy chọn)"
+                            label="Đóng đợt lúc (tùy chọn)"
+                            type="datetime-local"
                             className="full"
-                            placeholder="2026-08-25T17:00:00Z"
-                            value={roundModal.draft.closes_at}
+                            value={toDateTimeLocalValue(
+                                roundModal.draft.closes_at,
+                            )}
                             error={roundModal.errors.closes_at}
                             onChange={(e) =>
                                 setRoundModal({
                                     ...roundModal,
                                     draft: {
                                         ...roundModal.draft,
-                                        closes_at: e.target.value,
+                                        closes_at: toIsoDateTimeValue(
+                                            e.target.value,
+                                        ),
                                     },
                                 })
                             }
                         />
                         <div className="mvp-note full">
                             {roundModal.editing?.source_revision_token
-                                ? `Source revision hiện tại: ${roundModal.editing.source_revision_token}. Token sẽ tự động cập nhật khi dữ liệu chuẩn bị thay đổi.`
-                                : 'Token nguồn và dấu xác nhận phạm vi được quản lý tự động theo luồng chuẩn bị.'}
+                                ? 'Phiên bản nguồn hiện tại sẽ tự cập nhật khi dữ liệu chuẩn bị thay đổi.'
+                                : 'Phiên bản nguồn và xác nhận phạm vi được quản lý tự động khi chuẩn bị dữ liệu.'}
                         </div>
                         {roundModal.submitError ? (
                             <p className="mvp-error full" role="alert">

@@ -1160,7 +1160,7 @@ export function AdminCatalogsPage() {
                             }
                         />
                         <InputField
-                            label="Hiệu lực đến ngày (bỏ trống nếu còn dùng)"
+                            label="Hiệu lực đến ngày (tùy chọn)"
                             type="date"
                             value={subjectModal.draft.valid_to}
                             error={subjectModal.errors.valid_to}

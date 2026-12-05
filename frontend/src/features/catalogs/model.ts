@@ -404,10 +404,10 @@ export function validateAssignmentRoundForm(input: {
     const opens = input.opens_at.trim();
     const closes = input.closes_at.trim();
     if (opens && !isValidIsoDateTime(opens)) {
-        errors.opens_at = 'Thời điểm mở đợt không hợp lệ (ISO-8601).';
+        errors.opens_at = 'Vui lòng chọn thời điểm mở đợt hợp lệ.';
     }
     if (closes && !isValidIsoDateTime(closes)) {
-        errors.closes_at = 'Thời điểm đóng đợt không hợp lệ (ISO-8601).';
+        errors.closes_at = 'Vui lòng chọn thời điểm đóng đợt hợp lệ.';
     } else if (
         opens &&
         closes &&
