@@ -889,25 +889,21 @@ export function AppLayout() {
                 open={modal === 'profile'}
                 onClose={() => setModal(null)}
                 title={account?.display_name ?? 'Chưa đăng nhập'}
-                subtitle={roleDef.label}
+                subtitle={account?.login_name ?? '—'}
             >
                 <div className="modal-body">
                     <div className="account-portrait">
-                        <PortraitAvatar
-                            portraitKey={portraitSpec.portraitKey}
-                            colorIndex={portraitSpec.colorIndex}
-                        />
-                        <div>
-                            <h3>{account?.login_name ?? '—'}</h3>
-                            <p>
-                                {hasSchoolScope
-                                    ? (context?.school ?? schoolDisplayName)
-                                    : 'Chưa có phạm vi truy cập'}
-                            </p>
+                        <div className="account-portrait-avatar">
+                            <PortraitAvatar
+                                portraitKey={portraitSpec.portraitKey}
+                                colorIndex={portraitSpec.colorIndex}
+                            />
                             {isMockMode ? (
                                 <button
-                                    className="btn small"
+                                    className="account-avatar-edit"
                                     type="button"
+                                    title="Đổi ảnh đại diện"
+                                    aria-label="Đổi ảnh đại diện"
                                     onClick={() =>
                                         notify({
                                             title: 'Ảnh đại diện mẫu',
@@ -916,56 +912,74 @@ export function AppLayout() {
                                         })
                                     }
                                 >
-                                    <Icon name="edit" />
-                                    Đổi ảnh đại diện
+                                    <Icon name="edit" size={16} />
                                 </button>
                             ) : null}
+                        </div>
+                        <div>
+                            <h3>
+                                {hasSchoolScope
+                                    ? (context?.school ?? schoolDisplayName)
+                                    : 'Chưa có phạm vi truy cập'}
+                            </h3>
+                            <p>
+                                {hasMultiRole
+                                    ? `Đang dùng: ${roleDef.label}`
+                                    : roleDef.label}
+                            </p>
                         </div>
                     </div>
                     <div className="detail-grid">
                         <div>
-                            <small>Vai trò đang dùng</small>
-                            {roleDef.name}
+                            <small>
+                                {hasMultiRole ? 'Vai trò đang dùng' : 'Vai trò'}
+                            </small>
+                            {roleDef.label}
                         </div>
-                        <div>
-                            <small>Vai trò được cấp</small>
-                            {roleListLabel}
-                        </div>
+                        {hasMultiRole ? (
+                            <div>
+                                <small>Vai trò được cấp</small>
+                                {roleListLabel}
+                            </div>
+                        ) : null}
                     </div>
                 </div>
                 <div className="modal-footer">
-                    <button
-                        className="btn primary"
-                        type="button"
-                        onClick={() => go('/settings')}
-                    >
-                        Hồ sơ &amp; cài đặt
-                    </button>
-                    <button
-                        className="btn"
-                        type="button"
-                        onClick={() => setModal('session')}
-                    >
-                        Phiên &amp; quyền
-                    </button>
-                    {hasMultiRole ? (
-                        <button
-                            className="btn"
-                            type="button"
-                            onClick={() => setModal('switcher')}
-                        >
-                            Chuyển vai trò
-                        </button>
-                    ) : null}
                     {isAuthenticated ? (
                         <button
-                            className="btn danger"
+                            className="btn ghost account-logout-btn"
                             type="button"
                             onClick={() => void logout('logout')}
                         >
+                            <Icon name="logout" />
                             Đăng xuất
                         </button>
                     ) : null}
+                    <div className="flex" style={{ gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                            className="btn"
+                            type="button"
+                            onClick={() => setModal('session')}
+                        >
+                            Phiên &amp; quyền
+                        </button>
+                        {hasMultiRole ? (
+                            <button
+                                className="btn"
+                                type="button"
+                                onClick={() => setModal('switcher')}
+                            >
+                                Chuyển vai trò
+                            </button>
+                        ) : null}
+                        <button
+                            className="btn primary"
+                            type="button"
+                            onClick={() => go('/settings')}
+                        >
+                            Hồ sơ &amp; cài đặt
+                        </button>
+                    </div>
                 </div>
             </ShellModal>
             <ShellModal
@@ -1058,7 +1072,7 @@ export function AppLayout() {
                 open={modal === 'permissions'}
                 onClose={() => setModal(null)}
                 title="Quyền trong không gian hiện tại"
-                subtitle={roleDef.name}
+                subtitle={roleDef.label}
             >
                 <div className="modal-body">
                     <div className="scope-account">

@@ -346,3 +346,47 @@
         display: none;
     }
 }
+
+/* Account profile modal: corner avatar edit action and left-aligned logout */
+.tass-shell .account-portrait-avatar {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.tass-shell .account-avatar-edit {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    padding: 0;
+}
+
+.tass-shell .account-avatar-edit:hover,
+.tass-shell .account-avatar-edit:focus-visible {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.tass-shell .account-avatar-edit .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.tass-shell .modal-footer > .account-logout-btn {
+    margin-inline-end: auto;
+    color: var(--red);
+}
+
+.tass-shell .modal-footer > .account-logout-btn:hover {
+    background: var(--red-bg);
+    color: var(--red);
+}
