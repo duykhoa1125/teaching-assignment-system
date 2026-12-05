@@ -135,6 +135,9 @@ export function UiPreviewPage() {
                         <span>02</span>
                         <h2 id="buttons-title">Nút và thông báo</h2>
                     </div>
+                    <h3 className={styles.controlGroupHeading}>
+                        Nút hành động
+                    </h3>
                     <div className={styles.row}>
                         <Button icon={Plus} onClick={() => setDialog('form')}>
                             Mở biểu mẫu
@@ -172,6 +175,9 @@ export function UiPreviewPage() {
                             Thử xác nhận
                         </Button>
                     </div>
+                    <h3 className={styles.controlGroupHeading}>
+                        Trạng thái nút
+                    </h3>
                     <div className={styles.row}>
                         <Button
                             size="sm"
