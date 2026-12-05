@@ -207,9 +207,8 @@ function buildAdminOverview(contextId: string) {
     const accounts = mockStore.listAccounts();
     const lockedCount = accounts.filter((a) => a.status !== 'ACTIVE').length;
     const roleCounts: Record<AuthRole, number> = {
-        ADMINISTRATOR: accounts.filter((a) =>
-            a.roles.includes('ADMINISTRATOR'),
-        ).length,
+        ADMINISTRATOR: accounts.filter((a) => a.roles.includes('ADMINISTRATOR'))
+            .length,
         ACADEMIC_MANAGER: accounts.filter((a) =>
             a.roles.includes('ACADEMIC_MANAGER'),
         ).length,
@@ -722,9 +721,7 @@ export const handlers = [
                 url.searchParams.get('semester_id') ?? undefined,
                 'semester_id',
             );
-            return HttpResponse.json(
-                mockStore.teacherProfile(id, semesterId),
-            );
+            return HttpResponse.json(mockStore.teacherProfile(id, semesterId));
         }),
     ),
     http.get(
@@ -763,6 +760,71 @@ export const handlers = [
             return new HttpResponse(null, { status: 204 });
         }),
     ),
+    http.get(
+        '*/api/departments',
+        guarded(({ request }) => {
+            const url = new URL(request.url);
+            const school = url.searchParams.get('school_id');
+            const schoolId =
+                school === null ? undefined : positive(school, 'school_id');
+            return HttpResponse.json(
+                paginate(mockStore.listDepartments(schoolId), url),
+            );
+        }),
+    ),
+    http.get(
+        '*/api/rule-definitions',
+        guarded(({ request }) => {
+            const url = new URL(request.url);
+            const rsv = url.searchParams.get('rule_set_version_id');
+            const ruleSetVersionId =
+                rsv === null ? undefined : positive(rsv, 'rule_set_version_id');
+            return HttpResponse.json(
+                mockStore.listRuleDefinitions(ruleSetVersionId),
+            );
+        }),
+    ),
+    ...(
+        [
+            ['employment', 'teacher-employments'],
+            ['qualification', 'teaching-qualifications'],
+            ['experience', 'teaching-experiences'],
+            ['workload_basis', 'teacher-workload-bases'],
+            ['duty', 'teacher-duties'],
+        ] as const
+    ).flatMap(([kind, path]) => [
+        http.post(
+            `*/api/${path}`,
+            guarded(async ({ request }) => {
+                const body = (await request.json()) as never;
+                const created = mockStore.saveTeacherRecord(kind, body);
+                return HttpResponse.json(created, {
+                    status: 201,
+                    headers: { Location: `/api/${path}/${created.id}` },
+                });
+            }),
+        ),
+        http.put(
+            `*/api/${path}/:id`,
+            guarded(async ({ request, params }) => {
+                const body = (await request.json()) as never;
+                const id = positive(String(params.id), 'id');
+                return HttpResponse.json(
+                    mockStore.saveTeacherRecord(kind, body, id),
+                );
+            }),
+        ),
+        http.delete(
+            `*/api/${path}/:id`,
+            guarded(({ params }) => {
+                mockStore.deleteTeacherRecord(
+                    kind,
+                    positive(String(params.id), 'id'),
+                );
+                return new HttpResponse(null, { status: 204 });
+            }),
+        ),
+    ]),
     http.get(
         '*/api/schools',
         guarded(({ request }) =>

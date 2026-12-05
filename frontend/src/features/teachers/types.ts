@@ -116,6 +116,125 @@ export type TeacherDuty = {
     verified_by: number | null;
 };
 
+export type Department = {
+    id: number;
+    school_id: number;
+    department_code: string;
+    name: string;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+export type RuleDefinitionOption = {
+    id: number;
+    rule_set_version_id: number;
+    rule_set_code: string;
+    rule_code: string;
+    rule_type: string;
+    source_document: string;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+export type TeacherRecordKind =
+    'employment' | 'qualification' | 'experience' | 'workload_basis' | 'duty';
+
+export type TeacherRecordTarget =
+    | { kind: 'employment'; item: TeacherEmployment }
+    | { kind: 'qualification'; item: TeachingQualification }
+    | { kind: 'experience'; item: TeachingExperience }
+    | { kind: 'workload_basis'; item: TeacherWorkloadBasis }
+    | { kind: 'duty'; item: TeacherDuty };
+
+export type TeacherEmploymentStatus = 'TEACHING' | 'ON_LEAVE' | 'INACTIVE';
+
+export type TeacherEmploymentRequest = {
+    teacher_id: number;
+    department_id: number;
+    semester_id: number;
+    employment_status: TeacherEmploymentStatus;
+    position_code: string;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+export type TeachingQualificationStatus = 'PENDING' | 'VERIFIED' | 'INACTIVE';
+
+export type TeachingQualificationRequest = {
+    teacher_id: number;
+    subject_id: number;
+    education_level_id: number;
+    verification_status: TeachingQualificationStatus;
+    verified_at: string | null;
+    evidence_ref: string | null;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+export type TeachingExperienceStatus =
+    'HAS_EXPERIENCE' | 'NO_EXPERIENCE' | 'UNKNOWN';
+
+export type TeachingExperienceRequest = {
+    teacher_id: number;
+    subject_id: number;
+    grade_id: number;
+    experience_status: TeachingExperienceStatus;
+    years_of_experience: number | null;
+    as_of_date: string;
+    evidence_ref: string | null;
+    verified_at: string | null;
+};
+
+export type WorkloadVerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export type TeacherWorkloadBasisRequest = {
+    teacher_id: number;
+    semester_id: number;
+    education_level_id: number;
+    position_code: string;
+    base_periods_per_week: number;
+    unit: 'PERIOD_PER_WEEK';
+    valid_from: string;
+    valid_to: string;
+    profile_ref: string;
+    rule_definition_id: number | null;
+    verification_status: WorkloadVerificationStatus;
+    verified_at: string | null;
+};
+
+export type TeacherDutyPaymentStatus = 'UNPAID' | 'PAID' | 'DEMO_CONFIRMED';
+
+export type TeacherDutyRequest = {
+    teacher_id: number;
+    semester_id: number;
+    rule_definition_id: number;
+    duty_type: string;
+    class_id: number | null;
+    scope_description: string;
+    valid_from: string;
+    valid_to: string | null;
+    reduction_value: number | null;
+    verification_status: WorkloadVerificationStatus;
+    payment_status: string;
+    evidence_ref: string | null;
+};
+
+export type TeacherRecordRequestByKind = {
+    employment: TeacherEmploymentRequest;
+    qualification: TeachingQualificationRequest;
+    experience: TeachingExperienceRequest;
+    workload_basis: TeacherWorkloadBasisRequest;
+    duty: TeacherDutyRequest;
+};
+
+export type TeacherRecordDtoByKind = {
+    employment: TeacherEmployment;
+    qualification: TeachingQualification;
+    experience: TeachingExperience;
+    workload_basis: TeacherWorkloadBasis;
+    duty: TeacherDuty;
+};
+
 export type TeacherProfile = {
     teacher: Teacher;
     semester: Semester;

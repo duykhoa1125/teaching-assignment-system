@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.tass.backend.payload.dto.OptimizationConfigOptionDto;
+import vn.edu.tass.backend.payload.dto.RuleDefinitionOptionDto;
 import vn.edu.tass.backend.payload.dto.RuleSetVersionOptionDto;
 import vn.edu.tass.backend.repository.PlanConfigurationRepository;
 
@@ -32,5 +33,13 @@ public class PlanConfigurationController {
         @RequestParam(name = "institution_type", required = false) String institutionType
     ) {
         return repository.findRuleSetVersions(confirmedOnly, institutionType);
+    }
+
+    @GetMapping("/rule-definitions")
+    @PreAuthorize("@accessPolicy.canReadCatalog()")
+    public List<RuleDefinitionOptionDto> listRuleDefinitions(
+        @RequestParam(name = "rule_set_version_id", required = false) Long ruleSetVersionId
+    ) {
+        return repository.findRuleDefinitions(ruleSetVersionId);
     }
 }

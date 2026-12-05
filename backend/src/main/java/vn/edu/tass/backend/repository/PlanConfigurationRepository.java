@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.tass.backend.payload.dto.OptimizationConfigOptionDto;
+import vn.edu.tass.backend.payload.dto.RuleDefinitionOptionDto;
 import vn.edu.tass.backend.payload.dto.RuleSetVersionOptionDto;
 
 @Repository
@@ -79,5 +80,35 @@ public class PlanConfigurationRepository {
                 confirmedAt
             );
         }, params);
+    }
+
+    public List<RuleDefinitionOptionDto> findRuleDefinitions(Long ruleSetVersionId) {
+        boolean filterVersion = ruleSetVersionId != null && ruleSetVersionId > 0;
+        StringBuilder sql = new StringBuilder("""
+            SELECT rd.id, rd.rule_set_version_id, rsv.rule_set_code, rd.rule_code, rd.rule_type,
+                   rd.source_document, rd.valid_from, rd.valid_to
+            FROM rule_definition rd
+            JOIN rule_set_version rsv ON rsv.id = rd.rule_set_version_id
+            WHERE 1 = 1
+            """);
+        if (filterVersion) {
+            sql.append(" AND rd.rule_set_version_id = ?");
+        }
+        sql.append(" ORDER BY rsv.rule_set_code ASC, rsv.version_no DESC, rd.rule_code ASC, rd.id ASC");
+        Object[] params = filterVersion ? new Object[] { ruleSetVersionId } : new Object[] {};
+        return jdbc.query(
+            sql.toString(),
+            (rs, rowNum) -> new RuleDefinitionOptionDto(
+                rs.getLong("id"),
+                rs.getLong("rule_set_version_id"),
+                rs.getString("rule_set_code"),
+                rs.getString("rule_code"),
+                rs.getString("rule_type"),
+                rs.getString("source_document"),
+                rs.getObject("valid_from", LocalDate.class),
+                rs.getObject("valid_to", LocalDate.class)
+            ),
+            params
+        );
     }
 }

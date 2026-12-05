@@ -16,9 +16,24 @@ import type {
 } from '../features/session/types.ts';
 import { isMockScenario, type MockScenario } from './scenarios/index.ts';
 import type {
+    Department,
+    RuleDefinitionOption,
     Teacher,
+    TeacherDuty,
+    TeacherDutyRequest,
+    TeacherEmployment,
+    TeacherEmploymentRequest,
     TeacherProfile,
+    TeacherRecordDtoByKind,
+    TeacherRecordKind,
+    TeacherRecordRequestByKind,
     TeacherRequest,
+    TeacherWorkloadBasis,
+    TeacherWorkloadBasisRequest,
+    TeachingExperience,
+    TeachingExperienceRequest,
+    TeachingQualification,
+    TeachingQualificationRequest,
 } from '../features/teachers/types.ts';
 import { MockError } from './mock-error.ts';
 import { preparationStore } from './preparation-store.ts';
@@ -69,16 +84,106 @@ function initialNextScopeId(entries: readonly StoredMockAccount[]): number {
     return scopeIds.length > 0 ? Math.max(...scopeIds) + 1 : 1;
 }
 
+type TeacherChildRecordsEnvelope = {
+    employments: TeacherEmployment[];
+    qualifications: TeachingQualification[];
+    experiences: TeachingExperience[];
+    workload_bases: TeacherWorkloadBasis[];
+    duties: TeacherDuty[];
+    seededPairs: string[];
+    nextRecordId: number;
+};
+
+const EMPTY_TEACHER_RECORDS: TeacherChildRecordsEnvelope = {
+    employments: [],
+    qualifications: [],
+    experiences: [],
+    workload_bases: [],
+    duties: [],
+    seededPairs: [],
+    nextRecordId: 3000,
+};
+
+const MOCK_DEPARTMENTS: Department[] = [
+    {
+        id: 1,
+        school_id: 1,
+        department_code: 'TOAN_TIN',
+        name: 'Tổ Toán - Tin',
+        valid_from: '2025-08-01',
+        valid_to: null,
+    },
+    {
+        id: 2,
+        school_id: 1,
+        department_code: 'VAN_SU',
+        name: 'Tổ Ngữ văn - KHXH',
+        valid_from: '2025-08-01',
+        valid_to: null,
+    },
+    {
+        id: 3,
+        school_id: 1,
+        department_code: 'KHTN',
+        name: 'Tổ Vật lý - Hóa - Sinh',
+        valid_from: '2025-08-01',
+        valid_to: null,
+    },
+    {
+        id: 4,
+        school_id: 2,
+        department_code: 'THCS_KHTN',
+        name: 'Tổ Khoa học tự nhiên (THCS)',
+        valid_from: '2025-08-01',
+        valid_to: null,
+    },
+    {
+        id: 5,
+        school_id: 2,
+        department_code: 'THCS_KHXH',
+        name: 'Tổ Khoa học xã hội (THCS)',
+        valid_from: '2025-08-01',
+        valid_to: null,
+    },
+];
+
+const MOCK_RULE_DEFINITIONS: RuleDefinitionOption[] = [
+    {
+        id: 1,
+        rule_set_version_id: 1,
+        rule_set_code: 'RULE_THPT_2026_V1',
+        rule_code: 'DEMO_BASE',
+        rule_type: 'DEMO',
+        source_document: 'Thông tư định mức giảng dạy mẫu',
+        valid_from: '2026-08-01',
+        valid_to: '2026-12-31',
+    },
+    {
+        id: 2,
+        rule_set_version_id: 1,
+        rule_set_code: 'RULE_THPT_2026_V1',
+        rule_code: 'DEMO_HOMEROOM',
+        rule_type: 'DEMO',
+        source_document: 'Quy định giảm trừ chủ nhiệm mẫu',
+        valid_from: '2026-08-01',
+        valid_to: '2026-12-31',
+    },
+];
+
 const savedDirectory = readMockSection<{
     teachers: Teacher[];
     nextId: number;
     scenario: MockScenario;
+    records?: TeacherChildRecordsEnvelope;
 }>('directory');
 let data = savedDirectory?.teachers ?? structuredClone(fixtureTeachers);
 let nextId =
     savedDirectory?.nextId ??
     Math.max(...fixtureTeachers.map((teacher) => teacher.id)) + 1;
 let scenario: MockScenario = savedDirectory?.scenario ?? 'normal';
+let teacherRecords: TeacherChildRecordsEnvelope = savedDirectory?.records
+    ? structuredClone(savedDirectory.records)
+    : structuredClone(EMPTY_TEACHER_RECORDS);
 let generation = 0;
 
 let activeAuth: StoredMockAuth | null = readMockSection<StoredMockAuth>('auth');
@@ -93,7 +198,12 @@ let nextScopeId =
     savedAccounts?.nextScopeId ?? initialNextScopeId(accountsState);
 
 function persistDirectory() {
-    writeMockSection('directory', { teachers: data, nextId, scenario });
+    writeMockSection('directory', {
+        teachers: data,
+        nextId,
+        scenario,
+        records: teacherRecords,
+    });
 }
 function persistAuth(next: StoredMockAuth | null) {
     activeAuth = next;
@@ -275,6 +385,7 @@ export const mockStore = {
         clearMockPersistence();
         data = structuredClone(fixtureTeachers);
         nextId = Math.max(...data.map((teacher) => teacher.id)) + 1;
+        teacherRecords = structuredClone(EMPTY_TEACHER_RECORDS);
         preparationStore.reset();
         assignmentStore.reset();
         governanceStore.reset();
@@ -298,6 +409,28 @@ export const mockStore = {
                 'Không tìm thấy giáo viên.',
             );
         return structuredClone(teacher);
+    },
+    listDepartments(schoolId?: number): Department[] {
+        const session = this.readActiveSession();
+        const targetSchool =
+            schoolId ?? (session.school_id > 0 ? session.school_id : undefined);
+        return structuredClone(
+            targetSchool
+                ? MOCK_DEPARTMENTS.filter(
+                      (item) => item.school_id === targetSchool,
+                  )
+                : MOCK_DEPARTMENTS,
+        );
+    },
+    listRuleDefinitions(ruleSetVersionId?: number): RuleDefinitionOption[] {
+        this.readActiveSession();
+        return structuredClone(
+            ruleSetVersionId
+                ? MOCK_RULE_DEFINITIONS.filter(
+                      (item) => item.rule_set_version_id === ruleSetVersionId,
+                  )
+                : MOCK_RULE_DEFINITIONS,
+        );
     },
     teacherProfile(id: number, semesterId: number): TeacherProfile {
         const session = this.readActiveSession();
@@ -337,75 +470,74 @@ export const mockStore = {
         });
         const classId = classesInYear[0]?.id ?? null;
 
-        return {
-            teacher,
-            semester,
-            employments: [
-                {
+        const seedKey = `${id}:${semester.id}`;
+        if (!teacherRecords.seededPairs.includes(seedKey)) {
+            teacherRecords.seededPairs.push(seedKey);
+            const isExistingFixtureTeacher = fixtureTeachers.some(
+                (item) => item.id === id,
+            );
+            const seededDeptId = teacher.school_id === 2 ? 4 : 1;
+            if (
+                isExistingFixtureTeacher &&
+                !teacherRecords.employments.some(
+                    (e) => e.teacher_id === id && e.semester_id === semester.id,
+                )
+            ) {
+                teacherRecords.employments.push({
                     id: id * 10 + 1,
                     teacher_id: id,
-                    department_id: 1,
+                    department_id: seededDeptId,
                     semester_id: semester.id,
-                    employment_status: 'ACTIVE',
+                    employment_status: 'TEACHING',
                     position_code: 'TEACHER',
                     valid_from: semester.starts_on,
                     valid_to: semester.ends_on,
-                },
-            ],
-            qualifications: [
-                {
+                });
+            }
+            if (
+                isExistingFixtureTeacher &&
+                !teacherRecords.qualifications.some((q) => q.teacher_id === id)
+            ) {
+                teacherRecords.qualifications.push({
                     id: id * 10 + 2,
                     teacher_id: id,
                     subject_id: subjectId,
                     education_level_id: levelId,
-                    verification_status: 'CONFIRMED',
+                    verification_status: 'VERIFIED',
                     verified_by: 1,
                     verified_at: '2026-08-05T08:00:00Z',
                     evidence_ref: `QD-${teacher.teacher_code}`,
                     valid_from: year.starts_on,
                     valid_to: null,
-                },
-            ],
-            experiences: [
-                {
+                });
+            }
+            if (
+                isExistingFixtureTeacher &&
+                !teacherRecords.experiences.some((x) => x.teacher_id === id)
+            ) {
+                teacherRecords.experiences.push({
                     id: id * 10 + 3,
                     teacher_id: id,
                     subject_id: subjectId,
                     grade_id: gradeId,
                     recorded_by: 1,
                     recorded_at: '2026-08-05T08:05:00Z',
-                    experience_status: 'EXPERIENCED',
+                    experience_status: 'HAS_EXPERIENCE',
                     years_of_experience: 4,
                     as_of_date: semester.starts_on,
                     evidence_ref: `HS-${teacher.teacher_code}`,
                     source_import_id: null,
                     verified_by: 1,
                     verified_at: '2026-08-05T08:10:00Z',
-                },
-            ],
-            teaching_histories: [
-                {
-                    id: id * 10 + 4,
-                    teacher_id: id,
-                    academic_year_id: year.id,
-                    semester_id: semester.id,
-                    class_id: classId,
-                    subject_id: subjectId,
-                    taught_from: semester.starts_on,
-                    taught_to: semester.ends_on,
-                    source_kind: 'HISTORICAL_RECORD',
-                    source_import_id: null,
-                    source_plan_demand_id: null,
-                    evidence_ref: `LS-${teacher.teacher_code}`,
-                    verification_status: 'CONFIRMED',
-                    verified_by: 1,
-                    verified_at: '2026-08-05T08:15:00Z',
-                    recorded_by: 1,
-                    recorded_at: '2026-08-05T08:15:00Z',
-                },
-            ],
-            workload_bases: [
-                {
+                });
+            }
+            if (
+                isExistingFixtureTeacher &&
+                !teacherRecords.workload_bases.some(
+                    (w) => w.teacher_id === id && w.semester_id === semester.id,
+                )
+            ) {
+                teacherRecords.workload_bases.push({
                     id: id * 10 + 5,
                     teacher_id: id,
                     semester_id: semester.id,
@@ -418,18 +550,23 @@ export const mockStore = {
                     profile_ref: `DM-${teacher.teacher_code}`,
                     rule_definition_id: 1,
                     source_import_id: null,
-                    verification_status: 'CONFIRMED',
+                    verification_status: 'VERIFIED',
                     verified_by: 1,
                     verified_at: '2026-08-05T08:20:00Z',
-                },
-            ],
-            duties: [
-                {
+                });
+            }
+            if (
+                isExistingFixtureTeacher &&
+                !teacherRecords.duties.some(
+                    (d) => d.teacher_id === id && d.semester_id === semester.id,
+                )
+            ) {
+                teacherRecords.duties.push({
                     id: id * 10 + 6,
                     teacher_id: id,
                     semester_id: semester.id,
                     rule_definition_id: 2,
-                    duty_type: 'CHU_NHIEM',
+                    duty_type: 'HOMEROOM',
                     class_id: classId,
                     scope_description: classId
                         ? `Chủ nhiệm lớp #${classId}`
@@ -437,13 +574,320 @@ export const mockStore = {
                     valid_from: semester.starts_on,
                     valid_to: semester.ends_on,
                     reduction_value: 4,
-                    verification_status: 'CONFIRMED',
+                    verification_status: 'VERIFIED',
                     payment_status: 'UNPAID',
                     evidence_ref: `NV-${teacher.teacher_code}`,
                     verified_by: 1,
+                });
+            }
+            persistDirectory();
+        }
+
+        return {
+            teacher,
+            semester,
+            employments: structuredClone(
+                teacherRecords.employments.filter(
+                    (item) =>
+                        item.teacher_id === id &&
+                        item.semester_id === semester.id,
+                ),
+            ),
+            qualifications: structuredClone(
+                teacherRecords.qualifications.filter(
+                    (item) => item.teacher_id === id,
+                ),
+            ),
+            experiences: structuredClone(
+                teacherRecords.experiences.filter(
+                    (item) => item.teacher_id === id,
+                ),
+            ),
+            teaching_histories: [
+                {
+                    id: id * 10 + 4,
+                    teacher_id: id,
+                    academic_year_id: year.id,
+                    semester_id: semester.id,
+                    class_id: classId,
+                    subject_id: subjectId,
+                    taught_from: semester.starts_on,
+                    taught_to: semester.ends_on,
+                    source_kind: 'EXTERNAL_RECORD',
+                    source_import_id: null,
+                    source_plan_demand_id: null,
+                    evidence_ref: `LS-${teacher.teacher_code}`,
+                    verification_status: 'VERIFIED',
+                    verified_by: 1,
+                    verified_at: '2026-08-05T08:15:00Z',
+                    recorded_by: 1,
+                    recorded_at: '2026-08-05T08:15:00Z',
                 },
             ],
+            workload_bases: structuredClone(
+                teacherRecords.workload_bases.filter(
+                    (item) =>
+                        item.teacher_id === id &&
+                        item.semester_id === semester.id,
+                ),
+            ),
+            duties: structuredClone(
+                teacherRecords.duties.filter(
+                    (item) =>
+                        item.teacher_id === id &&
+                        item.semester_id === semester.id,
+                ),
+            ),
         };
+    },
+    saveTeacherRecord<K extends TeacherRecordKind>(
+        kind: K,
+        payload: TeacherRecordRequestByKind[K],
+        id?: number,
+    ): TeacherRecordDtoByKind[K] {
+        const admin = requireAdminSession();
+        const teacher = this.detail(payload.teacher_id);
+        if (teacher.school_id !== admin.school_id) {
+            throw new MockError(
+                403,
+                'ACCESS_DENIED',
+                'Không được sửa hồ sơ giáo viên thuộc trường khác.',
+            );
+        }
+        const recordId = id ?? teacherRecords.nextRecordId++;
+        const nowIso = new Date().toISOString();
+
+        if (kind === 'employment') {
+            const input = payload as TeacherEmploymentRequest;
+            const dto: TeacherEmployment = {
+                id: recordId,
+                teacher_id: input.teacher_id,
+                department_id: input.department_id,
+                semester_id: input.semester_id,
+                employment_status: input.employment_status,
+                position_code: input.position_code,
+                valid_from: input.valid_from,
+                valid_to: input.valid_to,
+            };
+            if (id === undefined) {
+                teacherRecords.employments.push(dto);
+            } else {
+                const idx = teacherRecords.employments.findIndex(
+                    (item) => item.id === id,
+                );
+                if (idx === -1)
+                    throw new MockError(
+                        404,
+                        'RESOURCE_NOT_FOUND',
+                        'Không tìm thấy bản ghi công tác.',
+                    );
+                teacherRecords.employments[idx] = dto;
+            }
+            persistDirectory();
+            preparationStore.touchSchoolSource(teacher.school_id);
+            return structuredClone(dto) as TeacherRecordDtoByKind[K];
+        }
+
+        if (kind === 'qualification') {
+            const input = payload as TeachingQualificationRequest;
+            const dto: TeachingQualification = {
+                id: recordId,
+                teacher_id: input.teacher_id,
+                subject_id: input.subject_id,
+                education_level_id: input.education_level_id,
+                verification_status: input.verification_status,
+                verified_by:
+                    input.verification_status === 'VERIFIED'
+                        ? admin.user_id
+                        : null,
+                verified_at:
+                    input.verification_status === 'VERIFIED'
+                        ? (input.verified_at ?? nowIso)
+                        : null,
+                evidence_ref: input.evidence_ref,
+                valid_from: input.valid_from,
+                valid_to: input.valid_to,
+            };
+            if (id === undefined) {
+                teacherRecords.qualifications.push(dto);
+            } else {
+                const idx = teacherRecords.qualifications.findIndex(
+                    (item) => item.id === id,
+                );
+                if (idx === -1)
+                    throw new MockError(
+                        404,
+                        'RESOURCE_NOT_FOUND',
+                        'Không tìm thấy bản ghi chuyên môn.',
+                    );
+                teacherRecords.qualifications[idx] = dto;
+            }
+            persistDirectory();
+            preparationStore.touchSchoolSource(teacher.school_id);
+            return structuredClone(dto) as TeacherRecordDtoByKind[K];
+        }
+
+        if (kind === 'experience') {
+            const input = payload as TeachingExperienceRequest;
+            const dto: TeachingExperience = {
+                id: recordId,
+                teacher_id: input.teacher_id,
+                subject_id: input.subject_id,
+                grade_id: input.grade_id,
+                recorded_by: admin.user_id,
+                recorded_at: nowIso,
+                experience_status: input.experience_status,
+                years_of_experience: input.years_of_experience,
+                as_of_date: input.as_of_date,
+                evidence_ref: input.evidence_ref,
+                source_import_id: null,
+                verified_by:
+                    input.experience_status === 'UNKNOWN'
+                        ? null
+                        : admin.user_id,
+                verified_at:
+                    input.experience_status === 'UNKNOWN'
+                        ? null
+                        : (input.verified_at ?? nowIso),
+            };
+            if (id === undefined) {
+                teacherRecords.experiences.push(dto);
+            } else {
+                const idx = teacherRecords.experiences.findIndex(
+                    (item) => item.id === id,
+                );
+                if (idx === -1)
+                    throw new MockError(
+                        404,
+                        'RESOURCE_NOT_FOUND',
+                        'Không tìm thấy bản ghi kinh nghiệm.',
+                    );
+                teacherRecords.experiences[idx] = dto;
+            }
+            persistDirectory();
+            preparationStore.touchSchoolSource(teacher.school_id);
+            return structuredClone(dto) as TeacherRecordDtoByKind[K];
+        }
+
+        if (kind === 'workload_basis') {
+            const input = payload as TeacherWorkloadBasisRequest;
+            const dto: TeacherWorkloadBasis = {
+                id: recordId,
+                teacher_id: input.teacher_id,
+                semester_id: input.semester_id,
+                education_level_id: input.education_level_id,
+                position_code: input.position_code,
+                base_periods_per_week: input.base_periods_per_week,
+                unit: input.unit,
+                valid_from: input.valid_from,
+                valid_to: input.valid_to,
+                profile_ref: input.profile_ref,
+                rule_definition_id: input.rule_definition_id,
+                source_import_id: null,
+                verification_status: input.verification_status,
+                verified_by:
+                    input.verification_status === 'VERIFIED'
+                        ? admin.user_id
+                        : null,
+                verified_at:
+                    input.verification_status === 'VERIFIED'
+                        ? (input.verified_at ?? nowIso)
+                        : null,
+            };
+            if (id === undefined) {
+                teacherRecords.workload_bases.push(dto);
+            } else {
+                const idx = teacherRecords.workload_bases.findIndex(
+                    (item) => item.id === id,
+                );
+                if (idx === -1)
+                    throw new MockError(
+                        404,
+                        'RESOURCE_NOT_FOUND',
+                        'Không tìm thấy cơ sở định mức.',
+                    );
+                teacherRecords.workload_bases[idx] = dto;
+            }
+            persistDirectory();
+            preparationStore.touchSchoolSource(teacher.school_id);
+            return structuredClone(dto) as TeacherRecordDtoByKind[K];
+        }
+
+        const input = payload as TeacherDutyRequest;
+        if (input.duty_type === 'HOMEROOM' && !input.class_id) {
+            throw new MockError(
+                400,
+                'INVALID_REQUEST',
+                'HOMEROOM duty requires class_id',
+            );
+        }
+        const dto: TeacherDuty = {
+            id: recordId,
+            teacher_id: input.teacher_id,
+            semester_id: input.semester_id,
+            rule_definition_id: input.rule_definition_id,
+            duty_type: input.duty_type,
+            class_id: input.class_id,
+            scope_description: input.scope_description,
+            valid_from: input.valid_from,
+            valid_to: input.valid_to,
+            reduction_value: input.reduction_value ?? 0,
+            verification_status: input.verification_status,
+            payment_status: input.payment_status,
+            evidence_ref: input.evidence_ref,
+            verified_by:
+                input.verification_status === 'VERIFIED' ? admin.user_id : null,
+        };
+        if (id === undefined) {
+            teacherRecords.duties.push(dto);
+        } else {
+            const idx = teacherRecords.duties.findIndex(
+                (item) => item.id === id,
+            );
+            if (idx === -1)
+                throw new MockError(
+                    404,
+                    'RESOURCE_NOT_FOUND',
+                    'Không tìm thấy nhiệm vụ kiêm nhiệm.',
+                );
+            teacherRecords.duties[idx] = dto;
+        }
+        persistDirectory();
+        preparationStore.touchSchoolSource(teacher.school_id);
+        return structuredClone(dto) as TeacherRecordDtoByKind[K];
+    },
+    deleteTeacherRecord(kind: TeacherRecordKind, id: number) {
+        const admin = requireAdminSession();
+        const collection =
+            kind === 'employment'
+                ? teacherRecords.employments
+                : kind === 'qualification'
+                  ? teacherRecords.qualifications
+                  : kind === 'experience'
+                    ? teacherRecords.experiences
+                    : kind === 'workload_basis'
+                      ? teacherRecords.workload_bases
+                      : teacherRecords.duties;
+        const found = collection.find((item) => item.id === id);
+        if (!found) {
+            throw new MockError(
+                404,
+                'RESOURCE_NOT_FOUND',
+                'Không tìm thấy bản ghi cần xóa.',
+            );
+        }
+        const teacher = this.detail(found.teacher_id);
+        if (teacher.school_id !== admin.school_id) {
+            throw new MockError(
+                403,
+                'ACCESS_DENIED',
+                'Không được xóa bản ghi của trường khác.',
+            );
+        }
+        const index = collection.findIndex((item) => item.id === id);
+        if (index !== -1) collection.splice(index, 1);
+        persistDirectory();
+        preparationStore.touchSchoolSource(teacher.school_id);
     },
     save(input: TeacherRequest, id?: number) {
         const previous = id === undefined ? undefined : this.detail(id);
@@ -709,8 +1153,10 @@ export const mockStore = {
                     return false;
                 }
                 if (normalizedQ) {
-                    const haystack = `${entry.account.display_name} ${entry.account.login_name} ${entry.account.email ?? ''}`
-                        .toLocaleLowerCase('vi');
+                    const haystack =
+                        `${entry.account.display_name} ${entry.account.login_name} ${entry.account.email ?? ''}`.toLocaleLowerCase(
+                            'vi',
+                        );
                     if (!haystack.includes(normalizedQ)) return false;
                 }
                 return true;
@@ -827,10 +1273,7 @@ export const mockStore = {
                 'Tài khoản phải có ít nhất một vai trò.',
             );
         }
-        if (
-            id === admin.user_id &&
-            !uniqueRoles.includes('ADMINISTRATOR')
-        ) {
+        if (id === admin.user_id && !uniqueRoles.includes('ADMINISTRATOR')) {
             throw new MockError(
                 409,
                 'SELF_ADMIN_ROLE_REQUIRED',

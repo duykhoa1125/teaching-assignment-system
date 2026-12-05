@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import vn.edu.tass.backend.exception.ApiExceptionHandler;
 import vn.edu.tass.backend.payload.dto.OptimizationConfigOptionDto;
+import vn.edu.tass.backend.payload.dto.RuleDefinitionOptionDto;
 import vn.edu.tass.backend.payload.dto.RuleSetVersionOptionDto;
 import vn.edu.tass.backend.repository.PlanConfigurationRepository;
 
@@ -100,5 +101,37 @@ class PlanConfigurationControllerTest {
             .andExpect(jsonPath("$[0].confirmed").value(true));
 
         verify(repository).findRuleSetVersions(false, "THPT");
+    }
+
+    @Test
+    void ruleDefinitionsPassesFilterAndReturnsSnakeCaseList() throws Exception {
+        Method method = PlanConfigurationController.class.getMethod(
+            "listRuleDefinitions", Long.class);
+        PreAuthorize auth = method.getAnnotation(PreAuthorize.class);
+        assertNotNull(auth);
+        assertEquals("@accessPolicy.canReadCatalog()", auth.value());
+
+        when(repository.findRuleDefinitions(2L)).thenReturn(List.of(
+            new RuleDefinitionOptionDto(
+                5L,
+                2L,
+                "FE09_UNIFORM_RULES",
+                "FE09_BASE_THPT",
+                "DEMO",
+                "FE09 Uniform Integration Fixture",
+                LocalDate.of(2026, 8, 1),
+                LocalDate.of(2026, 12, 31)
+            )
+        ));
+
+        mockMvc.perform(get("/api/rule-definitions").param("rule_set_version_id", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].id").value(5))
+            .andExpect(jsonPath("$[0].rule_set_version_id").value(2))
+            .andExpect(jsonPath("$[0].rule_set_code").value("FE09_UNIFORM_RULES"))
+            .andExpect(jsonPath("$[0].rule_code").value("FE09_BASE_THPT"))
+            .andExpect(jsonPath("$[0].rule_type").value("DEMO"));
+
+        verify(repository).findRuleDefinitions(2L);
     }
 }

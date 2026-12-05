@@ -6,7 +6,12 @@ import {
 } from '@tanstack/react-query';
 import { teachersApi } from './api';
 import { invalidatePlanQueries } from '../workspace/invalidate-plan-queries';
-import type { TeacherFilters, TeacherRequest } from './types';
+import type {
+    TeacherFilters,
+    TeacherRecordKind,
+    TeacherRecordRequestByKind,
+    TeacherRequest,
+} from './types';
 
 export const teacherQueryKeys = {
     all: ['teachers'] as const,
@@ -17,12 +22,34 @@ export const teacherQueryKeys = {
     profile: (id: number, semesterId: number) =>
         ['teachers', 'profile', id, semesterId] as const,
     schools: ['schools'] as const,
+    departments: (schoolId?: number) =>
+        ['teachers', 'departments', schoolId ?? 'all'] as const,
+    ruleDefinitions: ['teachers', 'rule-definitions'] as const,
 };
 
 export function useSchoolsQuery() {
     return useQuery({
         queryKey: teacherQueryKeys.schools,
         queryFn: ({ signal }) => teachersApi.schools(signal),
+    });
+}
+
+export function useDepartmentsQuery(
+    schoolId: number | undefined,
+    enabled = true,
+) {
+    return useQuery({
+        queryKey: teacherQueryKeys.departments(schoolId),
+        queryFn: ({ signal }) => teachersApi.departments(schoolId, signal),
+        enabled,
+    });
+}
+
+export function useRuleDefinitionsQuery(enabled = true) {
+    return useQuery({
+        queryKey: teacherQueryKeys.ruleDefinitions,
+        queryFn: ({ signal }) => teachersApi.ruleDefinitions(undefined, signal),
+        enabled,
     });
 }
 
@@ -87,6 +114,44 @@ export function useDeleteTeacherMutation() {
             });
             await queryClient.invalidateQueries({
                 queryKey: teacherQueryKeys.lists(),
+            });
+            await invalidatePlanQueries(queryClient);
+        },
+    });
+}
+
+type SaveRecordArgs<K extends TeacherRecordKind = TeacherRecordKind> = {
+    kind: K;
+    id?: number;
+    payload: TeacherRecordRequestByKind[K];
+};
+
+export function useSaveTeacherRecordMutation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ kind, id, payload }: SaveRecordArgs) =>
+            id === undefined
+                ? teachersApi.createRecord(kind, payload)
+                : teachersApi.updateRecord(kind, id, payload),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: teacherQueryKeys.all,
+            });
+            await invalidatePlanQueries(queryClient);
+        },
+    });
+}
+
+export function useDeleteTeacherRecordMutation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ kind, id }: { kind: TeacherRecordKind; id: number }) =>
+            teachersApi.deleteRecord(kind, id),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: teacherQueryKeys.all,
             });
             await invalidatePlanQueries(queryClient);
         },

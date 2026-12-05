@@ -1,11 +1,24 @@
 import { apiRequest } from '@/shared/api/http';
 import type {
+    Department,
+    RuleDefinitionOption,
     School,
     Teacher,
     TeacherFilters,
     TeacherProfile,
+    TeacherRecordDtoByKind,
+    TeacherRecordKind,
+    TeacherRecordRequestByKind,
     TeacherRequest,
 } from './types';
+
+const TEACHER_RECORD_PATHS: Record<TeacherRecordKind, string> = {
+    employment: '/teacher-employments',
+    qualification: '/teaching-qualifications',
+    experience: '/teaching-experiences',
+    workload_basis: '/teacher-workload-bases',
+    duty: '/teacher-duties',
+};
 
 export const teachersApi = {
     list: (filters: TeacherFilters = {}, signal?: AbortSignal) =>
@@ -25,4 +38,38 @@ export const teachersApi = {
         apiRequest<void>(`/teachers/${id}`, { method: 'DELETE' }),
     schools: (signal?: AbortSignal) =>
         apiRequest<School[]>('/schools', { query: { limit: 100 }, signal }),
+    departments: (schoolId?: number, signal?: AbortSignal) =>
+        apiRequest<Department[]>('/departments', {
+            query: { school_id: schoolId, limit: 100, offset: 0 },
+            signal,
+        }),
+    ruleDefinitions: (ruleSetVersionId?: number, signal?: AbortSignal) =>
+        apiRequest<RuleDefinitionOption[]>('/rule-definitions', {
+            query: { rule_set_version_id: ruleSetVersionId },
+            signal,
+        }),
+    createRecord: <K extends TeacherRecordKind>(
+        kind: K,
+        json: TeacherRecordRequestByKind[K],
+    ) =>
+        apiRequest<TeacherRecordDtoByKind[K]>(TEACHER_RECORD_PATHS[kind], {
+            method: 'POST',
+            json,
+        }),
+    updateRecord: <K extends TeacherRecordKind>(
+        kind: K,
+        id: number,
+        json: TeacherRecordRequestByKind[K],
+    ) =>
+        apiRequest<TeacherRecordDtoByKind[K]>(
+            `${TEACHER_RECORD_PATHS[kind]}/${id}`,
+            {
+                method: 'PUT',
+                json,
+            },
+        ),
+    deleteRecord: (kind: TeacherRecordKind, id: number) =>
+        apiRequest<void>(`${TEACHER_RECORD_PATHS[kind]}/${id}`, {
+            method: 'DELETE',
+        }),
 };
