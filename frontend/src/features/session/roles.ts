@@ -74,7 +74,7 @@ export const specialPageTitles: Record<string, string> = {
     '/forbidden': 'Không đủ quyền truy cập',
     '/no-scope': 'Chưa có phạm vi truy cập',
     '/dev/ui': 'Thư viện giao diện',
-    '/teacher/load': 'Tải giảng dạy cá nhân',
+    '/teacher/load': 'Tải giảng dạy',
 };
 
 export const permissionMatrixRows: readonly [

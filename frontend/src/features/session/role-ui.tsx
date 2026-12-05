@@ -177,12 +177,14 @@ export function RoleStateCard({
     detail,
     actions,
     illustration,
+    icon,
 }: {
     kind: 'empty' | 'search' | 'error' | 'success' | 'loading';
     title: string;
     detail: string;
     actions?: ReactNode;
     illustration?: StateIllustrationKind;
+    icon?: PrototypeIconName;
 }) {
     if (kind === 'loading') {
         return (
@@ -203,7 +205,7 @@ export function RoleStateCard({
                 <StateIllustration kind={illustration} />
             ) : (
                 <span className="state-symbol">
-                    <Icon name={STATE_SYMBOLS[kind]} />
+                    <Icon name={icon ?? STATE_SYMBOLS[kind]} />
                 </span>
             )}
             <h3>{title}</h3>

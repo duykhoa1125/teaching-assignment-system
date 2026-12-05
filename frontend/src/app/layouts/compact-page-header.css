@@ -172,8 +172,22 @@
 }
 
 /* The page title now lives in the topbar; its former vertical space is gone. */
+.tass-shell .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
 .tass-shell .main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
     padding-top: 16px;
+}
+
+.tass-shell .role-footer {
+    margin-top: auto;
 }
 
 .tass-shell .main .page-heading > div {

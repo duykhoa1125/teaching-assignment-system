@@ -551,7 +551,7 @@ export function TeacherLoadPage() {
 
     return (
         <TeacherPersonalGuard
-            title="Tải giảng dạy cá nhân"
+            title="Tải giảng dạy"
             description="Đối chiếu công tác cá nhân trên cùng đơn vị tiết / tuần."
             releaseId={releaseId}
         >
@@ -561,16 +561,83 @@ export function TeacherLoadPage() {
                     (data.released_versions?.length ?? 0) > 0 ||
                     data.phase !== 'DRAFT';
                 if (!released) {
+                    const preReleaseMetrics: readonly [
+                        string,
+                        string,
+                        number,
+                    ][] = [
+                        ['A', 'Số tiết được phân công', 0],
+                        ['F', 'Tải cố định', teacher.fixed_periods],
+                        ['C', 'Công tác quy đổi', teacher.converted_periods],
+                        ['R', 'Giảm trừ', teacher.reduction_periods],
+                    ];
                     return (
                         <>
                             <RolePageHeader
-                                title="Tải giảng dạy cá nhân"
-                                description="Số liệu cá nhân được hiển thị khi phương án được mở."
+                                title="Tải giảng dạy"
+                                description="Định mức chuẩn và thông số cá nhân trước khi mở phân công."
                             />
-                            <PersonalUnreleasedPanel
-                                contextTitle={data.context_title}
-                                round={data.round}
-                            />
+                            <section className="panel personal-load">
+                                <div className="personal-load-top">
+                                    <div>
+                                        <div className="eyebrow">
+                                            ĐỊNH MỨC CHUẨN CÁ NHÂN
+                                        </div>
+                                        <div className="personal-total">
+                                            {formatPeriods(teacher.base_norm)}
+                                            <span>
+                                                tiết / tuần · Trần{' '}
+                                                {formatPeriods(
+                                                    teacher.weekly_limit,
+                                                )}{' '}
+                                                tiết
+                                            </span>
+                                        </div>
+                                        <p>
+                                            {teacher.full_name} ·{' '}
+                                            {teacher.department_name} ·{' '}
+                                            {teacher.teacher_code}
+                                            {teacher.subjects.length > 0
+                                                ? ` · Môn dạy: ${teacher.subjects.join(' · ')}`
+                                                : ''}
+                                        </p>
+                                    </div>
+                                    <PillBadge
+                                        label="Chưa mở phân công"
+                                        tone="amber"
+                                        dot
+                                    />
+                                </div>
+                                <div className="personal-breakdown">
+                                    {preReleaseMetrics.map(
+                                        ([letter, label, val]) => (
+                                            <div key={letter}>
+                                                <span>{letter}</span>
+                                                <strong>
+                                                    {formatPeriods(val)} tiết
+                                                </strong>
+                                                <small>{label}</small>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            </section>
+                            <section className="panel personal-unreleased">
+                                <StateIllustration kind="waiting" />
+                                <div>
+                                    <div className="eyebrow">
+                                        {data.context_title.toUpperCase()} /{' '}
+                                        {data.round}
+                                    </div>
+                                    <h2>Số tiết được phân công: 0 tiết.</h2>
+                                    <p>
+                                        Hồ sơ định mức và môn giảng dạy của bạn
+                                        đã được ghi nhận ở trên. Chi tiết phân
+                                        công từng lớp sẽ hiển thị ngay khi quản
+                                        lý mở phương án.
+                                    </p>
+                                </div>
+                            </section>
                         </>
                     );
                 }
@@ -591,7 +658,7 @@ export function TeacherLoadPage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Tải giảng dạy cá nhân"
+                            title="Tải giảng dạy"
                             description="Các thay đổi ở bản nháp sau không làm đổi nguồn tải này."
                         />
                         <ReleaseVersionSelect
@@ -947,11 +1014,14 @@ export function TeacherFeedbackPage() {
                                     </article>
                                 ))
                             ) : (
-                                <RoleStateCard
-                                    kind="empty"
-                                    title="Chưa có phản hồi cá nhân"
-                                    detail="Các phản hồi bạn gửi và kết quả xử lý sẽ xuất hiện tại đây."
-                                />
+                                <section className="panel">
+                                    <RoleStateCard
+                                        kind="empty"
+                                        icon="feedback"
+                                        title="Chưa có phản hồi cá nhân"
+                                        detail="Các phản hồi bạn gửi và kết quả xử lý sẽ xuất hiện tại đây."
+                                    />
+                                </section>
                             )}
                         </div>
 
