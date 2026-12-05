@@ -1,0 +1,25 @@
+.tass-shell .auth-submit {
+    justify-content: center;
+    gap: 10px;
+}
+
+.tass-shell .auth-demo-box {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface2, #f8fafc) 82%, #f8fafc);
+}
+
+.tass-shell .auth-demo-box .auth-divider {
+    margin-top: 0;
+}
+
+.tass-shell .auth-demo-box .auth-quick button {
+    text-align: center;
+    justify-content: center;
+}
+
+.tass-shell .auth-demo-box .auth-local-note {
+    margin-bottom: 0;
+}

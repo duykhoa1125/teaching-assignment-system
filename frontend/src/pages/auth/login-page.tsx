@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
+import './login-page.css';
 import authIllustration from '@/assets/demo/auth-illustration.png';
 import { useSession } from '@/features/session/use-session';
 import {
@@ -24,13 +25,13 @@ const QUICK_ACCOUNTS: readonly {
     {
         id: 'admin',
         login: 'quantri.anhoa',
-        label: 'Quản trị',
+        label: 'Quản trị viên',
         icon: 'shield',
     },
     {
         id: 'manager',
         login: 'quanly.anhoa',
-        label: 'Điều phối',
+        label: 'Quản lý đào tạo',
         icon: 'assignment',
     },
     {
@@ -198,7 +199,7 @@ export function LoginPage() {
                         <AuthMark />
                         <div className="auth-story-copy">
                             <span className="auth-story-kicker">
-                                TEACHING IN BALANCE
+                                THE ART OF BALANCE
                             </span>
                             <h2>
                                 Đúng người.
@@ -225,10 +226,6 @@ export function LoginPage() {
                                 decoding="async"
                             />
                         </figure>
-                        <div className="auth-story-foot">
-                            <span>01 / KẾT NỐI ĐỘI NGŨ</span>
-                            <span>TASS STUDIO</span>
-                        </div>
                     </section>
 
                     <section className="auth-entry">
@@ -523,7 +520,7 @@ export function LoginPage() {
                                     </form>
 
                                     {isMockMode ? (
-                                        <>
+                                        <div className="auth-demo-box">
                                             <div className="auth-divider">
                                                 <span>
                                                     Chọn nhanh tài khoản
@@ -571,9 +568,6 @@ export function LoginPage() {
                                                         demo2026
                                                     </b>
                                                 </span>
-                                                <span>
-                                                    Chọn tài khoản để điền sẵn.
-                                                </span>
                                             </div>
 
                                             <details className="auth-other">
@@ -618,7 +612,7 @@ export function LoginPage() {
                                                 Đăng nhập mô phỏng trong bản
                                                 HTML. Không dùng mật khẩu thật.
                                             </p>
-                                        </>
+                                        </div>
                                     ) : (
                                         <p className="auth-local-note">
                                             <Icon name="shield" />
