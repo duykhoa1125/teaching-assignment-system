@@ -72,6 +72,24 @@ public class AccessPolicyService {
         return schoolId.equals(principal.getSchoolId());
     }
 
+    public boolean canReadOwnSchoolTermCatalog() {
+        return hasAnyRole("ADMINISTRATOR", "ACADEMIC_MANAGER", "TEACHER");
+    }
+
+    public boolean canReadOwnSchoolTermCatalog(Long schoolId) {
+        TassUserPrincipal principal = SecurityContextScope.currentPrincipal().orElse(null);
+        if (principal == null
+            || (!principal.hasRole("ADMINISTRATOR")
+                && !principal.hasRole("ACADEMIC_MANAGER")
+                && !principal.hasRole("TEACHER"))) {
+            return false;
+        }
+        if (schoolId == null || schoolId <= 0) {
+            return true;
+        }
+        return schoolId.equals(principal.getSchoolId());
+    }
+
     // ---- 15-resource catalog & teacher entities ----
 
     public boolean canReadSchool(long id) {

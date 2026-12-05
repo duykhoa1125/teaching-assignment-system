@@ -196,6 +196,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             loggingOutRef.current = true;
             try {
                 if (account?.login_name) setLoginDraft(account.login_name);
+                await client.cancelQueries();
+                await sessionApi.logout().catch(() => {});
                 clearActiveToasts();
                 clearCachedCsrfToken();
                 setModal(null);
@@ -203,15 +205,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
                 setDeniedTarget(null);
                 if (IS_MOCK_MODE) clearStoredSession();
                 client.setQueryData(sessionQueryKeys.session, null);
-                client.removeQueries({ queryKey: sessionQueryKeys.session });
+                client.removeQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] !== 'mock-layout' &&
+                        query.queryKey[0] !== 'auth-session',
+                });
                 setAuthView('login');
                 setAuthNotice(
                     reason === 'expired'
                         ? 'Phiên làm việc đã hết hạn. Dữ liệu đã lưu vẫn được giữ. Đăng nhập lại để tiếp tục.'
                         : 'Bạn đã đăng xuất khỏi TASS.',
                 );
-                await clearBusinessQueries();
-                await sessionApi.logout().catch(() => {});
                 if (pathname !== '/dev/ui' && pathname !== '/login') {
                     navigate('/login', { replace: true });
                 }
@@ -219,17 +223,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
                 loggingOutRef.current = false;
             }
         },
-        [account?.login_name, clearBusinessQueries, client, navigate, pathname],
+        [account?.login_name, client, navigate, pathname],
     );
 
     // Subscribe to HTTP 401 unauthorized events from any feature request.
     useEffect(() => {
         return subscribeUnauthorized(() => {
-            if (account || pathname !== '/login') {
+            if (loggingOutRef.current) return;
+            if (account) {
                 void logout('expired');
             }
         });
-    }, [account, logout, pathname]);
+    }, [account, logout]);
 
     // Handle 401 or invalidated account/role from GET /api/auth/session.
     useEffect(() => {

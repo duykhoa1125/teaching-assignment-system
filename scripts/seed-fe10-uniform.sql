@@ -92,8 +92,8 @@ BEGIN
     VALUES (
         'FE09_UNIFORM_CFG',
         1,
-        '{"contract_version":1,"objective_order":["Z","L1","M","experience","change"],"coverage_mode":"COMPONENTS","load_basis":"T-B","lock_policy":"KEEP_LOCKED","unassigned_policy":"DRAFT_ONLY","non_solver_budget_seconds":8,"stage_budgets":[{"name":"Z","seconds":6},{"name":"L1","seconds":8},{"name":"M","seconds":6},{"name":"experience","seconds":6},{"name":"change","seconds":4}],"experience":{"beta":1,"as_of_date":"2026-08-01","unknown_policy":"BLOCK","grade_weights":{"9":3,"12":3,"other":1},"penalty_bands":[{"min_years":0,"penalty":6},{"min_years":1,"penalty":4},{"min_years":3,"penalty":2},{"min_years":5,"penalty":0}]},"workload_policy":{"eligible_position_codes":["TEACHER"],"rule_evaluator":"ILLUSTRATIVE_MVP_V1"},"hard_limits":{"basis":"T","max_total_weekly":25,"source":"fe09:illustrative-cap","not_a_legal_threshold":true}}'::jsonb,
-        30,
+        '{"contract_version":1,"demo_only":true,"objective_order":["Z","L1","M","experience","change"],"coverage_mode":"COMPONENTS","load_basis":"T-B","lock_policy":"KEEP_LOCKED","unassigned_policy":"DRAFT_ONLY","non_solver_budget_seconds":8,"stage_budgets":[{"name":"Z","seconds":6},{"name":"L1","seconds":8},{"name":"M","seconds":6},{"name":"experience","seconds":6},{"name":"change","seconds":4}],"experience":{"beta":1,"as_of_date":"2026-08-01","unknown_policy":"BLOCK","grade_weights":{"9":3,"12":3,"other":1},"penalty_bands":[{"min_years":0,"penalty":6},{"min_years":1,"penalty":4},{"min_years":3,"penalty":2},{"min_years":5,"penalty":0}]},"workload_policy":{"eligible_position_codes":["TEACHER"],"rule_evaluator":"ILLUSTRATIVE_MVP_V1"},"hard_limits":{"basis":"T","max_total_weekly":25,"source":"fe09:illustrative-cap","not_a_legal_threshold":true}}'::jsonb,
+        45,
         v_actor_id,
         now()
     )
@@ -142,11 +142,11 @@ BEGIN
     VALUES (
         v_rule_set_id,
         'FE09_BASE_THPT',
-        'WORKLOAD_BASIS',
+        'DEMO',
         'FE09 Uniform Integration Fixture',
         'Not a legal threshold',
         'fe09:rule:base_thpt',
-        '{"institution_type":"THPT"}'::jsonb,
+        '{"demo_only":true,"institution_type":"THPT"}'::jsonb,
         '{"THPT":17,"unit":"PERIOD_PER_WEEK"}'::jsonb,
         DATE '2026-08-01',
         DATE '2026-12-31'

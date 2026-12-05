@@ -1,8 +1,12 @@
 import { StateIllustration } from '@/shared/ui/state-illustration';
 import './teacher-pages.css';
 import { Select } from '@/shared/ui/select';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import {
+    useAcademicYearsQuery,
+    useSemestersQuery,
+} from '@/features/catalogs/queries';
 import {
     FEEDBACK_TYPE_LABELS,
     formatGovernanceDateTime,
@@ -120,21 +124,58 @@ function TeacherApiProfileView({
     description: string;
 }) {
     const { account } = useSession();
-    const [semesterInput, setSemesterInput] = useState('1');
-    const [semesterId, setSemesterId] = useState(1);
-    const profileQuery = useTeacherProfileQuery(
-        account?.teacher_id ?? null,
-        semesterId,
+    const [selectedSemesterId, setSelectedSemesterId] = useState<number | null>(
+        null,
+    );
+    const hasTeacher =
+        account?.teacher_id !== null && account?.teacher_id !== undefined;
+    const schoolId = account?.school_id ?? null;
+    const yearsQuery = useAcademicYearsQuery({
+        school_id: schoolId || undefined,
+        limit: 100,
+        offset: 0,
+    });
+    const semestersQuery = useSemestersQuery(
+        { limit: 100, offset: 0 },
+        hasTeacher,
     );
 
-    if (account?.teacher_id === null || account?.teacher_id === undefined) {
+    const schoolSemesters = useMemo(() => {
+        const yearById = new Map(
+            (yearsQuery.data ?? [])
+                .filter((y) => !schoolId || y.school_id === schoolId)
+                .map((y) => [y.id, y] as const),
+        );
+        return (semestersQuery.data ?? [])
+            .filter(
+                (s) => yearById.size === 0 || yearById.has(s.academic_year_id),
+            )
+            .slice()
+            .sort(
+                (a, b) => b.starts_on.localeCompare(a.starts_on) || b.id - a.id,
+            )
+            .map((s) => ({
+                ...s,
+                yearCode: yearById.get(s.academic_year_id)?.year_code ?? '',
+            }));
+    }, [schoolId, semestersQuery.data, yearsQuery.data]);
+
+    const effectiveSemesterId =
+        selectedSemesterId !== null &&
+        schoolSemesters.some((s) => s.id === selectedSemesterId)
+            ? selectedSemesterId
+            : (schoolSemesters[0]?.id ?? null);
+
+    const profileQuery = useTeacherProfileQuery(
+        account?.teacher_id ?? null,
+        effectiveSemesterId,
+    );
+
+    if (!hasTeacher) {
         return <NoScopePage />;
     }
 
-    const parsedSemester = Number(semesterInput);
-    const validSemesterInput =
-        /^[1-9]\d*$/.test(semesterInput.trim()) &&
-        Number.isSafeInteger(parsedSemester);
+    const termsLoading = yearsQuery.isPending || semestersQuery.isPending;
 
     return (
         <>
@@ -142,56 +183,100 @@ function TeacherApiProfileView({
             <div className="banner">
                 <Icon name="shield" size={18} />
                 <span>
-                    Bạn đang xem hồ sơ công tác cá nhân từ API thật (
-                    <code>GET /api/teachers/{account.teacher_id}/profile</code>
-                    ). Lịch phân công đã phát hành và gửi phản hồi thuộc Giai
-                    đoạn 2.
+                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Lịch phân
+                    công đã phát hành và gửi phản hồi thuộc Giai đoạn 2.
                 </span>
             </div>
 
-            <div className="mvp-toolbar">
+            <div className="mvp-toolbar teacher-profile-toolbar">
                 <span className="muted">
-                    Hồ sơ giáo viên #{account.teacher_id} · Học kỳ ID{' '}
-                    {semesterId}
+                    Hồ sơ giáo viên #{account.teacher_id}
+                    {effectiveSemesterId
+                        ? ` · Học kỳ #${effectiveSemesterId}`
+                        : ''}
                 </span>
-                <form
-                    className="flex"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        if (validSemesterInput) {
-                            setSemesterId(parsedSemester);
-                        }
-                    }}
-                >
-                    <input
-                        type="number"
-                        min={1}
-                        aria-label="ID học kỳ"
-                        value={semesterInput}
-                        onChange={(event) =>
-                            setSemesterInput(event.target.value)
-                        }
-                        style={{ width: '120px' }}
-                    />
-                    <button
-                        type="submit"
-                        className="btn small"
-                        disabled={!validSemesterInput}
+                <div className="flex teacher-profile-semester-wrap">
+                    <Select
+                        id="teacher-profile-semester-select"
+                        name="semester_id"
+                        aria-label="Chọn học kỳ"
+                        disabled={termsLoading || schoolSemesters.length === 0}
+                        value={effectiveSemesterId ?? ''}
+                        onChange={(event) => {
+                            const nextId = Number(event.target.value);
+                            if (Number.isSafeInteger(nextId) && nextId > 0) {
+                                setSelectedSemesterId(nextId);
+                            }
+                        }}
                     >
-                        Xem học kỳ
-                    </button>
-                </form>
+                        {schoolSemesters.length === 0 ? (
+                            <option value="">
+                                {termsLoading
+                                    ? 'Đang tải danh sách học kỳ…'
+                                    : 'Chưa có học kỳ trong trường'}
+                            </option>
+                        ) : (
+                            schoolSemesters.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    HK{item.semester_no}
+                                    {item.yearCode
+                                        ? ` · ${item.yearCode}`
+                                        : ''}{' '}
+                                    ({item.starts_on} – {item.ends_on})
+                                </option>
+                            ))
+                        )}
+                    </Select>
+                </div>
             </div>
 
-            <section className="panel" style={{ padding: '20px' }}>
-                <TeacherProfileSections
-                    profile={profileQuery.data}
-                    isPending={profileQuery.isPending}
-                    isError={profileQuery.isError}
-                    error={profileQuery.error}
-                    onRetry={() => void profileQuery.refetch()}
-                />
-            </section>
+            {termsLoading ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="loading"
+                        title="Đang tải danh sách học kỳ…"
+                        detail="Đang xác định học kỳ của trường để mở hồ sơ cá nhân."
+                    />
+                </section>
+            ) : yearsQuery.isError || semestersQuery.isError ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="error"
+                        title="Không tải được danh sách học kỳ"
+                        detail="Vui lòng thử tải lại danh sách học kỳ của trường."
+                        actions={
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => {
+                                    void yearsQuery.refetch();
+                                    void semestersQuery.refetch();
+                                }}
+                            >
+                                Thử lại
+                            </button>
+                        }
+                    />
+                </section>
+            ) : schoolSemesters.length === 0 ? (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <RoleStateCard
+                        kind="empty"
+                        title="Trường chưa có học kỳ"
+                        detail="Quản trị viên cần tạo năm học và học kỳ trước khi xem hồ sơ công tác theo học kỳ."
+                    />
+                </section>
+            ) : (
+                <section className="panel" style={{ padding: '20px' }}>
+                    <TeacherProfileSections
+                        profile={profileQuery.data}
+                        isPending={profileQuery.isPending}
+                        isError={profileQuery.isError}
+                        error={profileQuery.error}
+                        onRetry={() => void profileQuery.refetch()}
+                    />
+                </section>
+            )}
         </>
     );
 }

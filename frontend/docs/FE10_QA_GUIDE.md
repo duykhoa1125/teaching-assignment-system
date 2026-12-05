@@ -63,7 +63,7 @@ Tài liệu này hướng dẫn nạp dataset sạch `FE09_UNIFORM_V1`, cấu h�
 
 ### Giai đoạn 2 (hiển thị placeholder sạch ở `api` mode)
 
-- Các route `/overview`, `/admin`, `/admin/rules`, `/sources`, `/admin/audit`, `/feedback`, `/history`, `/documents` hiển thị `Stage2Placeholder` khi chạy `api` mode và không phát sinh request `/api/mock/*` lỗi 404.
+- Các route `/` (Tổng quan điều hành), `/admin`, `/admin/rules`, `/sources`, `/admin/audit`, `/feedback`, `/history`, `/documents` hiển thị `Stage2Placeholder` khi chạy `api` mode và không phát sinh request `/api/mock/*` lỗi 404.
 
 ---
 

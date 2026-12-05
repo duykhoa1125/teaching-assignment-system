@@ -1,10 +1,9 @@
 # Backlog hiện hành — 05/12/2026
 
-Danh sách này giữ các việc còn lại ở cuối Giai đoạn 1 và phạm vi Giai đoạn 2. Người phụ trách cần được nhóm phân công; các dòng dưới không phải tính năng đã triển khai.
+Danh sách này giữ các việc còn lại thuộc phạm vi Giai đoạn 2. Người phụ trách cần được nhóm phân công; các dòng dưới không phải tính năng đã triển khai.
 
 | Ưu tiên | Phần còn lại | Hợp đồng/phụ thuộc |
 | --- | --- | --- |
-| P0 — chốt Giai đoạn 1 (FE-11) | Nghiệm thu full-stack thật với Docker/PostgreSQL 16 | Chạy `docker-dev.ps1 up`, nạp dataset `FE09_UNIFORM_V1` qua `load-fe10-dataset.ps1`, chạy Maven verify / `docker-dev.ps1 test` với `-Dplan.integration=true` và QA trình duyệt E2E trên dữ liệu thật |
 | P0 — Giai đoạn 2 | API CRUD/xác nhận nguồn tải & cấu hình bổ sung | Bổ sung endpoint ghi/xác nhận cho `calculation_period`, `teacher_period_workload`, `teacher_reduction`, `converted_activity`, `optimization_config` và `rule_set_version` (hiện mới có API đọc danh sách config/rule và adapter đọc DB) |
 | P0 — Giai đoạn 2 | Chuẩn hóa ngày dữ liệu theo học kỳ | Code hiện buộc các demand cùng khoảng, chưa buộc khoảng đó bằng toàn học kỳ; bổ sung guard/test theo phạm vi đã chốt |
 | P0 — Giai đoạn 2 | Lifecycle `plan_version` sau `DRAFT` | Bản `DRAFT` kế tiếp, chuyển trạng thái, mở/đóng nhận phản hồi, `READY_TO_EXPORT`, phát hành; giữ cùng CAS/token/validation/audit |
@@ -21,6 +20,7 @@ Danh sách này giữ các việc còn lại ở cuối Giai đoạn 1 và phạ
 - **API hồ sơ giáo viên tổng hợp theo học kỳ:** đã có `GET /api/teachers/{id}/profile?semester_id=...` ở backend và đã nối vào `TeacherDetailDrawer` cùng cổng giáo viên trên frontend (`FE10-3`).
 - **API đọc cấu hình tối ưu & bộ quy tắc:** đã có `GET /api/optimization-configs` và `GET /api/rule-set-versions` ở backend, nối vào `Preparation`, `Workspace`, `Checks` và `Solver` (`FE10-4`).
 - **Frontend UI/mock (`FE-03–08`) & tích hợp API sạch Giai đoạn 1 (`FE-09`, `FE-10`):** đã có đầy đủ luồng UI mock (`FE-03–08`) và bản tích hợp API dual-mode `mock`/`api` trên nhánh `feat/fe10-api-integration`: ngữ cảnh làm việc theo ID thật, RBAC danh mục/giáo viên/đợt phân công, căn chỉnh DTO, capability guard ẩn luồng Giai đoạn 2 ở chế độ `api`, dataset sạch `FE09_UNIFORM_V1` và hướng dẫn QA [FE10_QA_GUIDE.md](../frontend/docs/FE10_QA_GUIDE.md). Chi tiết hợp đồng xem thêm tại [FE09_API_INTEGRATION.md](../frontend/docs/FE09_API_INTEGRATION.md) và [quy trình frontend](FRONTEND_DEVELOPMENT.md).
+- **Nghiệm thu full-stack Docker/PostgreSQL (`FE-11`):** đã chạy thông suốt `docker-dev.ps1 test` trên PostgreSQL 16 (`-Dplan.integration=true`, checkpoint restart `SolverRunPostgresTest` / `PlanResultRestartPostgresTest`, `PostgresCrudIntegrationTest` 22/22 ca), dựng full stack `postgres`/`backend`/`frontend` qua `docker-dev.ps1 up` + `smoke`, nạp dataset `FE09_UNIFORM_V1` (`load-fe10-dataset.ps1`), và nghiệm thu E2E trình duyệt với dữ liệu thật cho 3 vai trò (`ADMINISTRATOR`, `ACADEMIC_MANAGER`, `TEACHER`), bao gồm chạy solver OR-Tools CP-SAT thật (`OPTIMAL` / `APPLIED`), validation, bảng tải, khóa/mở khóa qua reload, cổng giáo viên và kiểm tra responsive.
 - **Backend core Giai đoạn 1:** Plan/current `DRAFT`/refresh, readiness, chuẩn bị tải/kinh nghiệm, snapshot `tass-solver/2`, async run/poll/cancel, hậu kiểm/apply nguyên tử, đọc kết quả/tải/tối ưu/validation và API sửa/khóa/mở khóa theo dòng/nhóm đã có. Xem [backend docs](../backend/docs/README.md).
 
 `SOL-10` nhiều giai đoạn không cần cho MVP hiện tại. Không xây thời khóa biểu, lịch đổi giáo viên giữa kỳ, môn cha/con hoặc lớp ghép chỉ vì chúng xuất hiện trong một bản thiết kế Alternate cũ. Mọi mở rộng cần được nhóm chốt lại.

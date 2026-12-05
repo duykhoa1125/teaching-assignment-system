@@ -80,13 +80,26 @@ export function usePreparationData() {
     const ruleVersions = ruleSetVersionsQuery.data ?? [];
     const preferredRuleVersion =
         activeRound?.round_code === 'PC-THCS'
-            ? (ruleVersions.find((r) => r.institution_type.toUpperCase() === 'THCS') ??
-              ruleVersions[0])
+            ? (ruleVersions.find(
+                  (r) => r.institution_type.toUpperCase() === 'THCS',
+              ) ?? ruleVersions[0])
             : ruleVersions[0];
+    const defaultRuleId = preferredRuleVersion?.id ?? null;
+    const hasReadinessPair = defaultConfigId !== null && defaultRuleId !== null;
+    const readinessParams = hasReadinessPair
+        ? buildReadinessQuery(defaultConfigId, defaultRuleId)
+        : {};
+    const readinessEnabled =
+        Boolean(activeRound) &&
+        (hasReadinessPair ||
+            (!optimizationConfigsQuery.isPending &&
+                !ruleSetVersionsQuery.isPending &&
+                defaultConfigId === null &&
+                defaultRuleId === null));
     const readinessQuery = useRoundReadinessQuery(
         activeRound?.id ?? null,
-        buildReadinessQuery(defaultConfigId, preferredRuleVersion?.id ?? null),
-        Boolean(activeRound),
+        readinessParams,
+        readinessEnabled,
     );
 
     const gradeMap = useMemo(

@@ -102,8 +102,8 @@ export function AdminHomePage() {
                 />
                 <Stage2Placeholder
                     title="Không gian quản trị tổng hợp thuộc Giai đoạn 2"
-                    actionTo="/teachers"
-                    actionLabel="Mở Đội ngũ giáo viên"
+                    actionTo="/admin/teachers"
+                    actionLabel="Mở Hồ sơ giáo viên"
                 />
             </>
         );

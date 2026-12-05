@@ -234,12 +234,14 @@ function Workspace({
     const defaultRuleId = preferredRuleId ?? ruleOptions[0]?.id ?? null;
     const readinessConfigId = configuration?.config ?? defaultConfigId;
     const readinessRuleId = configuration?.rule ?? defaultRuleId;
+    const hasReadinessPair =
+        readinessConfigId !== null && readinessRuleId !== null;
     const readiness = useRoundReadinessQuery(
         round.id,
-        buildReadinessQuery(readinessConfigId, readinessRuleId),
-        (missingPlan || configuration !== null) &&
-            readinessConfigId !== null &&
-            readinessRuleId !== null,
+        hasReadinessPair
+            ? buildReadinessQuery(readinessConfigId, readinessRuleId)
+            : {},
+        (missingPlan || configuration !== null) && hasReadinessPair,
     );
     const rows = useMemo(() => rowsQuery.data?.items ?? [], [rowsQuery.data]);
     const demandTarget = paramId(params.get('demand'));

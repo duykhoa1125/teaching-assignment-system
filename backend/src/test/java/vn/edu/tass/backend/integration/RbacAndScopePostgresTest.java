@@ -280,6 +280,12 @@ class RbacAndScopePostgresTest {
             .andExpect(status().isForbidden());
         mvc.perform(get("/api/teachers/{id}/profile", school2Teacher).session(admin1.session()).param("semester_id", "1"))
             .andExpect(status().isForbidden());
+        mvc.perform(get("/api/semesters").session(teacher1.session()))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/academic-years").session(teacher1.session()).param("school_id", "1"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/academic-years").session(teacher1.session()).param("school_id", String.valueOf(school2)))
+            .andExpect(status().isForbidden());
 
         // 4. Plan / Readiness endpoints denied for ADMINISTRATOR and TEACHER
         mvc.perform(get("/api/assignment-rounds/{id}/readiness", round1Id).session(admin1.session()))

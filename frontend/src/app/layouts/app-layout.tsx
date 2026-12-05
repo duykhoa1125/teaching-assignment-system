@@ -879,20 +879,22 @@ export function AppLayout() {
                                         : `Trường #${account?.school_id ?? 1}`
                                     : 'Chưa có phạm vi truy cập'}
                             </p>
-                            <button
-                                className="btn small"
-                                type="button"
-                                onClick={() =>
-                                    notify({
-                                        title: 'Ảnh đại diện mẫu',
-                                        description:
-                                            'Thay ảnh sẽ được bổ sung ở màn hình hồ sơ.',
-                                    })
-                                }
-                            >
-                                <Icon name="edit" />
-                                Đổi ảnh đại diện
-                            </button>
+                            {isMockMode ? (
+                                <button
+                                    className="btn small"
+                                    type="button"
+                                    onClick={() =>
+                                        notify({
+                                            title: 'Ảnh đại diện mẫu',
+                                            description:
+                                                'Thay ảnh sẽ được bổ sung ở màn hình hồ sơ.',
+                                        })
+                                    }
+                                >
+                                    <Icon name="edit" />
+                                    Đổi ảnh đại diện
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                     <div className="detail-grid">
