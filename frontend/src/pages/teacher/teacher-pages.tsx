@@ -2,6 +2,7 @@ import { StateIllustration } from '@/shared/ui/state-illustration';
 import './teacher-pages.css';
 import { Select } from '@/shared/ui/select';
 import { useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import {
     useAcademicYearsQuery,
@@ -27,7 +28,7 @@ import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import type { TeacherPersonalOverviewResponse } from '@/features/session/types';
 import { NoScopePage } from '@/pages/access/no-scope-page';
-import { ApiError } from '@/shared/api/http';
+import { ApiError, apiRequest } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
@@ -93,10 +94,61 @@ function ReleaseVersionSelect({
     );
 }
 
+function MockOpenSampleReleaseButton({ contextId }: { contextId: string }) {
+    const { isMockMode } = useSession();
+    const client = useQueryClient();
+    const toast = useToast();
+    const [busy, setBusy] = useState(false);
+
+    if (!isMockMode) return null;
+
+    async function handleOpenSample() {
+        setBusy(true);
+        try {
+            await apiRequest('/api/mock/teacher/open-sample-release', {
+                method: 'POST',
+                json: { context_id: contextId },
+            });
+            await client.invalidateQueries();
+            toast({
+                title: 'Đã mở dữ liệu mẫu cho giáo viên',
+                description:
+                    'Phương án đã chuyển sang trạng thái Đang lấy ý kiến.',
+                tone: 'success',
+            });
+        } catch (error) {
+            toast({
+                title:
+                    error instanceof Error
+                        ? error.message
+                        : 'Không mở được dữ liệu mẫu.',
+                tone: 'error',
+            });
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <button
+            type="button"
+            className="btn small"
+            style={{ marginTop: 12 }}
+            disabled={busy}
+            onClick={() => void handleOpenSample()}
+        >
+            <Icon name="spark" />
+            {busy ? 'Đang mở dữ liệu mẫu…' : 'Bật dữ liệu mẫu đã mở lấy ý kiến'}
+        </button>
+    );
+}
+
 function PersonalUnreleasedPanel({
+    contextId,
     contextTitle,
     round,
 }: {
+    contextId: string;
     contextTitle: string;
     round: string;
 }) {
@@ -112,6 +164,7 @@ function PersonalUnreleasedPanel({
                     Quản lý đang hoàn thiện bản nháp. Bạn sẽ xem được phân công
                     và tải cá nhân khi phương án được mở lấy ý kiến.
                 </p>
+                <MockOpenSampleReleaseButton contextId={contextId} />
             </div>
         </section>
     );
@@ -511,6 +564,7 @@ export function TeacherHomePage() {
                             </section>
                         ) : (
                             <PersonalUnreleasedPanel
+                                contextId={data.context_id}
                                 contextTitle={data.context_title}
                                 round={data.round}
                             />
@@ -636,6 +690,9 @@ export function TeacherLoadPage() {
                                         công từng lớp sẽ hiển thị ngay khi quản
                                         lý mở phương án.
                                     </p>
+                                    <MockOpenSampleReleaseButton
+                                        contextId={data.context_id}
+                                    />
                                 </div>
                             </section>
                         </>
@@ -1020,6 +1077,13 @@ export function TeacherFeedbackPage() {
                                         icon="feedback"
                                         title="Chưa có phản hồi cá nhân"
                                         detail="Các phản hồi bạn gửi và kết quả xử lý sẽ xuất hiện tại đây."
+                                        actions={
+                                            data.phase === 'DRAFT' ? (
+                                                <MockOpenSampleReleaseButton
+                                                    contextId={data.context_id}
+                                                />
+                                            ) : undefined
+                                        }
                                     />
                                 </section>
                             )}

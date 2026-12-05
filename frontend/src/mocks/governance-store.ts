@@ -1532,4 +1532,38 @@ export const governanceStore = {
             ),
         );
     },
+    openSampleRelease(contextId: string, teachers: Teacher[]) {
+        ensureHydrated();
+        assignmentStore.ensure(teachers);
+        const { cfg, gov } = requireContextConfig(contextId);
+        if (gov.phase === 'DRAFT') {
+            const due = new Date(Date.now() + 7 * 86400000)
+                .toISOString()
+                .slice(0, 16);
+            const before = { phase: gov.phase, due: gov.feedbackDueAt };
+            gov.phase = 'OPEN_FOR_FEEDBACK';
+            gov.feedbackDueAt = due;
+            assignmentStore.setRoundStatus(cfg.roundId, 'OPEN_FOR_FEEDBACK');
+            const snap = buildSnapshotFromPlan(
+                contextId,
+                'Mở lấy ý kiến (mẫu)',
+                'Nguyễn Minh Khoa',
+                'OPEN_FOR_FEEDBACK',
+            );
+            if (snap) gov.snapshots.push(snap);
+            recordAudit(
+                'Nguyễn Minh Khoa',
+                'manager',
+                'Mở lấy ý kiến (mẫu)',
+                cfg.roundCode,
+                before,
+                { phase: gov.phase, due, snapshot_id: snap?.id ?? null },
+            );
+            saveStorage();
+        }
+        return {
+            phase: gov.phase,
+            feedback_due_at: gov.feedbackDueAt,
+        };
+    },
 };

@@ -668,6 +668,20 @@ export const handlers = [
             });
         }),
     ),
+    http.post(
+        '*/api/mock/teacher/open-sample-release',
+        guarded(async ({ request }) => {
+            const body = (await request.json().catch(() => ({}))) as {
+                context_id?: string;
+            };
+            const contextId = body.context_id || 'hk1';
+            const result = governanceStore.openSampleRelease(
+                contextId,
+                mockStore.list(),
+            );
+            return HttpResponse.json(result);
+        }),
+    ),
     http.get(
         '*/api/mock/overview',
         guarded(({ request }) => {
