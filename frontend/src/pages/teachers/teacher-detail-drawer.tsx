@@ -257,20 +257,36 @@ export function TeacherDetailDrawer({
                 aria-labelledby={titleId}
             >
                 <div className={`${styles.drawerHeader} modal-header`}>
-                    <div>
-                        <div className={styles.eyebrow}>
-                            <span className={styles.sectionIndex}>
-                                CHI TIẾT HỒ SƠ
-                            </span>
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            minWidth: 0,
+                        }}
+                    >
+                        {teacher ? (
+                            <PortraitAvatar
+                                portraitKey={teacher.id}
+                                colorIndex={teacher.id % 6}
+                            />
+                        ) : null}
+                        <div style={{ minWidth: 0 }}>
+                            <div className={styles.eyebrow}>
+                                <span className={styles.sectionIndex}>
+                                    CHI TIẾT HỒ SƠ
+                                </span>
+                            </div>
+                            <h2 id={titleId}>
+                                {teacher?.full_name ??
+                                    `Giáo viên #${teacherId}`}
+                            </h2>
+                            <p>
+                                {teacher
+                                    ? `${teacher.teacher_code} · ${school?.name ?? `Trường #${teacher.school_id}`} · #${teacher.id}`
+                                    : 'Đang đồng bộ thông tin hồ sơ từ hệ thống…'}
+                            </p>
                         </div>
-                        <h2 id={titleId}>
-                            {teacher?.full_name ?? `Giáo viên #${teacherId}`}
-                        </h2>
-                        <p>
-                            {teacher
-                                ? `${teacher.teacher_code} · ${school?.name ?? `Trường #${teacher.school_id}`}`
-                                : 'Đang đồng bộ thông tin hồ sơ từ hệ thống…'}
-                        </p>
                     </div>
                     <button
                         ref={closeButtonRef}
@@ -317,54 +333,10 @@ export function TeacherDetailDrawer({
 
                     {teacher ? (
                         <>
-                            <div className={styles.drawerProfile}>
-                                <PortraitAvatar
-                                    portraitKey={teacher.id}
-                                    colorIndex={teacher.id % 6}
-                                />
-                                <div>
-                                    <h3>{teacher.full_name}</h3>
-                                    <p>
-                                        {school?.name ??
-                                            `Trường #${teacher.school_id}`}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className={styles.detailGrid}>
-                                <div>
-                                    <small>Mã giáo viên</small>
-                                    <strong className={styles.monoId}>
-                                        {teacher.teacher_code}
-                                    </strong>
-                                </div>
-                                <div>
-                                    <small>ID bản ghi</small>
-                                    <strong className={styles.monoId}>
-                                        #{teacher.id}
-                                    </strong>
-                                </div>
-                                <div>
-                                    <small>Trường học</small>
-                                    <span>
-                                        {school?.name ??
-                                            `Trường #${teacher.school_id}`}
-                                    </span>
-                                </div>
-                                <div>
-                                    <small>Mã trường</small>
-                                    <span className={styles.monoId}>
-                                        {school?.school_code ??
-                                            `SCHOOL_${teacher.school_id}`}
-                                    </span>
-                                </div>
-                            </div>
-
                             {semesters.length > 0 ? (
                                 <label
                                     className={styles.field}
                                     htmlFor={semesterFieldId}
-                                    style={{ marginTop: '16px' }}
                                 >
                                     <span>Học kỳ xem hồ sơ tổng hợp</span>
                                     <Select
@@ -432,40 +404,37 @@ export function TeacherDetailDrawer({
                 </div>
 
                 <div className={`${styles.drawerFooter} modal-footer`}>
+                    {teacher && canManage ? (
+                        <button
+                            type="button"
+                            className="btn danger"
+                            style={{ marginInlineEnd: 'auto' }}
+                            onClick={() => {
+                                skipReturnFocusRef.current = true;
+                                onDelete(teacher);
+                            }}
+                        >
+                            Xóa
+                        </button>
+                    ) : null}
                     <div className={styles.drawerFooterGroup}>
+                        <button type="button" className="btn" onClick={onClose}>
+                            Đóng
+                        </button>
                         {teacher && canManage ? (
-                            <>
-                                <button
-                                    type="button"
-                                    className="btn danger"
-                                    onClick={() => {
-                                        skipReturnFocusRef.current = true;
-                                        onDelete(teacher);
-                                    }}
-                                >
-                                    Xóa
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn"
-                                    onClick={() => {
-                                        skipReturnFocusRef.current = true;
-                                        onEdit(teacher);
-                                    }}
-                                >
-                                    <Icon name="edit" />
-                                    Sửa hồ sơ
-                                </button>
-                            </>
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => {
+                                    skipReturnFocusRef.current = true;
+                                    onEdit(teacher);
+                                }}
+                            >
+                                <Icon name="edit" />
+                                Sửa hồ sơ
+                            </button>
                         ) : null}
                     </div>
-                    <button
-                        type="button"
-                        className="btn primary"
-                        onClick={onClose}
-                    >
-                        Đóng hồ sơ
-                    </button>
                 </div>
             </section>
 
