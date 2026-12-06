@@ -157,3 +157,9 @@ h3 {
     place-items: center;
     padding: 24px;
 }
+.required-marker {
+    color: var(--red);
+    font-style: normal;
+    font-weight: 700;
+    margin-inline-start: 2px;
+}

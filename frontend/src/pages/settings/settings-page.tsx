@@ -25,7 +25,7 @@ export function SettingsPage() {
                     description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
                 />
                 <p>
-                    <Link to="/login" className="button">
+                    <Link to="/login" className="btn primary">
                         Đăng nhập
                     </Link>
                 </p>

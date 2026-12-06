@@ -191,6 +191,7 @@ function ToastItem({
 export function ToastProvider({ children }: PropsWithChildren) {
     const [messages, setMessages] = useState<ActiveToast[]>([]);
     const nextId = useRef(0);
+    const stackRef = useRef<HTMLDivElement>(null);
     const clearAll = useCallback(() => setMessages([]), []);
     useEffect(() => subscribeToastClear(clearAll), [clearAll]);
     const dismiss = useCallback((id: number) => {
@@ -200,10 +201,53 @@ export function ToastProvider({ children }: PropsWithChildren) {
         const id = ++nextId.current;
         setMessages((current) => [...current.slice(-3), { ...message, id }]);
     }, []);
+
+    const hasMessages = messages.length > 0;
+    const latestId = messages.at(-1)?.id ?? 0;
+
+    useEffect(() => {
+        const element = stackRef.current;
+        if (!element) return;
+        if (!hasMessages) {
+            if (typeof element.hidePopover === 'function') {
+                try {
+                    if (element.matches(':popover-open')) {
+                        element.hidePopover();
+                    }
+                } catch {
+                    // Ignore unsupported popover state in test DOMs.
+                }
+            }
+            return;
+        }
+        if (typeof element.showPopover === 'function') {
+            try {
+                // Re-promote above any modal <dialog> opened before this toast arrived.
+                if (
+                    element.matches(':popover-open') &&
+                    typeof element.hidePopover === 'function' &&
+                    document.querySelector('dialog[open]')
+                ) {
+                    element.hidePopover();
+                }
+                if (!element.matches(':popover-open')) {
+                    element.showPopover();
+                }
+            } catch {
+                // Ignore unsupported popover API in test DOMs.
+            }
+        }
+    }, [hasMessages, latestId]);
+
     return (
         <ToastContext value={notify}>
             {children}
-            <div className={styles.stack} aria-label="Thông báo">
+            <div
+                ref={stackRef}
+                popover="manual"
+                className={styles.stack}
+                aria-label="Thông báo"
+            >
                 {messages.map((message) => (
                     <ToastItem
                         key={message.id}

@@ -849,7 +849,7 @@ export function TeacherLoadPage() {
                             <div className="modal-footer">
                                 <button
                                     type="button"
-                                    className="btn primary"
+                                    className="btn"
                                     onClick={() => setFormulaHelpOpen(false)}
                                 >
                                     Đã hiểu

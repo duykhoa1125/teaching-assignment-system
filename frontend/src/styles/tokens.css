@@ -26,5 +26,5 @@
     --shadow-popover: 0 8px 28px #22231f12;
     --shadow-dialog: 0 24px 80px #22231f30;
     --motion-fast: 150ms;
-    --z-toast: 60;
+    --z-toast: 120;
 }

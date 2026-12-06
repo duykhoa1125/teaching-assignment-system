@@ -685,8 +685,8 @@ export function AppLayout() {
                         </span>
                         <span>
                             {isMockMode
-                                ? 'Trải nghiệm HTML · Quyền mô phỏng'
-                                : 'TASS Studio'}
+                                ? 'Chế độ trải nghiệm'
+                                : 'Hệ thống phân công TASS'}
                         </span>
                     </footer>
                 </main>
@@ -1119,7 +1119,7 @@ export function AppLayout() {
                 </div>
                 <div className="modal-footer">
                     <button
-                        className="btn primary"
+                        className="btn"
                         type="button"
                         onClick={() => setModal(null)}
                     >

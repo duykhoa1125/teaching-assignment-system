@@ -14,7 +14,7 @@ export function NotFoundPage() {
                 illustration="not-found"
                 title="Đường dẫn không tồn tại"
                 action={
-                    <Link className="button" to="/">
+                    <Link className="btn primary" to="/">
                         Về tổng quan
                     </Link>
                 }
