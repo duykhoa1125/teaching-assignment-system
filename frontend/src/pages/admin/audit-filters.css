@@ -54,3 +54,9 @@
         flex: 1 1 100%;
     }
 }
+
+@media (max-width: 520px) {
+    .tass-shell .audit-date-fields {
+        grid-template-columns: 1fr;
+    }
+}

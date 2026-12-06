@@ -283,7 +283,7 @@ export function TeacherDetailDrawer({
                             </h2>
                             <p>
                                 {teacher
-                                    ? `${teacher.teacher_code} · ${school?.name ?? `Trường #${teacher.school_id}`} · #${teacher.id}`
+                                    ? `${teacher.teacher_code} · ${school?.name ?? `Trường #${teacher.school_id}`}`
                                     : 'Đang đồng bộ thông tin hồ sơ từ hệ thống…'}
                             </p>
                         </div>

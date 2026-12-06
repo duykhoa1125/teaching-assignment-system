@@ -277,7 +277,7 @@ export function TeachersPage() {
                             className="btn small"
                             onClick={clearAllFilters}
                         >
-                            Xóa lọc
+                            Xóa bộ lọc
                         </button>
                     ) : null}
                     <div className={styles.headingActions}>
@@ -295,7 +295,7 @@ export function TeachersPage() {
                             </button>
                         ) : (
                             <span className={styles.syncBadge}>
-                                Chế độ chỉ xem (theo RBAC)
+                                Chế độ chỉ xem (theo phân quyền)
                             </span>
                         )}
                     </div>
@@ -438,7 +438,7 @@ export function TeachersPage() {
                                                         </strong>
                                                         <small>
                                                             {school?.school_code ??
-                                                                `SCHOOL_${teacher.school_id}`}
+                                                                `Trường #${teacher.school_id}`}
                                                         </small>
                                                     </div>
                                                 </td>

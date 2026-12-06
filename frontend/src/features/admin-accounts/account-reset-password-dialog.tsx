@@ -101,7 +101,12 @@ export function ResetAccountPasswordDialog({
                 </div>
 
                 <label className={`${styles.field} ${styles.full}`}>
-                    <span>Mật khẩu mới (8–128 ký tự)</span>
+                    <span>
+                        Mật khẩu mới (8–128 ký tự){' '}
+                        <em className={styles.requiredMark} aria-hidden="true">
+                            *
+                        </em>
+                    </span>
                     <span className="auth-password account-password-field">
                         <input
                             type={showNewPassword ? 'text' : 'password'}
@@ -146,7 +151,12 @@ export function ResetAccountPasswordDialog({
                 </label>
 
                 <label className={`${styles.field} ${styles.full}`}>
-                    <span>Xác nhận mật khẩu mới</span>
+                    <span>
+                        Xác nhận mật khẩu mới{' '}
+                        <em className={styles.requiredMark} aria-hidden="true">
+                            *
+                        </em>
+                    </span>
                     <span className="auth-password account-password-field">
                         <input
                             type={showConfirmPassword ? 'text' : 'password'}

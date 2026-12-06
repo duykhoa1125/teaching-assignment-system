@@ -11,6 +11,7 @@ import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { Dialog } from '@/shared/ui/dialog';
 import { DatePicker } from '@/shared/ui/date-picker';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { Select } from '@/shared/ui/select';
 import { formatDateRange } from '@/shared/ui/format';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
@@ -216,26 +217,48 @@ export function AdminRulesPage() {
             </div>
 
             <section className="panel">
-                <div className="table-scroll">
-                    <table className="data-table mvp-table">
-                        <thead>
-                            <tr>
-                                <th>QUY TẮC</th>
-                                <th>BIỂU THỨC / ĐỐI TƯỢNG</th>
-                                <th>NGUỒN / ĐIỀU KHOẢN</th>
-                                <th>PHIÊN BẢN / HIỆU LỰC</th>
-                                <th>THAO TÁC</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredRules.length === 0 ? (
+                {filteredRules.length === 0 ? (
+                    <EmptyState
+                        embedded
+                        illustration="documents"
+                        title="Không có quy tắc phù hợp"
+                        action={
+                            searchQuery || versionFilter ? (
+                                <button
+                                    type="button"
+                                    className="btn small"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setVersionFilter('');
+                                    }}
+                                >
+                                    Xóa bộ lọc
+                                </button>
+                            ) : undefined
+                        }
+                    >
+                        <p>
+                            {searchQuery || versionFilter
+                                ? 'Không có quy tắc khớp bộ lọc hiện tại.'
+                                : 'Chưa có quy tắc nào được ghi nhận.'}
+                        </p>
+                    </EmptyState>
+                ) : (
+                    <div className="table-scroll">
+                        <table className="data-table mvp-table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={5} className="muted">
-                                        Không có quy tắc khớp bộ lọc hiện tại.
-                                    </td>
+                                    <th>QUY TẮC</th>
+                                    <th>BIỂU THỨC / ĐỐI TƯỢNG</th>
+                                    <th>NGUỒN / ĐIỀU KHOẢN</th>
+                                    <th>PHIÊN BẢN / HIỆU LỰC</th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        THAO TÁC
+                                    </th>
                                 </tr>
-                            ) : (
-                                filteredRules.map((item) => (
+                            </thead>
+                            <tbody>
+                                {filteredRules.map((item) => (
                                     <tr key={item.id}>
                                         <td>
                                             {item.code}
@@ -259,7 +282,7 @@ export function AdminRulesPage() {
                                                 )}
                                             </small>
                                         </td>
-                                        <td>
+                                        <td style={{ textAlign: 'right' }}>
                                             <button
                                                 type="button"
                                                 className="icon-btn"
@@ -271,18 +294,19 @@ export function AdminRulesPage() {
                                             </button>
                                         </td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </section>
 
             <div className="mvp-note warning">
                 <Icon name="warning" />
                 <span>
-                    Các giá trị minh họa không thay thế thẩm định quy định.
-                    Snapshot giữ nguyên bộ quy tắc tại thời điểm mở/phát hành.
+                    Các giá trị minh họa không thay thế thẩm định quy định. Bản
+                    chụp dữ liệu giữ nguyên bộ quy tắc tại thời điểm mở/phát
+                    hành.
                 </span>
             </div>
 
@@ -299,28 +323,60 @@ export function AdminRulesPage() {
             >
                 <div className="mvp-form">
                     <label className="field">
-                        Mã
+                        <span>
+                            Mã
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={code}
                             onChange={(e) => setCode(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Tên
+                        <span>
+                            Tên
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Biểu thức / mô tả
+                        <span>
+                            Biểu thức / mô tả
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={expression}
                             onChange={(e) => setExpression(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Giá trị mẫu
+                        <span>
+                            Giá trị mẫu
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="number"
                             min="0"
@@ -330,53 +386,103 @@ export function AdminRulesPage() {
                         />
                     </label>
                     <label className="field">
-                        Nguồn
+                        <span>
+                            Nguồn
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={source}
                             onChange={(e) => setSource(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Điều / khoản / BR
+                        <span>
+                            Điều / khoản
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={clause}
                             onChange={(e) => setClause(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Đối tượng
+                        <span>
+                            Đối tượng
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={audience}
                             onChange={(e) => setAudience(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Phiên bản
+                        <span>
+                            Phiên bản
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={version}
                             onChange={(e) => setVersion(e.target.value)}
                         />
                     </label>
-                    <label className="field">
-                        Từ ngày
+                    <div className="field">
+                        <label htmlFor="rule-from-picker">
+                            Từ ngày
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </label>
                         <DatePicker
+                            id="rule-from-picker"
                             name="rule_from"
                             label="Từ ngày"
                             value={from}
                             onChange={setFrom}
                         />
-                    </label>
-                    <label className="field">
-                        Đến ngày
+                    </div>
+                    <div className="field">
+                        <label htmlFor="rule-to-picker">
+                            Đến ngày
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </label>
                         <DatePicker
+                            id="rule-to-picker"
                             name="rule_to"
                             label="Đến ngày"
                             value={to}
                             onChange={setTo}
                         />
-                    </label>
+                    </div>
                     {formError ? (
-                        <div className="mvp-error" role="alert">
+                        <div className="mvp-error full" role="alert">
                             {formError}
                         </div>
                     ) : null}

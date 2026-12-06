@@ -43,6 +43,7 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
 import { InputField, SelectField } from '@/shared/ui/fields';
 import {
     formatDate,
@@ -93,6 +94,16 @@ function toIsoDateTimeValue(value: string): string {
     if (!value) return '';
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
+
+function splitIsoDateTimeLocal(isoValue: string): {
+    date: string;
+    time: string;
+} {
+    const local = toDateTimeLocalValue(isoValue);
+    if (!local) return { date: '', time: '' };
+    const [date = '', time = ''] = local.split('T');
+    return { date, time };
 }
 
 export function AdminPeriodsPage() {
@@ -473,9 +484,11 @@ export function AdminPeriodsPage() {
             title: 'MÃ NGUỒN',
             render: (row) => (
                 <span className="stack">
-                    <code className="mvp-code">
-                        {row.source_revision_token ?? 'Chưa phát sinh'}
-                    </code>
+                    {row.source_revision_token ? (
+                        <PillBadge tone="" label="Đã ghi nhận nguồn" />
+                    ) : (
+                        <span className="muted">Chưa phát sinh</span>
+                    )}
                     <small className="muted">
                         Cập nhật:{' '}
                         {row.source_updated_at ? (
@@ -570,12 +583,14 @@ export function AdminPeriodsPage() {
             align: 'right',
             render: (row) => (
                 <div
-                    className="mvp-actions"
+                    className="catalog-row-actions"
                     style={{ justifyContent: 'flex-end' }}
                 >
                     <button
                         type="button"
-                        className="btn small"
+                        title="Sửa"
+                        aria-label={`Sửa học kỳ ${row.semester_no}`}
+                        className="icon-btn"
                         onClick={() =>
                             setSemesterModal({
                                 editing: row,
@@ -593,16 +608,17 @@ export function AdminPeriodsPage() {
                         }
                     >
                         <Icon name="edit" />
-                        Sửa
                     </button>
                     <button
                         type="button"
-                        className="btn small danger"
+                        title="Xóa"
+                        aria-label={`Xóa học kỳ ${row.semester_no}`}
+                        className="icon-btn catalog-delete-action"
                         onClick={() =>
                             setDeleteTarget({ kind: 'semester', row })
                         }
                     >
-                        Xóa
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),
@@ -632,12 +648,14 @@ export function AdminPeriodsPage() {
             align: 'right',
             render: (row) => (
                 <div
-                    className="mvp-actions"
+                    className="catalog-row-actions"
                     style={{ justifyContent: 'flex-end' }}
                 >
                     <button
                         type="button"
-                        className="btn small"
+                        title="Sửa"
+                        aria-label={`Sửa năm học ${row.year_code}`}
+                        className="icon-btn"
                         onClick={() =>
                             setYearModal({
                                 editing: row,
@@ -653,14 +671,15 @@ export function AdminPeriodsPage() {
                         }
                     >
                         <Icon name="edit" />
-                        Sửa
                     </button>
                     <button
                         type="button"
-                        className="btn small danger"
+                        title="Xóa"
+                        aria-label={`Xóa năm học ${row.year_code}`}
+                        className="icon-btn catalog-delete-action"
                         onClick={() => setDeleteTarget({ kind: 'year', row })}
                     >
-                        Xóa
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),
@@ -768,6 +787,19 @@ export function AdminPeriodsPage() {
                         <option value="CLOSED">Đã đóng</option>
                         <option value="ARCHIVED">Lưu trữ</option>
                     </Select>
+                    {roundSemesterFilter || roundStatusFilter ? (
+                        <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => {
+                                setRoundSemesterFilter('');
+                                setRoundStatusFilter('');
+                                setRoundOffset(0);
+                            }}
+                        >
+                            Xóa bộ lọc
+                        </button>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -788,6 +820,18 @@ export function AdminPeriodsPage() {
                             </option>
                         ))}
                     </Select>
+                    {semesterYearFilter ? (
+                        <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => {
+                                setSemesterYearFilter('');
+                                setSemesterOffset(0);
+                            }}
+                        >
+                            Xóa bộ lọc
+                        </button>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -1016,45 +1060,154 @@ export function AdminPeriodsPage() {
                             <option value="CLOSED">Đã đóng</option>
                             <option value="ARCHIVED">Lưu trữ</option>
                         </SelectField>
-                        <InputField
-                            label="Mở đợt lúc (tùy chọn)"
-                            type="datetime-local"
-                            value={toDateTimeLocalValue(
+                        {(() => {
+                            const opensParts = splitIsoDateTimeLocal(
                                 roundModal.draft.opens_at,
-                            )}
-                            error={roundModal.errors.opens_at}
-                            onChange={(e) =>
-                                setRoundModal({
-                                    ...roundModal,
-                                    draft: {
-                                        ...roundModal.draft,
-                                        opens_at: toIsoDateTimeValue(
-                                            e.target.value,
-                                        ),
-                                    },
-                                })
-                            }
-                        />
-                        <InputField
-                            label="Đóng đợt lúc (tùy chọn)"
-                            type="datetime-local"
-                            className="full"
-                            value={toDateTimeLocalValue(
+                            );
+                            const closesParts = splitIsoDateTimeLocal(
                                 roundModal.draft.closes_at,
-                            )}
-                            error={roundModal.errors.closes_at}
-                            onChange={(e) =>
-                                setRoundModal({
-                                    ...roundModal,
-                                    draft: {
-                                        ...roundModal.draft,
-                                        closes_at: toIsoDateTimeValue(
-                                            e.target.value,
-                                        ),
-                                    },
-                                })
-                            }
-                        />
+                            );
+                            return (
+                                <>
+                                    <div className="field">
+                                        <label htmlFor="round-opens-date">
+                                            Mở đợt lúc (tùy chọn)
+                                        </label>
+                                        <div className="datetime-pair">
+                                            <DatePicker
+                                                id="round-opens-date"
+                                                name="opens_at_date"
+                                                label="Ngày mở đợt"
+                                                value={opensParts.date}
+                                                ariaInvalid={Boolean(
+                                                    roundModal.errors.opens_at,
+                                                )}
+                                                ariaDescribedBy={
+                                                    roundModal.errors.opens_at
+                                                        ? 'round-opens-error'
+                                                        : undefined
+                                                }
+                                                onChange={(nextDate) =>
+                                                    setRoundModal({
+                                                        ...roundModal,
+                                                        draft: {
+                                                            ...roundModal.draft,
+                                                            opens_at: nextDate
+                                                                ? toIsoDateTimeValue(
+                                                                      `${nextDate}T${opensParts.time || '00:00'}`,
+                                                                  )
+                                                                : '',
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                            <input
+                                                type="time"
+                                                aria-label="Giờ mở đợt (24 giờ)"
+                                                value={opensParts.time}
+                                                disabled={!opensParts.date}
+                                                title={
+                                                    opensParts.date
+                                                        ? 'Giờ mở đợt (24 giờ)'
+                                                        : 'Chọn ngày trước khi chọn giờ'
+                                                }
+                                                onChange={(e) => {
+                                                    if (!opensParts.date)
+                                                        return;
+                                                    setRoundModal({
+                                                        ...roundModal,
+                                                        draft: {
+                                                            ...roundModal.draft,
+                                                            opens_at:
+                                                                toIsoDateTimeValue(
+                                                                    `${opensParts.date}T${e.target.value || '00:00'}`,
+                                                                ),
+                                                        },
+                                                    });
+                                                }}
+                                            />
+                                        </div>
+                                        {roundModal.errors.opens_at ? (
+                                            <p
+                                                id="round-opens-error"
+                                                className="catalog-field-error"
+                                                role="alert"
+                                            >
+                                                {roundModal.errors.opens_at}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                    <div className="field full">
+                                        <label htmlFor="round-closes-date">
+                                            Đóng đợt lúc (tùy chọn)
+                                        </label>
+                                        <div className="datetime-pair">
+                                            <DatePicker
+                                                id="round-closes-date"
+                                                name="closes_at_date"
+                                                label="Ngày đóng đợt"
+                                                value={closesParts.date}
+                                                ariaInvalid={Boolean(
+                                                    roundModal.errors.closes_at,
+                                                )}
+                                                ariaDescribedBy={
+                                                    roundModal.errors.closes_at
+                                                        ? 'round-closes-error'
+                                                        : undefined
+                                                }
+                                                onChange={(nextDate) =>
+                                                    setRoundModal({
+                                                        ...roundModal,
+                                                        draft: {
+                                                            ...roundModal.draft,
+                                                            closes_at: nextDate
+                                                                ? toIsoDateTimeValue(
+                                                                      `${nextDate}T${closesParts.time || '00:00'}`,
+                                                                  )
+                                                                : '',
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                            <input
+                                                type="time"
+                                                aria-label="Giờ đóng đợt (24 giờ)"
+                                                value={closesParts.time}
+                                                disabled={!closesParts.date}
+                                                title={
+                                                    closesParts.date
+                                                        ? 'Giờ đóng đợt (24 giờ)'
+                                                        : 'Chọn ngày trước khi chọn giờ'
+                                                }
+                                                onChange={(e) => {
+                                                    if (!closesParts.date)
+                                                        return;
+                                                    setRoundModal({
+                                                        ...roundModal,
+                                                        draft: {
+                                                            ...roundModal.draft,
+                                                            closes_at:
+                                                                toIsoDateTimeValue(
+                                                                    `${closesParts.date}T${e.target.value || '00:00'}`,
+                                                                ),
+                                                        },
+                                                    });
+                                                }}
+                                            />
+                                        </div>
+                                        {roundModal.errors.closes_at ? (
+                                            <p
+                                                id="round-closes-error"
+                                                className="catalog-field-error"
+                                                role="alert"
+                                            >
+                                                {roundModal.errors.closes_at}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                </>
+                            );
+                        })()}
                         <div className="mvp-note full">
                             {roundModal.editing?.source_revision_token
                                 ? 'Phiên bản nguồn hiện tại sẽ tự cập nhật khi dữ liệu chuẩn bị thay đổi.'
@@ -1079,7 +1232,9 @@ export function AdminPeriodsPage() {
                                 className="btn primary"
                                 disabled={saveRoundMutation.isPending}
                             >
-                                Lưu đợt phân công
+                                {saveRoundMutation.isPending
+                                    ? 'Đang lưu…'
+                                    : 'Lưu đợt phân công'}
                             </button>
                         </div>
                     </form>
@@ -1141,38 +1296,92 @@ export function AdminPeriodsPage() {
                                 })
                             }
                         />
-                        <InputField
-                            label="Ngày bắt đầu"
-                            type="date"
-                            required
-                            value={semesterModal.draft.starts_on}
-                            error={semesterModal.errors.starts_on}
-                            onChange={(e) =>
-                                setSemesterModal({
-                                    ...semesterModal,
-                                    draft: {
-                                        ...semesterModal.draft,
-                                        starts_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <InputField
-                            label="Ngày kết thúc"
-                            type="date"
-                            required
-                            value={semesterModal.draft.ends_on}
-                            error={semesterModal.errors.ends_on}
-                            onChange={(e) =>
-                                setSemesterModal({
-                                    ...semesterModal,
-                                    draft: {
-                                        ...semesterModal.draft,
-                                        ends_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
+                        <div className="field">
+                            <label htmlFor="semester-starts-on">
+                                Ngày bắt đầu
+                                <span
+                                    className="required-marker"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </label>
+                            <DatePicker
+                                id="semester-starts-on"
+                                name="semester_starts_on"
+                                label="Ngày bắt đầu học kỳ"
+                                value={semesterModal.draft.starts_on}
+                                ariaInvalid={Boolean(
+                                    semesterModal.errors.starts_on,
+                                )}
+                                ariaDescribedBy={
+                                    semesterModal.errors.starts_on
+                                        ? 'semester-starts-on-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setSemesterModal({
+                                        ...semesterModal,
+                                        draft: {
+                                            ...semesterModal.draft,
+                                            starts_on: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {semesterModal.errors.starts_on ? (
+                                <p
+                                    id="semester-starts-on-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {semesterModal.errors.starts_on}
+                                </p>
+                            ) : null}
+                        </div>
+                        <div className="field">
+                            <label htmlFor="semester-ends-on">
+                                Ngày kết thúc
+                                <span
+                                    className="required-marker"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </label>
+                            <DatePicker
+                                id="semester-ends-on"
+                                name="semester_ends_on"
+                                label="Ngày kết thúc học kỳ"
+                                value={semesterModal.draft.ends_on}
+                                ariaInvalid={Boolean(
+                                    semesterModal.errors.ends_on,
+                                )}
+                                ariaDescribedBy={
+                                    semesterModal.errors.ends_on
+                                        ? 'semester-ends-on-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setSemesterModal({
+                                        ...semesterModal,
+                                        draft: {
+                                            ...semesterModal.draft,
+                                            ends_on: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {semesterModal.errors.ends_on ? (
+                                <p
+                                    id="semester-ends-on-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {semesterModal.errors.ends_on}
+                                </p>
+                            ) : null}
+                        </div>
                         {semesterModal.submitError ? (
                             <p className="mvp-error full" role="alert">
                                 {semesterModal.submitError}
@@ -1192,7 +1401,9 @@ export function AdminPeriodsPage() {
                                 className="btn primary"
                                 disabled={saveSemesterMutation.isPending}
                             >
-                                Lưu học kỳ
+                                {saveSemesterMutation.isPending
+                                    ? 'Đang lưu…'
+                                    : 'Lưu học kỳ'}
                             </button>
                         </div>
                     </form>
@@ -1227,13 +1438,15 @@ export function AdminPeriodsPage() {
                                 })
                             }
                         />
-                        <InputField
-                            label="ID trường"
-                            type="number"
-                            min={1}
+                        <SelectField
+                            label="Trường"
                             required
                             value={yearModal.draft.school_id}
                             error={yearModal.errors.school_id}
+                            disabled={
+                                saveYearMutation.isPending ||
+                                (schoolsQuery.data ?? []).length === 0
+                            }
                             onChange={(e) =>
                                 setYearModal({
                                     ...yearModal,
@@ -1243,39 +1456,98 @@ export function AdminPeriodsPage() {
                                     },
                                 })
                             }
-                        />
-                        <InputField
-                            label="Ngày bắt đầu"
-                            type="date"
-                            required
-                            value={yearModal.draft.starts_on}
-                            error={yearModal.errors.starts_on}
-                            onChange={(e) =>
-                                setYearModal({
-                                    ...yearModal,
-                                    draft: {
-                                        ...yearModal.draft,
-                                        starts_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <InputField
-                            label="Ngày kết thúc"
-                            type="date"
-                            required
-                            value={yearModal.draft.ends_on}
-                            error={yearModal.errors.ends_on}
-                            onChange={(e) =>
-                                setYearModal({
-                                    ...yearModal,
-                                    draft: {
-                                        ...yearModal.draft,
-                                        ends_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
+                        >
+                            <option value="">Chọn trường…</option>
+                            {(schoolsQuery.data ?? []).map((school) => (
+                                <option key={school.id} value={school.id}>
+                                    {school.name}
+                                </option>
+                            ))}
+                        </SelectField>
+                        <div className="field">
+                            <label htmlFor="year-starts-on">
+                                Ngày bắt đầu
+                                <span
+                                    className="required-marker"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </label>
+                            <DatePicker
+                                id="year-starts-on"
+                                name="year_starts_on"
+                                label="Ngày bắt đầu năm học"
+                                value={yearModal.draft.starts_on}
+                                ariaInvalid={Boolean(
+                                    yearModal.errors.starts_on,
+                                )}
+                                ariaDescribedBy={
+                                    yearModal.errors.starts_on
+                                        ? 'year-starts-on-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setYearModal({
+                                        ...yearModal,
+                                        draft: {
+                                            ...yearModal.draft,
+                                            starts_on: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {yearModal.errors.starts_on ? (
+                                <p
+                                    id="year-starts-on-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {yearModal.errors.starts_on}
+                                </p>
+                            ) : null}
+                        </div>
+                        <div className="field">
+                            <label htmlFor="year-ends-on">
+                                Ngày kết thúc
+                                <span
+                                    className="required-marker"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </label>
+                            <DatePicker
+                                id="year-ends-on"
+                                name="year_ends_on"
+                                label="Ngày kết thúc năm học"
+                                value={yearModal.draft.ends_on}
+                                ariaInvalid={Boolean(yearModal.errors.ends_on)}
+                                ariaDescribedBy={
+                                    yearModal.errors.ends_on
+                                        ? 'year-ends-on-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setYearModal({
+                                        ...yearModal,
+                                        draft: {
+                                            ...yearModal.draft,
+                                            ends_on: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {yearModal.errors.ends_on ? (
+                                <p
+                                    id="year-ends-on-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {yearModal.errors.ends_on}
+                                </p>
+                            ) : null}
+                        </div>
                         {yearModal.submitError ? (
                             <p className="mvp-error full" role="alert">
                                 {yearModal.submitError}
@@ -1295,7 +1567,9 @@ export function AdminPeriodsPage() {
                                 className="btn primary"
                                 disabled={saveYearMutation.isPending}
                             >
-                                Lưu năm học
+                                {saveYearMutation.isPending
+                                    ? 'Đang lưu…'
+                                    : 'Lưu năm học'}
                             </button>
                         </div>
                     </form>
@@ -1309,7 +1583,7 @@ export function AdminPeriodsPage() {
                     if (!open) setDeleteTarget(null);
                 }}
                 title="Xác nhận xóa bản ghi thời gian"
-                description="Nếu đợt phân công, học kỳ hoặc năm học đã có dữ liệu phụ thuộc (lớp học, phạm vi, nhu cầu), hệ thống sẽ chặn xóa cứng với lỗi 409."
+                description="Nếu đợt phân công, học kỳ hoặc năm học đã có dữ liệu phụ thuộc (lớp học, phạm vi, nhu cầu), hệ thống sẽ chặn xóa cứng."
                 confirmLabel="Xác nhận xóa"
                 destructive
                 busy={

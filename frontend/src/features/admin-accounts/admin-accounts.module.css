@@ -357,8 +357,6 @@
 .scopeRowList {
     display: grid;
     min-height: 0;
-    max-height: min(45dvh, 420px);
-    overflow-y: auto;
     gap: 10px;
     align-content: start;
 }
