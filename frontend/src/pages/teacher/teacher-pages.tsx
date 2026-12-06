@@ -229,6 +229,14 @@ function TeacherApiProfileView({
         return <NoScopePage />;
     }
 
+    const selectedSemester =
+        schoolSemesters.find((s) => s.id === effectiveSemesterId) ?? null;
+    const teacherName =
+        profileQuery.data?.teacher.full_name ?? account.display_name;
+    const semesterLabel = selectedSemester
+        ? `HK${selectedSemester.semester_no}${selectedSemester.yearCode ? ` · ${selectedSemester.yearCode}` : ''}`
+        : null;
+
     const termsLoading = yearsQuery.isPending || semestersQuery.isPending;
 
     return (
@@ -237,17 +245,16 @@ function TeacherApiProfileView({
             <div className="banner">
                 <Icon name="shield" size={18} />
                 <span>
-                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Lịch phân
-                    công đã phát hành và gửi phản hồi thuộc Giai đoạn 2.
+                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Chức năng
+                    xem lịch phân công đã phát hành và gửi phản hồi đang được
+                    hoàn thiện.
                 </span>
             </div>
 
             <div className="mvp-toolbar teacher-profile-toolbar">
                 <span className="muted">
-                    Hồ sơ giáo viên #{account.teacher_id}
-                    {effectiveSemesterId
-                        ? ` · Học kỳ #${effectiveSemesterId}`
-                        : ''}
+                    Hồ sơ giáo viên {teacherName}
+                    {semesterLabel ? ` · ${semesterLabel}` : ''}
                 </span>
                 <div className="flex teacher-profile-semester-wrap">
                     <Select
@@ -517,7 +524,13 @@ export function TeacherHomePage() {
                                                 <th>LỚP</th>
                                                 <th>MÔN</th>
                                                 <th>THÀNH PHẦN</th>
-                                                <th>TIẾT / TUẦN</th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    TIẾT / TUẦN
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -542,7 +555,13 @@ export function TeacherHomePage() {
                                                                     row.component_type,
                                                                 )}
                                                             </td>
-                                                            <td className="mono">
+                                                            <td
+                                                                className="mono"
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
                                                                 {formatPeriods(
                                                                     row.periods,
                                                                 )}
@@ -887,7 +906,7 @@ export function TeacherFeedbackPage() {
                     description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
                 />
                 <Stage2Placeholder
-                    title="Phản hồi cá nhân thuộc Giai đoạn 2"
+                    title="Chức năng phản hồi cá nhân đang được hoàn thiện"
                     actionTo="/teacher"
                     actionLabel="Mở Hồ sơ của tôi"
                 />
@@ -1033,7 +1052,9 @@ export function TeacherFeedbackPage() {
                                                     <h3>{item.title}</h3>
                                                     <div className="feedback-meta">
                                                         {teacher.full_name} ·{' '}
-                                                        {item.updated_at}
+                                                        {formatGovernanceDateTime(
+                                                            item.updated_at,
+                                                        )}
                                                         {item.version_no
                                                             ? ` · V${item.version_no}`
                                                             : ''}
@@ -1081,12 +1102,26 @@ export function TeacherFeedbackPage() {
                                                         tone="gray"
                                                     />
                                                 ) : null}
-                                                {item.demand_id != null ? (
-                                                    <PillBadge
-                                                        label={`Nhu cầu #${item.demand_id}`}
-                                                        tone="gray"
-                                                    />
-                                                ) : null}
+                                                {item.demand_id != null
+                                                    ? (() => {
+                                                          const matched =
+                                                              teacher.assignments.find(
+                                                                  (row) =>
+                                                                      row.id ===
+                                                                      item.demand_id,
+                                                              );
+                                                          return (
+                                                              <PillBadge
+                                                                  label={
+                                                                      matched
+                                                                          ? `${matched.class_name} · ${matched.subject_name}`
+                                                                          : 'Phân công liên quan'
+                                                                  }
+                                                                  tone="gray"
+                                                              />
+                                                          );
+                                                      })()
+                                                    : null}
                                             </div>
                                         ) : null}
                                         <p className="feedback-text">
@@ -1118,11 +1153,6 @@ export function TeacherFeedbackPage() {
                                                         : ''}
                                                 </span>
                                             </div>
-                                        ) : null}
-                                        {item.source_id ? (
-                                            <p className="mvp-code">
-                                                Nguồn: {item.source_id}
-                                            </p>
                                         ) : null}
                                     </article>
                                 ))
@@ -1181,10 +1211,10 @@ export function TeacherFeedbackPage() {
                                 </label>
                                 <label className="field">
                                     <span>
-                                        Tiêu đề{' '}
+                                        Tiêu đề
                                         <span
+                                            className="required-marker"
                                             aria-hidden="true"
-                                            style={{ color: 'var(--red)' }}
                                         >
                                             *
                                         </span>
@@ -1199,33 +1229,55 @@ export function TeacherFeedbackPage() {
                                         }
                                     />
                                 </label>
-                                <label className="field">
-                                    Phân công liên quan (nếu cần)
-                                    <Select
-                                        name="demand_id"
-                                        value={demandId}
-                                        onChange={(e) =>
-                                            setDemandId(e.target.value)
-                                        }
-                                    >
-                                        <option value="">
-                                            Không gắn phân công
-                                        </option>
-                                        {teacher.assignments.map((row) => (
-                                            <option key={row.id} value={row.id}>
-                                                {row.class_name} ·{' '}
-                                                {row.subject_name} ·{' '}
-                                                {componentTypeLabel(
-                                                    row.component_type,
-                                                )}
+                                {type === 'ASSIGNMENT' ? (
+                                    <label className="field">
+                                        <span>
+                                            Phân công liên quan
+                                            <span
+                                                className="required-marker"
+                                                aria-hidden="true"
+                                            >
+                                                *
+                                            </span>
+                                        </span>
+                                        <Select
+                                            name="demand_id"
+                                            required
+                                            value={demandId}
+                                            onChange={(e) =>
+                                                setDemandId(e.target.value)
+                                            }
+                                        >
+                                            <option value="">
+                                                Chọn phân công cần điều chỉnh
                                             </option>
-                                        ))}
-                                    </Select>
-                                </label>
+                                            {teacher.assignments.map((row) => (
+                                                <option
+                                                    key={row.id}
+                                                    value={row.id}
+                                                >
+                                                    {row.class_name} ·{' '}
+                                                    {row.subject_name} ·{' '}
+                                                    {componentTypeLabel(
+                                                        row.component_type,
+                                                    )}
+                                                </option>
+                                            ))}
+                                        </Select>
+                                    </label>
+                                ) : null}
                                 {type === 'REQUEST_SUBJECT_TOTAL' ? (
                                     <>
                                         <label className="field">
-                                            Môn đề nghị nhận thêm
+                                            <span>
+                                                Môn đề nghị nhận thêm
+                                                <span
+                                                    className="required-marker"
+                                                    aria-hidden="true"
+                                                >
+                                                    *
+                                                </span>
+                                            </span>
                                             <Select
                                                 name="subject"
                                                 required
@@ -1248,8 +1300,16 @@ export function TeacherFeedbackPage() {
                                             </Select>
                                         </label>
                                         <label className="field full">
-                                            Tổng tiết môn mong muốn (không phải
-                                            phần tăng)
+                                            <span>
+                                                Tổng tiết môn mong muốn (không
+                                                phải phần tăng)
+                                                <span
+                                                    className="required-marker"
+                                                    aria-hidden="true"
+                                                >
+                                                    *
+                                                </span>
+                                            </span>
                                             <input
                                                 name="desired_total"
                                                 type="number"
@@ -1268,10 +1328,10 @@ export function TeacherFeedbackPage() {
                                 ) : null}
                                 <label className="field full">
                                     <span>
-                                        Nội dung chi tiết{' '}
+                                        Nội dung chi tiết
                                         <span
+                                            className="required-marker"
                                             aria-hidden="true"
-                                            style={{ color: 'var(--red)' }}
                                         >
                                             *
                                         </span>

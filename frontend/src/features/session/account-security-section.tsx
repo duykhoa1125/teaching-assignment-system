@@ -351,15 +351,6 @@ export function AccountSecuritySection() {
                             </p>
                         </div>
                         <div className={styles.securityAction}>
-                            {!account.can_change_password ? (
-                                <button
-                                    type="button"
-                                    className="btn small"
-                                    onClick={openEmailDialog}
-                                >
-                                    Liên kết email ngay
-                                </button>
-                            ) : null}
                             <button
                                 type="button"
                                 className="btn small"
@@ -400,7 +391,15 @@ export function AccountSecuritySection() {
                     </div>
 
                     <label className={styles.field}>
-                        <span>Tên đăng nhập mới</span>
+                        <span>
+                            Tên đăng nhập mới
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="text"
                             data-dialog-autofocus
@@ -478,7 +477,15 @@ export function AccountSecuritySection() {
                     </div>
 
                     <label className={styles.field}>
-                        <span>Địa chỉ email cá nhân</span>
+                        <span>
+                            Địa chỉ email cá nhân
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="email"
                             data-dialog-autofocus
@@ -555,7 +562,15 @@ export function AccountSecuritySection() {
                     </div>
 
                     <label className={styles.field}>
-                        <span>Mật khẩu hiện tại</span>
+                        <span>
+                            Mật khẩu hiện tại
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="password"
                             data-dialog-autofocus
@@ -584,7 +599,15 @@ export function AccountSecuritySection() {
                     </label>
 
                     <label className={styles.field}>
-                        <span>Mật khẩu mới</span>
+                        <span>
+                            Mật khẩu mới
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="password"
                             autoComplete="new-password"
@@ -611,7 +634,15 @@ export function AccountSecuritySection() {
                     </label>
 
                     <label className={styles.field}>
-                        <span>Xác nhận mật khẩu mới</span>
+                        <span>
+                            Xác nhận mật khẩu mới
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             type="password"
                             autoComplete="new-password"

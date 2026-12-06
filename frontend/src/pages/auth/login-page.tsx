@@ -199,7 +199,7 @@ export function LoginPage() {
                         <AuthMark />
                         <div className="auth-story-copy">
                             <span className="auth-story-kicker">
-                                THE ART OF BALANCE
+                                CÂN BẰNG PHÂN CÔNG
                             </span>
                             <h2>
                                 Đúng người.
@@ -615,8 +615,8 @@ export function LoginPage() {
                                     ) : (
                                         <p className="auth-local-note">
                                             <Icon name="shield" />
-                                            Phiên đăng nhập được bảo vệ bằng
-                                            cookie HttpOnly và CSRF token.
+                                            Phiên đăng nhập được bảo vệ tự động
+                                            trên trình duyệt.
                                         </p>
                                     )}
                                 </>

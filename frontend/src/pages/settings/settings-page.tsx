@@ -68,7 +68,7 @@ export function SettingsPage() {
                                     className="btn small"
                                     onClick={() =>
                                         notify({
-                                            title: 'Cập nhật ảnh đại diện cá nhân thuộc Giai đoạn 2.',
+                                            title: 'Chức năng cập nhật ảnh đại diện cá nhân đang được hoàn thiện.',
                                             tone: 'info',
                                         })
                                     }
