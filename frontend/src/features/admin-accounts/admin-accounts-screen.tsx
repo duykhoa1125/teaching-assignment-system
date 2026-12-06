@@ -32,6 +32,7 @@ import {
     ALL_AUTH_ROLES,
     buildAdminAccountListFilters,
     formatAdminAccountApiError,
+    groupManagerScopes,
     sliceAdminAccountPage,
 } from './model';
 import { useAdminAccountsListQuery } from './queries';
@@ -406,73 +407,109 @@ export function AdminAccountsScreen() {
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <div
-                                                        className={
-                                                            styles.scopeList
-                                                        }
-                                                    >
-                                                        {item.manager_scopes
-                                                            .length > 0 ? (
-                                                            item.manager_scopes.map(
-                                                                (scope) => (
-                                                                    <div
-                                                                        key={
-                                                                            scope.id
-                                                                        }
+                                                    {(() => {
+                                                        const groupedScopes =
+                                                            groupManagerScopes(
+                                                                item.manager_scopes,
+                                                            );
+                                                        const hasAdminRole =
+                                                            item.roles.includes(
+                                                                'ADMINISTRATOR',
+                                                            );
+                                                        const hasManagerRole =
+                                                            item.roles.includes(
+                                                                'ACADEMIC_MANAGER',
+                                                            );
+                                                        const teacherProfileLabel =
+                                                            item.teacher_id
+                                                                ? `${item.teacher_code ?? `#${item.teacher_id}`}${item.teacher_full_name ? ` · ${item.teacher_full_name}` : ''}`
+                                                                : null;
+
+                                                        return (
+                                                            <div
+                                                                className={
+                                                                    styles.scopeList
+                                                                }
+                                                            >
+                                                                {groupedScopes.length >
+                                                                0 ? (
+                                                                    groupedScopes.map(
+                                                                        (
+                                                                            scopeGroup,
+                                                                        ) => (
+                                                                            <div
+                                                                                key={
+                                                                                    scopeGroup.key
+                                                                                }
+                                                                                className={
+                                                                                    styles.scopeItem
+                                                                                }
+                                                                            >
+                                                                                <span>
+                                                                                    {
+                                                                                        scopeGroup.label
+                                                                                    }
+                                                                                </span>
+                                                                                <div
+                                                                                    className={
+                                                                                        styles.scopeDates
+                                                                                    }
+                                                                                >
+                                                                                    {formatDateRange(
+                                                                                        scopeGroup.valid_from,
+                                                                                        scopeGroup.valid_to,
+                                                                                        '—',
+                                                                                    )}
+                                                                                </div>
+                                                                            </div>
+                                                                        ),
+                                                                    )
+                                                                ) : hasAdminRole ? (
+                                                                    <span
                                                                         className={
                                                                             styles.scopeItem
                                                                         }
                                                                     >
-                                                                        <span>
-                                                                            Khối{' '}
-                                                                            {
-                                                                                scope.grade_code
-                                                                            }{' '}
-                                                                            (
-                                                                            {
-                                                                                scope.year_code
-                                                                            }
-                                                                            )
-                                                                        </span>
-                                                                        <div
-                                                                            className={
-                                                                                styles.scopeDates
-                                                                            }
-                                                                        >
-                                                                            {formatDateRange(
-                                                                                scope.valid_from,
-                                                                                scope.valid_to,
-                                                                                '—',
-                                                                            )}
-                                                                        </div>
-                                                                    </div>
-                                                                ),
-                                                            )
-                                                        ) : (
-                                                            <span
-                                                                className={
-                                                                    styles.accountMeta
-                                                                }
-                                                            >
-                                                                Toàn trường /
-                                                                chưa gán khối
-                                                            </span>
-                                                        )}
-                                                        {item.teacher_id ? (
-                                                            <span
-                                                                className={
-                                                                    styles.accountMeta
-                                                                }
-                                                            >
-                                                                GV:{' '}
-                                                                {item.teacher_code ??
-                                                                    `#${item.teacher_id}`}
-                                                                {item.teacher_full_name
-                                                                    ? ` · ${item.teacher_full_name}`
-                                                                    : ''}
-                                                            </span>
-                                                        ) : null}
-                                                    </div>
+                                                                        Toàn
+                                                                        trường
+                                                                    </span>
+                                                                ) : hasManagerRole ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.accountMeta
+                                                                        }
+                                                                    >
+                                                                        Chưa gán
+                                                                        khối
+                                                                    </span>
+                                                                ) : null}
+                                                                {teacherProfileLabel ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.scopeItem
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            teacherProfileLabel
+                                                                        }
+                                                                    </span>
+                                                                ) : !hasAdminRole &&
+                                                                  !hasManagerRole &&
+                                                                  groupedScopes.length ===
+                                                                      0 ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.accountMeta
+                                                                        }
+                                                                    >
+                                                                        Chưa
+                                                                        liên kết
+                                                                        hồ sơ GV
+                                                                    </span>
+                                                                ) : null}
+                                                            </div>
+                                                        );
+                                                    })()}
                                                 </td>
                                                 <td>
                                                     <div

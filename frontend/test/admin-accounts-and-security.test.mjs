@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
     buildAdminAccountListFilters,
     formatAdminAccountApiError,
+    groupManagerScopes,
     sliceAdminAccountPage,
     validateCreateAccountForm,
     validateResetPasswordForm,
@@ -534,4 +535,57 @@ test('MSW /api/admin/accounts enforces RBAC, school isolation, no-email create, 
     });
     assert.equal(disabledLogin.status, 403);
     assert.equal((await disabledLogin.json()).code, 'ACCOUNT_DISABLED');
+});
+
+test('groupManagerScopes merges grades sharing year and validity dates and splits differing ranges', () => {
+    const grouped = groupManagerScopes([
+        {
+            id: 3,
+            grade_id: 12,
+            grade_code: '12',
+            grade_name: 'Khối 12',
+            academic_year_id: 1,
+            year_code: '2026-2027',
+            valid_from: '2026-08-01',
+            valid_to: '2027-07-31',
+        },
+        {
+            id: 1,
+            grade_id: 10,
+            grade_code: '10',
+            grade_name: 'Khối 10',
+            academic_year_id: 1,
+            year_code: '2026-2027',
+            valid_from: '2026-08-01',
+            valid_to: '2027-07-31',
+        },
+        {
+            id: 2,
+            grade_id: 11,
+            grade_code: '11',
+            grade_name: 'Khối 11',
+            academic_year_id: 1,
+            year_code: '2026-2027',
+            valid_from: '2026-08-01',
+            valid_to: '2027-07-31',
+        },
+        {
+            id: 4,
+            grade_id: 9,
+            grade_code: '9',
+            grade_name: 'Khối 9',
+            academic_year_id: 2,
+            year_code: '2026-2027',
+            valid_from: '2026-09-01',
+            valid_to: '2027-06-30',
+        },
+    ]);
+
+    assert.equal(grouped.length, 2);
+    assert.equal(grouped[0].label, 'Khối 10, 11, 12 (2026–2027)');
+    assert.equal(grouped[0].valid_from, '2026-08-01');
+    assert.equal(grouped[0].valid_to, '2027-07-31');
+    assert.equal(grouped[1].label, 'Khối 9 (2026–2027)');
+    assert.equal(grouped[1].valid_from, '2026-09-01');
+    assert.equal(grouped[1].valid_to, '2027-06-30');
 });

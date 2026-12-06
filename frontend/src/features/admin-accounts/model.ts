@@ -1,5 +1,9 @@
 import type { PillTone } from '../session/role-ui.tsx';
-import type { AccountStatus, AuthRole } from '../session/types.ts';
+import type {
+    AccountStatus,
+    AuthRole,
+    ManagerScope,
+} from '../session/types.ts';
 import { ApiError } from '../../shared/api/http.ts';
 import type { AdminAccountListFilters, ManagerScopeInput } from './types.ts';
 
@@ -48,6 +52,59 @@ export function buildAdminAccountListFilters(input: {
     if (input.roleCode) filters.role_code = input.roleCode;
     if (input.status) filters.status = input.status;
     return filters;
+}
+
+export type GroupedManagerScope = {
+    key: string;
+    label: string;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+/** Merge manager scopes that share the same academic year and validity dates into one concise line. */
+export function groupManagerScopes(
+    scopes: readonly ManagerScope[],
+): GroupedManagerScope[] {
+    const groups = new Map<
+        string,
+        {
+            yearCode: string;
+            validFrom: string;
+            validTo: string | null;
+            grades: string[];
+        }
+    >();
+
+    for (const scope of scopes) {
+        const key = `${scope.year_code}::${scope.valid_from}::${scope.valid_to ?? ''}`;
+        const existing = groups.get(key);
+        const gradeCode = scope.grade_code.trim();
+        if (existing) {
+            if (gradeCode && !existing.grades.includes(gradeCode)) {
+                existing.grades.push(gradeCode);
+            }
+        } else {
+            groups.set(key, {
+                yearCode: scope.year_code,
+                validFrom: scope.valid_from,
+                validTo: scope.valid_to ?? null,
+                grades: gradeCode ? [gradeCode] : [],
+            });
+        }
+    }
+
+    return [...groups.entries()].map(([key, group]) => {
+        const sortedGrades = [...group.grades].sort((a, b) =>
+            a.localeCompare(b, 'vi', { numeric: true }),
+        );
+        const yearDisplay = group.yearCode.replace(/-/g, '–');
+        return {
+            key,
+            label: `Khối ${sortedGrades.join(', ')} (${yearDisplay})`,
+            valid_from: group.validFrom,
+            valid_to: group.validTo,
+        };
+    });
 }
 
 export function sliceAdminAccountPage<T>(

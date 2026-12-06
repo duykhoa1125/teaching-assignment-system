@@ -146,10 +146,7 @@
     gap: 5px;
     max-width: 100%;
     margin-top: 4px;
-    padding: 2px 8px;
-    border-radius: 5px;
     font-size: 11px;
-    font-weight: 500;
     line-height: 1.45;
     white-space: nowrap;
 }
@@ -161,6 +158,9 @@
 }
 
 .accountEmailLinked {
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 500;
     background: color-mix(in oklch, var(--aqua-soft) 72%, var(--surface));
     border: 1px solid color-mix(in oklch, var(--aqua) 22%, var(--line));
     color: var(--ink);
@@ -171,9 +171,15 @@
 }
 
 .accountEmailPending {
-    background: var(--surface2);
-    border: 1px dashed color-mix(in oklch, var(--muted) 30%, var(--line));
+    padding: 1px 0;
+    font-weight: 400;
+    background: transparent;
+    border: 0;
     color: var(--muted);
+}
+
+.accountEmailPending > :global(.icon) {
+    opacity: 0.72;
 }
 
 .accountMeta {
