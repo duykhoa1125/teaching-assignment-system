@@ -414,14 +414,7 @@ export function AdminPeriodsPage() {
                 <div className="round-code-label">
                     <strong>{row.round_code}</strong>
                     {activeRound?.id === row.id ? (
-                        <span
-                            className="round-selected-mark"
-                            title="Đang chọn"
-                            role="img"
-                            aria-label="Đang chọn"
-                        >
-                            <Icon name="check" size={16} />
-                        </span>
+                        <PillBadge label="Đang chọn" dot />
                     ) : null}
                 </div>
             ),
@@ -530,8 +523,17 @@ export function AdminPeriodsPage() {
                         </button>
                         <button
                             type="button"
-                            aria-label="Xóa"
-                            title="Xóa"
+                            aria-label={
+                                row.status !== 'DRAFT'
+                                    ? 'Chỉ được xóa đợt đang ở trạng thái Bản nháp'
+                                    : 'Xóa'
+                            }
+                            title={
+                                row.status !== 'DRAFT'
+                                    ? 'Chỉ được xóa đợt đang ở trạng thái Bản nháp'
+                                    : 'Xóa'
+                            }
+                            disabled={row.status !== 'DRAFT'}
                             className="icon-btn catalog-delete-action"
                             onClick={() =>
                                 setDeleteTarget({ kind: 'round', row })

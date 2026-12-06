@@ -11,16 +11,17 @@
     color: var(--danger);
 }
 
+.tass-shell .catalog-delete-action:disabled {
+    opacity: 0.38;
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
 .tass-shell .round-code-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     white-space: nowrap;
-}
-
-.tass-shell .round-selected-mark {
-    display: inline-flex;
-    color: var(--aqua);
 }
 
 .tass-shell .data-table td .catalog-level-code {

@@ -816,7 +816,14 @@ const preparationMethods = {
         return structuredClone(record);
     },
     removeRound(id: number, scenario: MockScenario) {
-        this.detailRound(id);
+        const round = this.detailRound(id);
+        if (round.status !== 'DRAFT') {
+            throw new MockError(
+                409,
+                'ROUND_NOT_DRAFT',
+                'Chỉ được xóa đợt phân công khi đang ở trạng thái Bản nháp.',
+            );
+        }
         if (
             scenario === 'reference' ||
             state.scopes.some((s) => s.round_id === id)
