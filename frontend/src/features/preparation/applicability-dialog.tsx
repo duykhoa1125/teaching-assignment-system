@@ -121,9 +121,10 @@ export function ApplicabilityDialog({
                     <TextareaField
                         label={
                             appModal.draft.status === 'NOT_APPLICABLE'
-                                ? 'Lý do không áp dụng (bắt buộc)'
+                                ? 'Lý do không áp dụng'
                                 : 'Ghi chú (tùy chọn)'
                         }
+                        required={appModal.draft.status === 'NOT_APPLICABLE'}
                         className="full"
                         value={appModal.draft.reason}
                         error={appModal.errors.reason}

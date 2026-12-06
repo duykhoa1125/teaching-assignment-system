@@ -146,7 +146,7 @@ export function WorkspaceDialogs({
                     <label className="field full">
                         Cấu hình tối ưu
                         <Select
-                            aria-label="Cấu hình tối ưu cho snapshot"
+                            aria-label="Cấu hình tối ưu cho bản chụp"
                             value={configuration?.config || ''}
                             disabled={busy || configOptions.length === 0}
                             onChange={(event) => {
@@ -173,7 +173,7 @@ export function WorkspaceDialogs({
                     <label className="field full">
                         Bộ quy tắc
                         <Select
-                            aria-label="Bộ quy tắc cho snapshot"
+                            aria-label="Bộ quy tắc cho bản chụp"
                             value={configuration?.rule || ''}
                             disabled={busy || ruleOptions.length === 0}
                             onChange={(event) => {

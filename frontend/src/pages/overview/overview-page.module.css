@@ -1114,8 +1114,11 @@
 }
 
 .drawerAssignment > .schoolSymbol {
-    width: 35px;
+    min-width: 35px;
+    width: auto;
     height: 35px;
+    padding: 0 6px;
+    white-space: nowrap;
     font: 700 11px var(--heading);
 }
 

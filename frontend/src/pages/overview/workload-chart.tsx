@@ -280,7 +280,7 @@ export function WorkloadChart({
                     <Icon name="balance" />
                     Vạch đứt: định mức B của từng giáo viên
                 </span>
-                <span>Trần minh họa {maxLimit} tiết / tuần</span>
+                <span>Giới hạn tuần {maxLimit} tiết / tuần</span>
             </div>
 
             {tooltip

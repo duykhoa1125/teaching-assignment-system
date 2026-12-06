@@ -151,7 +151,7 @@ export function ApplicabilityStep({
                     </button>
                     <button
                         type="button"
-                        className="icon-btn"
+                        className="icon-btn catalog-delete-action"
                         title="Xóa"
                         aria-label={`Xóa ${formatAppLabel(row)}`}
                         onClick={() =>

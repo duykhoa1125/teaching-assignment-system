@@ -247,7 +247,7 @@ export function AssignmentEditor({
                 ),
             ) && (
                 <div className="modal-note">
-                    Chưa có danh sách giáo viên phù hợp theo snapshot. Không thể
+                    Chưa có danh sách giáo viên phù hợp theo bản chụp. Không thể
                     suy đoán chuyên môn từ dữ liệu hiện tại.
                 </div>
             )}
@@ -283,7 +283,10 @@ export function AssignmentEditor({
             </div>
             <label className="field">
                 <span>
-                    Lý do / ghi chú <span aria-hidden="true">*</span>
+                    Lý do / ghi chú{' '}
+                    <span className="required-marker" aria-hidden="true">
+                        *
+                    </span>
                 </span>
                 <textarea
                     aria-label="Lý do thay đổi phân công"
@@ -423,7 +426,7 @@ export function AssignmentEditor({
                     <span>
                         {row.locked
                             ? 'Mở khóa để điều chỉnh phân công.'
-                            : 'Phiên bản hoặc snapshot hiện tại không cho sửa phân công.'}
+                            : 'Phiên bản hoặc bản chụp hiện tại không cho sửa phân công.'}
                     </span>
                 </div>
             )}

@@ -298,6 +298,17 @@ function Workspace({
     const editable = correctRound && canEditPlan(plan) && consistent,
         writable = editable && canWritePlan(plan),
         busy = operation.isPending;
+    const readyForFeedback = Boolean(
+        plan?.is_current &&
+        plan.status === 'DRAFT' &&
+        validationQuery.data?.fresh &&
+        validationQuery.data.overall_status !== 'VIOLATION',
+    );
+    const canExportDocument = Boolean(
+        plan &&
+        correctRound &&
+        (plan.status === 'READY_TO_EXPORT' || plan.status === 'EXPORTED'),
+    );
     function clearSelection() {
         setSelected(new Set());
         setOffset(0);
@@ -333,7 +344,7 @@ function Workspace({
                             ? 'Đã lưu phân công'
                             : `Đã ${'locked' in input && input.locked ? 'khóa' : 'mở khóa'} ${result.changed_count} thành phần`
                         : 'Không có thay đổi',
-                    description: `Revision hiện tại: ${result.version.revision_no}.`,
+                    description: `Lần lưu hiện tại: ${result.version.revision_no}.`,
                     tone: 'success',
                 });
             else
@@ -342,7 +353,7 @@ function Workspace({
                         input.kind === 'create'
                             ? 'Đã tạo phương án nháp'
                             : 'Đã làm mới bản chụp',
-                    description: `V${String(result.version_no).padStart(2, '0')} / r${result.revision_no}`,
+                    description: `V${String(result.version_no).padStart(2, '0')} · Lần lưu ${result.revision_no}`,
                     tone: 'success',
                 });
             closeEditor();
@@ -365,7 +376,7 @@ function Workspace({
     function lockRow(row: AssignmentRow, locked: boolean, group = false) {
         setFailure(null);
         if (locked && !writable) {
-            setFailure('Làm mới snapshot trước khi khóa phân công.');
+            setFailure('Làm mới bản chụp trước khi khóa phân công.');
             return;
         }
         setLockAction({
@@ -452,22 +463,23 @@ function Workspace({
                     description="Kết nối đúng chuyên môn với từng nhu cầu của nhà trường."
                     actions={
                         <>
-                            <button
-                                className="btn"
-                                type="button"
-                                disabled
-                                title="Chỉ xuất tài liệu đã phát hành"
-                            >
-                                <Icon name="download" />
-                                Xuất PDF
-                            </button>
+                            {canExportDocument ? (
+                                <Link className="btn" to="/documents">
+                                    <Icon name="download" />
+                                    Xuất PDF
+                                </Link>
+                            ) : null}
                             <Link
                                 to={roundPath(
                                     '/solver-runs',
                                     round.id,
                                     contextId,
                                 )}
-                                className="btn primary"
+                                className={
+                                    missingPlan || readyForFeedback
+                                        ? 'btn'
+                                        : 'btn primary'
+                                }
                             >
                                 <Icon name="spark" />
                                 Sinh đề xuất
@@ -524,7 +536,7 @@ function Workspace({
                         <div className="assignment-plan-status">
                             <div className="assignment-plan-meta">
                                 <span className="muted">
-                                    r{plan.revision_no} · {assigned}/
+                                    Lần lưu {plan.revision_no} · {assigned}/
                                     {rows.length} đã gán
                                 </span>
                                 <span
@@ -561,7 +573,7 @@ function Workspace({
                 <RoleStateCard
                     kind="loading"
                     title="Đang tải phương án…"
-                    detail="Đang đọc phiên bản và snapshot đã lưu."
+                    detail="Đang đọc phiên bản và bản chụp đã lưu."
                 />
             ) : missingPlan ? (
                 <section className="panel">
@@ -630,7 +642,7 @@ function Workspace({
                             <Icon name="lock" />
                             <span className="grow">
                                 Phiên bản này chỉ đọc. Các dòng và tên hiển thị
-                                theo snapshot đã lưu.
+                                theo bản chụp đã lưu.
                             </span>
                             {!plan.is_current && (
                                 <button
@@ -966,7 +978,7 @@ function Workspace({
                         <div className="banner amber">
                             <Icon name="warning" />
                             <span className="grow">
-                                Chưa đọc được tải theo snapshot:{' '}
+                                Chưa đọc được tải theo bản chụp:{' '}
                                 {planError(loadsQuery.error)}
                             </span>
                             <button
@@ -1007,11 +1019,7 @@ function Workspace({
                                 <Icon name="check" />
                                 Kiểm tra phương án
                             </Link>
-                            {plan?.is_current &&
-                            plan.status === 'DRAFT' &&
-                            validationQuery.data?.fresh &&
-                            validationQuery.data.overall_status !==
-                                'VIOLATION' ? (
+                            {readyForFeedback ? (
                                 <Link to="/feedback" className="btn primary">
                                     <Icon name="send" />
                                     Mở lấy ý kiến
@@ -1034,7 +1042,7 @@ function Workspace({
                                 </Link>
                             ) : (
                                 <button
-                                    className="btn primary"
+                                    className="btn"
                                     disabled
                                     title="Hoàn thiện và chạy kiểm tra phương án trước khi mở lấy ý kiến"
                                 >

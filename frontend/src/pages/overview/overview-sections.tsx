@@ -11,6 +11,7 @@ import {
     SOLVER_STATUS_LABELS,
 } from '@/features/results/model';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
+import { formatValidationStatus } from '@/shared/ui/format';
 import { PHASE_LABELS, clampPercent, formatPeriods } from './formatters';
 import styles from './overview-page.module.css';
 
@@ -88,7 +89,7 @@ export function CompletionBanner({
                 <p>
                     {done
                         ? 'Bản phân công, các phản hồi và lịch sử vẫn được lưu để tra cứu.'
-                        : 'Đã rà soát phương án và xử lý các phản hồi trong demo.'}
+                        : 'Đã rà soát phương án và hoàn tất xử lý các phản hồi.'}
                 </p>
             </div>
             <button
@@ -122,10 +123,13 @@ export function ReadinessBanner({
         readiness.scope_confirmed && readiness.required_confirmed
             ? 'Đã xác nhận'
             : 'Cần xác nhận phạm vi/tập bắt buộc';
+    const validationStatusText = validationStatus
+        ? formatValidationStatus(validationStatus)
+        : null;
     const validationText = readiness.validation_fresh
         ? readiness.validation_releasable
-            ? `Đã kiểm tra hiện hành (${validationStatus ?? 'Đạt tuần'})`
-            : `Đã kiểm tra (${validationStatus ?? 'Cần xử lý'})`
+            ? `Đã kiểm tra hiện hành (${validationStatusText ?? 'Đạt tuần'})`
+            : `Đã kiểm tra (${validationStatusText ?? 'Cần xử lý'})`
         : 'Chưa kiểm tra hoặc kết quả đã cũ';
     const solverOutcomeLabel = latestApplyOutcome
         ? (APPLY_OUTCOME_LABELS[latestApplyOutcome] ?? latestApplyOutcome)

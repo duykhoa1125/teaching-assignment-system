@@ -37,10 +37,11 @@ export function PreparationSummary({ data }: { data: PreparationData }) {
                             : 'Chọn đợt phân công'}
                     </strong>
                     {activeRound?.source_revision_token ? (
-                        <div style={{ marginTop: 4 }}>
-                            <code className="mvp-code">
-                                {activeRound.source_revision_token}
-                            </code>
+                        <div
+                            className="muted"
+                            style={{ marginTop: 4, fontSize: 12 }}
+                        >
+                            Đã ghi nhận dữ liệu nguồn mới nhất
                         </div>
                     ) : null}
                 </div>

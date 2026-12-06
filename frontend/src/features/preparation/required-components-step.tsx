@@ -86,7 +86,7 @@ export function RequiredComponentsStep({
             title: 'LIÊN KẾT NHU CẦU',
             render: (row) =>
                 row.demand_id ? (
-                    <PillBadge dot label={`Đã khớp #${row.demand_id}`} />
+                    <PillBadge dot label="Đã liên kết nhu cầu" />
                 ) : (
                     <Link to="/demands" className="btn small">
                         <Icon name="plus" />
@@ -147,7 +147,7 @@ export function RequiredComponentsStep({
                         </button>
                         <button
                             type="button"
-                            className="icon-btn"
+                            className="icon-btn catalog-delete-action"
                             title="Xóa"
                             aria-label={`Xóa ${DEMAND_TYPE_LABELS[row.demand_type]} #${row.id}`}
                             onClick={() =>
