@@ -140,7 +140,7 @@ export function WorkloadPage() {
             <RoleStateCard
                 kind="loading"
                 title="Đang tổng hợp tải giảng dạy…"
-                detail="Đang đọc bảng tải và giới hạn từ API workloads."
+                detail="Đang đọc bảng tải và giới hạn theo quy tắc."
             />
         );
     }
@@ -215,7 +215,7 @@ export function WorkloadPage() {
                         <div className="mvp-actions">
                             <button
                                 type="button"
-                                className="btn"
+                                className="btn primary"
                                 onClick={() =>
                                     triggerDownload(
                                         buildWorkloadCsv(allItems),
@@ -391,6 +391,9 @@ export function WorkloadPage() {
                                 Giảm trừ (R)
                             </span>
                             <span>— Định mức cơ sở (B)</span>
+                            {summary.weeklyCaps.length > 1 ? (
+                                <span>Trần tuần: {weeklyCapDisplay}</span>
+                            ) : null}
                         </div>
                         <div className="stacked-scroll">
                             <div className="stacked-chart">
@@ -414,7 +417,8 @@ export function WorkloadPage() {
                                             allItems.length,
                                     }}
                                 >
-                                    {summary.weeklyCaps[0] ? (
+                                    {summary.weeklyCaps.length === 1 &&
+                                    summary.weeklyCaps[0] ? (
                                         <div
                                             className="chart-cap"
                                             style={{
@@ -571,17 +575,49 @@ export function WorkloadPage() {
                         <thead>
                             <tr>
                                 <th>GIÁO VIÊN</th>
-                                <th title="Tải cố định (F)">F</th>
-                                <th title="Số tiết phân công trong đợt (A)">
+                                <th
+                                    title="Tải cố định (F)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
+                                    F
+                                </th>
+                                <th
+                                    title="Số tiết phân công trong đợt (A)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
                                     A
                                 </th>
-                                <th title="Công tác quy đổi (C)">C</th>
-                                <th title="Giảm trừ định mức (R)">R</th>
+                                <th
+                                    title="Công tác quy đổi (C)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
+                                    C
+                                </th>
+                                <th
+                                    title="Giảm trừ định mức (R)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
+                                    R
+                                </th>
                                 <th
                                     title="Tổng tải công tác T = F + A + C + R"
                                     style={{
                                         background: 'var(--soft)',
                                         fontWeight: 700,
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
                                     }}
                                 >
                                     T
@@ -591,14 +627,28 @@ export function WorkloadPage() {
                                     style={{
                                         background: 'var(--soft)',
                                         fontWeight: 700,
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
                                     }}
                                 >
                                     B
                                 </th>
-                                <th title="Tải giảng dạy trực tiếp W = F + A + C">
+                                <th
+                                    title="Tải giảng dạy trực tiếp W = F + A + C"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
                                     W
                                 </th>
-                                <th title="Định mức giảng dạy sau giảm trừ Q = max(0, B − R)">
+                                <th
+                                    title="Định mức giảng dạy sau giảm trừ Q = max(0, B − R)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
                                     Q
                                 </th>
                                 <th
@@ -606,14 +656,28 @@ export function WorkloadPage() {
                                     style={{
                                         background: 'var(--soft)',
                                         fontWeight: 700,
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
                                     }}
                                 >
                                     T − B
                                 </th>
-                                <th title="Chênh lệch tiết phân công so với Q (A − Q)">
+                                <th
+                                    title="Chênh lệch tiết phân công so với Q (A − Q)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
                                     A − Q
                                 </th>
-                                <th title="Chênh lệch tải trực tiếp so với Q (W − Q)">
+                                <th
+                                    title="Chênh lệch tải trực tiếp so với Q (W − Q)"
+                                    style={{
+                                        textAlign: 'right',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}
+                                >
                                     W − Q
                                 </th>
                                 <th>TẢI NĂM</th>
@@ -657,13 +721,48 @@ export function WorkloadPage() {
                                                 <span>{row.teacher_name}</span>
                                             </button>
                                         </td>
-                                        <td>{formatLoadNumber(row.f)}</td>
-                                        <td>{formatLoadNumber(row.a)}</td>
-                                        <td>{formatLoadNumber(row.c)}</td>
-                                        <td>{formatLoadNumber(row.r)}</td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.f)}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.a)}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.c)}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.r)}
+                                        </td>
                                         <td
                                             style={{
                                                 background: 'var(--soft)',
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
                                             }}
                                         >
                                             <strong>
@@ -674,15 +773,37 @@ export function WorkloadPage() {
                                             style={{
                                                 background: 'var(--soft)',
                                                 fontWeight: 600,
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
                                             }}
                                         >
                                             {formatLoadNumber(row.b)}
                                         </td>
-                                        <td>{formatLoadNumber(row.w)}</td>
-                                        <td>{formatLoadNumber(row.q)}</td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.w)}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(row.q)}
+                                        </td>
                                         <td
                                             style={{
                                                 background: 'var(--soft)',
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
                                             }}
                                         >
                                             <span
@@ -700,8 +821,24 @@ export function WorkloadPage() {
                                                 {formatLoadNumber(row.delta_t)}
                                             </span>
                                         </td>
-                                        <td>{formatLoadNumber(aMinusQ)}</td>
-                                        <td>{formatLoadNumber(wMinusQ)}</td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(aMinusQ)}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                fontVariantNumeric:
+                                                    'tabular-nums',
+                                            }}
+                                        >
+                                            {formatLoadNumber(wMinusQ)}
+                                        </td>
                                         <td>
                                             {annual.current !== null &&
                                             annual.limit !== null ? (
@@ -1000,7 +1137,15 @@ export function WorkloadPage() {
                                         <tr>
                                             <th>LỚP</th>
                                             <th>MÔN / THÀNH PHẦN</th>
-                                            <th>TIẾT</th>
+                                            <th
+                                                style={{
+                                                    textAlign: 'right',
+                                                    fontVariantNumeric:
+                                                        'tabular-nums',
+                                                }}
+                                            >
+                                                TIẾT
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1021,7 +1166,13 @@ export function WorkloadPage() {
                                                         }
                                                     </small>
                                                 </td>
-                                                <td>
+                                                <td
+                                                    style={{
+                                                        textAlign: 'right',
+                                                        fontVariantNumeric:
+                                                            'tabular-nums',
+                                                    }}
+                                                >
                                                     {formatPeriods(
                                                         row.periods_per_week,
                                                     )}

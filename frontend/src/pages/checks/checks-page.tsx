@@ -152,6 +152,9 @@ export function ChecksPage() {
         validationQuery.isError &&
         validationQuery.error instanceof ApiError &&
         validationQuery.error.status === 404;
+    const validationStale = Boolean(
+        report && plan && (!report.fresh || !plan.snapshot_fresh),
+    );
     const findings = report?.results ?? [];
     const passFindings = findings.filter(
         (item) => item.result_status === 'PASS',
@@ -233,7 +236,7 @@ export function ChecksPage() {
                                 <button
                                     type="button"
                                     className={
-                                        validationNotFound
+                                        validationNotFound || validationStale
                                             ? 'btn'
                                             : 'btn primary'
                                     }
@@ -593,6 +596,7 @@ export function ChecksPage() {
                                             ))}
                                         </div>
                                         <span className="mvp-code">
+                                            Mốc dữ liệu nguồn:{' '}
                                             {report.source_revision_token}
                                         </span>
                                     </div>
@@ -619,19 +623,15 @@ export function ChecksPage() {
                                                             </span>
                                                         </div>
                                                         <div>
-                                                            <h3>
-                                                                {validationRuleLabel(
-                                                                    item.br_code,
-                                                                )}
-                                                            </h3>
-                                                            <span
-                                                                className="mvp-code"
+                                                            <h3
                                                                 title={
                                                                     item.br_code
                                                                 }
                                                             >
-                                                                {item.br_code}
-                                                            </span>
+                                                                {validationRuleLabel(
+                                                                    item.br_code,
+                                                                )}
+                                                            </h3>
                                                             <p>
                                                                 {item.message}
                                                             </p>
@@ -684,9 +684,10 @@ export function ChecksPage() {
                                 </p>
                             </div>
                             {readiness ? (
-                                <code className="mvp-code">
+                                <span className="mvp-code">
+                                    Mốc dữ liệu nguồn:{' '}
                                     {readiness.source_revision_token}
-                                </code>
+                                </span>
                             ) : null}
                         </div>
                         <div className="panel-body">
@@ -981,7 +982,7 @@ export function ChecksPage() {
                                 <div
                                     className="mvp-tabs"
                                     role="tablist"
-                                    aria-label="Lọc mức độ issue"
+                                    aria-label="Lọc mức độ cảnh báo"
                                 >
                                     {(
                                         [
@@ -1034,7 +1035,7 @@ export function ChecksPage() {
                                 ) : (
                                     <RoleStateCard
                                         kind="empty"
-                                        title="Không có issue nào ở nhóm mức độ đang chọn"
+                                        title="Không có vấn đề nào ở nhóm mức độ đang chọn"
                                         detail="Chọn tab Tất cả để xem toàn bộ báo cáo kiểm tra của đợt."
                                     />
                                 )}

@@ -311,7 +311,7 @@ export function StatisticsPage() {
     const missingDemandCount = roundRequired.filter((r) => !r.demand_id).length;
 
     return (
-        <div>
+        <div className="fe05-page">
             <div className="page-control-row">
                 <RolePageHeader
                     roundLabel={activeRound.round_code}

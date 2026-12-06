@@ -584,9 +584,9 @@ export function FeedbackPage() {
                                         </button>
                                     </div>
                                 ) : null}
-                                <p className="mvp-code">
-                                    Nguồn: {item.source_id} / r
-                                    {item.source_revision}
+                                <p className="muted" style={{ fontSize: 12 }}>
+                                    Phiên bản nguồn V{item.version_no ?? 1} ·
+                                    Lần lưu {item.source_revision}
                                 </p>
                             </article>
                         );
@@ -610,10 +610,19 @@ export function FeedbackPage() {
             >
                 <div className="mvp-form">
                     <label className="field full">
-                        Hạn phản hồi
+                        <span>
+                            Hạn phản hồi
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             name="feedback_due"
                             type="datetime-local"
+                            required
                             value={dueInput}
                             onChange={(e) => setDueInput(e.target.value)}
                         />
@@ -676,9 +685,18 @@ export function FeedbackPage() {
             >
                 <div className="mvp-form">
                     <label className="field full">
-                        Lý do đóng đợt
+                        <span>
+                            Lý do đóng đợt
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <textarea
                             name="close_reason"
+                            required
                             value={closeReason}
                             onChange={(e) => setCloseReason(e.target.value)}
                         />

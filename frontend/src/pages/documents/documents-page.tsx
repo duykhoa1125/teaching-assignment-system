@@ -249,8 +249,8 @@ export function DocumentsPage() {
                                     <ActorIdentity actor={doc.by} />
                                 </div>
                                 <p>
-                                    {formatPeriods(doc.bytes / 1024)} KB ·{' '}
-                                    {doc.validation_id}
+                                    {formatPeriods(doc.bytes / 1024)} KB · Đã
+                                    kiểm tra đạt chuẩn
                                 </p>
                                 <div className="document-hash-row">
                                     <span className="mvp-code">

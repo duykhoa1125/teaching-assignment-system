@@ -23,7 +23,7 @@ import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
-import { Dialog } from '@/shared/ui/dialog';
+import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
@@ -39,6 +39,8 @@ export function HistoryPage() {
     const restoreMutation = useRestoreSnapshotMutation();
 
     const [selectedSnapshot, setSelectedSnapshot] =
+        useState<PlanSnapshot | null>(null);
+    const [confirmRestoreSnapshot, setConfirmRestoreSnapshot] =
         useState<PlanSnapshot | null>(null);
 
     if (!canViewHistory) {
@@ -132,10 +134,11 @@ export function HistoryPage() {
                 snapshotId: snapshot.id,
                 actorName,
             });
+            setConfirmRestoreSnapshot(null);
             setSelectedSnapshot(null);
             toast({
-                title: `Đã khôi phục thành DRAFT V${next.version_no}`,
-                description: `Nguồn từ ${snapshot.id}.`,
+                title: `Đã khôi phục thành bản nháp V${next.version_no}`,
+                description: `Khôi phục từ ${snapshot.title}.`,
                 tone: 'success',
             });
             void navigate('/assignment');
@@ -363,7 +366,7 @@ export function HistoryPage() {
                                     className="btn primary"
                                     disabled={restoreMutation.isPending}
                                     onClick={() =>
-                                        void handleRestoreSnapshot(
+                                        setConfirmRestoreSnapshot(
                                             selectedSnapshot,
                                         )
                                     }
@@ -377,6 +380,29 @@ export function HistoryPage() {
                     </>
                 ) : null}
             </Dialog>
+
+            <ConfirmDialog
+                variant="prototype"
+                open={confirmRestoreSnapshot !== null}
+                onOpenChange={(open) => {
+                    if (!open && !restoreMutation.isPending) {
+                        setConfirmRestoreSnapshot(null);
+                    }
+                }}
+                title="Xác nhận khôi phục bản chụp"
+                description={
+                    confirmRestoreSnapshot
+                        ? `Hệ thống sẽ tạo một phiên bản nháp mới từ "${confirmRestoreSnapshot.title}" để bạn tiếp tục chỉnh sửa. Bản chụp lịch sử hiện tại vẫn được giữ nguyên.`
+                        : undefined
+                }
+                confirmLabel="Khôi phục bản nháp"
+                busy={restoreMutation.isPending}
+                onConfirm={() => {
+                    if (confirmRestoreSnapshot) {
+                        void handleRestoreSnapshot(confirmRestoreSnapshot);
+                    }
+                }}
+            />
         </div>
     );
 }

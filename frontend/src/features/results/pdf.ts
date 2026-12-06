@@ -192,7 +192,7 @@ export async function renderSnapshotPdfBytes(
                 `${row.class_name} · ${row.subject_name} · ${DEMAND_TYPE_LABELS[row.demand_type] ?? row.demand_type} · ${formatPeriods(row.periods_per_week)} tiết/tuần`,
             ),
             line(
-                `${row.teacher_name ?? 'CHƯA GÁN'} · ${row.valid_from} → ${row.valid_to}${row.locked ? ' · Đã khóa' : ''}`,
+                `${row.teacher_name ?? 'CHƯA GÁN'} · ${formatDateRange(row.valid_from, row.valid_to, '—')}${row.locked ? ' · Đã khóa' : ''}`,
                 18,
                 '#696D61',
             ),
@@ -200,7 +200,7 @@ export async function renderSnapshotPdfBytes(
     }
     addBlock([
         line(
-            `Bộ quy tắc: ${snapshot.rule_version} · Input: ${snapshot.token}`,
+            `Bộ quy tắc: ${snapshot.rule_version} · Mã nguồn: ${snapshot.token}`,
             18,
         ),
         line(

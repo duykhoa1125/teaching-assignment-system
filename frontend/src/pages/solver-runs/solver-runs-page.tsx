@@ -58,6 +58,89 @@ function readSolverErrorMessage(error: unknown): string {
     return 'Yêu cầu tới bộ giải đề xuất thất bại.';
 }
 
+const PRESERVE_POLICY_LABELS: Record<string, string> = {
+    PENALIZE_CHANGES: 'Ưu tiên giữ phân công hiện tại',
+    KEEP_LOCKED: 'Chỉ giữ dòng đã khóa',
+};
+
+const SOLVER_REASON_LABELS: Record<string, string> = {
+    MANUAL_UNASSIGNED: 'Gỡ phân công thủ công',
+    NOT_ASSIGNED: 'Chưa phân công',
+    NO_ELIGIBLE_TEACHER_WITH_CAP:
+        'Chưa có giáo viên đủ điều kiện và còn hạn mức',
+    INELIGIBLE_AFTER_REFRESH: 'Không còn đủ điều kiện sau làm mới nguồn',
+};
+
+const ADVANCED_CONFIG_LABELS: Record<string, string> = {
+    optimization_config_id: 'Cấu hình tối ưu',
+    rule_set_version_id: 'Bộ quy tắc',
+    time_limit_seconds: 'Giới hạn thời gian',
+    preserve_policy: 'Chính sách giữ phân công',
+    demo_only: 'Chế độ mô phỏng',
+    stage_seconds: 'Ngân sách từng giai đoạn',
+    grade_weights: 'Trọng số khối lớp',
+};
+
+function solverStatusTone(
+    code: string | null | undefined,
+): 'PASS' | 'PARTIAL' | 'VIOLATION' | 'INSUFFICIENT_DATA' {
+    const normalized = (code ?? '').toUpperCase();
+    if (
+        normalized === 'OPTIMAL' ||
+        normalized === 'FEASIBLE' ||
+        normalized === 'PASS' ||
+        normalized === 'SUCCEEDED' ||
+        normalized === 'COMPLETED'
+    ) {
+        return 'PASS';
+    }
+    if (normalized === 'INSUFFICIENT_DATA') return 'INSUFFICIENT_DATA';
+    if (
+        normalized === 'INFEASIBLE' ||
+        normalized === 'VIOLATION' ||
+        normalized === 'FAILED' ||
+        normalized === 'ERROR' ||
+        normalized === 'SOLVER_INTERNAL_ERROR'
+    ) {
+        return 'VIOLATION';
+    }
+    return 'PARTIAL';
+}
+
+function formatAdvancedConfigValue(key: string, value: unknown): string {
+    if (value === null || value === undefined) return 'Không có';
+    if (typeof value === 'boolean') return value ? 'Có' : 'Không';
+    if (key === 'time_limit_seconds' && typeof value === 'number') {
+        return `${value} giây`;
+    }
+    if (key === 'preserve_policy' && typeof value === 'string') {
+        return PRESERVE_POLICY_LABELS[value] ?? value;
+    }
+    if (key === 'stage_seconds' && typeof value === 'object') {
+        return Object.entries(value as Record<string, unknown>)
+            .map(([stage, sec]) => {
+                const label = SOLVER_STAGE_META[stage]?.shortLabel ?? stage;
+                return `${label}: ${String(sec)}s`;
+            })
+            .join(' · ');
+    }
+    if (key === 'grade_weights' && typeof value === 'object') {
+        return Object.entries(value as Record<string, unknown>)
+            .map(([grade, weight]) =>
+                grade === 'other'
+                    ? `Khối khác: ${String(weight)}`
+                    : `Khối ${grade}: ${String(weight)}`,
+            )
+            .join(' · ');
+    }
+    if (typeof value === 'object') {
+        return Object.entries(value as Record<string, unknown>)
+            .map(([k, v]) => `${k}: ${String(v)}`)
+            .join(' · ');
+    }
+    return String(value);
+}
+
 export function SolverRunsPage() {
     const client = useQueryClient();
     const toast = useToast();
@@ -134,7 +217,7 @@ export function SolverRunsPage() {
             });
         } else if (outcome.badge === 'STALE') {
             toast({
-                title: 'Đề xuất không được áp dụng (STALE)',
+                title: 'Đề xuất không được áp dụng (dữ liệu đã cũ)',
                 description: 'Bản nháp hoặc nguồn đã thay đổi trong lúc chạy.',
                 tone: 'error',
             });
@@ -399,7 +482,7 @@ export function SolverRunsPage() {
                         <Select
                             id="solver-round-select"
                             name="round_id"
-                            aria-label="Chọn đợt phân công chạy solver"
+                            aria-label="Chọn đợt phân công chạy bộ giải"
                             value={activeRound.id}
                             onChange={(e) => {
                                 setRunIdParam(null);
@@ -663,7 +746,12 @@ export function SolverRunsPage() {
                                         {activeInterpretation.badge}
                                     </span>
                                     {currentRun.summary?.cp_sat_status ? (
-                                        <span className="mvp-status">
+                                        <span
+                                            className={`mvp-status ${solverStatusTone(
+                                                currentRun.summary
+                                                    .cp_sat_status,
+                                            )}`}
+                                        >
                                             {currentRun.summary.demo_only &&
                                             !currentRun.summary.coverage
                                                 ?.optimality_proven &&
@@ -764,8 +852,13 @@ export function SolverRunsPage() {
                                     </div>
                                     <div className="results-config-item">
                                         <small>Tình trạng kết thúc</small>
-                                        <strong
-                                            className={`solver-status-label ${currentRun.summary?.termination_reason === 'MOCK_HEURISTIC_COMPLETE' ? 'solver-status-warning' : ''}`}
+                                        <span
+                                            className={`mvp-status ${solverStatusTone(
+                                                currentRun.summary
+                                                    ?.termination_reason ??
+                                                    currentRun.failure_code ??
+                                                    currentRun.status,
+                                            )}`}
                                         >
                                             {(currentRun.summary
                                                 ?.termination_reason ??
@@ -778,12 +871,22 @@ export function SolverRunsPage() {
                                                 : formatSolverBadge(
                                                       currentRun.status,
                                                   )}
-                                        </strong>
+                                        </span>
                                     </div>
                                     <div className="results-config-item">
                                         <small>Hậu kiểm sau áp dụng</small>
-                                        <strong
-                                            className={`solver-status-label ${currentRun.summary?.post_validation_status === 'VIOLATION' ? 'solver-status-danger' : currentRun.summary?.post_validation_status === 'INSUFFICIENT_DATA' ? 'solver-status-warning' : ''}`}
+                                        <span
+                                            className={`mvp-status ${
+                                                currentRun.summary
+                                                    ?.post_validation_status
+                                                    ? solverStatusTone(
+                                                          currentRun.summary
+                                                              .post_validation_status,
+                                                      )
+                                                    : activeInterpretation.applied
+                                                      ? 'PASS'
+                                                      : 'PARTIAL'
+                                            }`}
                                         >
                                             {currentRun.summary
                                                 ?.post_validation_status
@@ -798,7 +901,7 @@ export function SolverRunsPage() {
                                                 : activeInterpretation.applied
                                                   ? 'Đã đồng bộ'
                                                   : 'Chưa áp dụng'}
-                                        </strong>
+                                        </span>
                                     </div>
                                 </div>
                             )}
@@ -842,7 +945,7 @@ export function SolverRunsPage() {
                                             activeRound?.id,
                                             contextId,
                                         )}
-                                        className="btn primary small"
+                                        className="btn small"
                                     >
                                         <Icon name="matrix" />
                                         Xem bảng phân công đã lưu
@@ -1034,17 +1137,30 @@ export function SolverRunsPage() {
                 </div>
                 <details className="solver-config-advanced">
                     <summary>Xem cấu hình nâng cao</summary>
-                    <pre className="mvp-json">
-                        {JSON.stringify(
-                            {
-                                optimization_config_id: selectedConfigId,
-                                rule_set_version_id: selectedRuleId,
-                                ...(config ?? {}),
-                            },
-                            null,
-                            2,
-                        )}
-                    </pre>
+                    <div
+                        className="detail-grid"
+                        style={{ marginTop: 12, marginBottom: 0 }}
+                    >
+                        {Object.entries({
+                            optimization_config_id:
+                                configOptions.find(
+                                    (opt) => opt.id === selectedConfigId,
+                                )?.name ?? selectedConfigId,
+                            rule_set_version_id:
+                                ruleOptions.find(
+                                    (opt) => opt.id === selectedRuleId,
+                                )?.name ?? selectedRuleId,
+                            ...(config ?? {}),
+                        }).map(([key, val]) => (
+                            <div key={key}>
+                                <small>
+                                    {ADVANCED_CONFIG_LABELS[key] ??
+                                        key.replace(/_/g, ' ')}
+                                </small>
+                                <b>{formatAdvancedConfigValue(key, val)}</b>
+                            </div>
+                        ))}
+                    </div>
                 </details>
                 <div className="modal-footer">
                     <button
@@ -1079,8 +1195,8 @@ export function SolverRunsPage() {
                     <>
                         <div className="mvp-page-meta" style={{ marginTop: 0 }}>
                             <span>
-                                Revision gốc: r{inspectedRun.base_revision} ·
-                                Hash:{' '}
+                                Phiên bản gốc: lần lưu{' '}
+                                {inspectedRun.base_revision} · Mã đối chiếu:{' '}
                                 <code className="mvp-code">
                                     {inspectedRun.input_hash ?? '—'}
                                 </code>
@@ -1177,10 +1293,21 @@ export function SolverRunsPage() {
                                                             'Chưa gán'}
                                                     </td>
                                                     <td>
-                                                        <span className="mvp-reason">
-                                                            {item.reason_text ??
+                                                        <span
+                                                            className="mvp-reason"
+                                                            title={
                                                                 item.reason_code ??
-                                                                '—'}
+                                                                undefined
+                                                            }
+                                                        >
+                                                            {item.reason_text ??
+                                                                (item.reason_code
+                                                                    ? (SOLVER_REASON_LABELS[
+                                                                          item
+                                                                              .reason_code
+                                                                      ] ??
+                                                                      'Mã kiểm tra')
+                                                                    : '—')}
                                                         </span>
                                                     </td>
                                                 </tr>

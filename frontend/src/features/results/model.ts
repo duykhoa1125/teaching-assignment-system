@@ -1,4 +1,5 @@
-import { formatDateTime } from '../../shared/ui/format.ts';
+import { DEMAND_TYPE_LABELS } from '../preparation/model.ts';
+import { formatDate, formatDateTime } from '../../shared/ui/format.ts';
 import type {
     AssignmentRow,
     SolverRunDto,
@@ -486,7 +487,7 @@ export function buildWorkloadCsv(
             cap.limit ?? '',
             annual.current !== null && annual.limit !== null
                 ? `${annual.current}/${annual.limit}`
-                : 'INSUFFICIENT_DATA',
+                : 'Chưa đủ dữ liệu',
         ];
     });
     return (
@@ -500,6 +501,14 @@ export function buildWorkloadCsv(
             .join('\r\n')
     );
 }
+
+const UNASSIGNED_REASON_LABELS: Record<string, string> = {
+    MANUAL_UNASSIGNED: 'Gỡ phân công thủ công',
+    NOT_ASSIGNED: 'Chưa phân công',
+    NO_ELIGIBLE_TEACHER_WITH_CAP:
+        'Chưa có giáo viên đủ điều kiện và còn hạn mức',
+    INELIGIBLE_AFTER_REFRESH: 'Không còn đủ điều kiện sau làm mới nguồn',
+};
 
 export function buildAssignmentStatisticsCsv(rows: AssignmentRow[]): string {
     const headers = [
@@ -516,13 +525,17 @@ export function buildAssignmentStatisticsCsv(rows: AssignmentRow[]): string {
     const body = rows.map((row) => [
         row.class_name,
         row.subject_name,
-        row.demand_type,
+        DEMAND_TYPE_LABELS[row.demand_type] ?? row.demand_type,
         row.periods_per_week,
-        row.valid_from,
-        row.valid_to,
+        formatDate(row.valid_from),
+        formatDate(row.valid_to),
         row.teacher_name ?? 'Chưa phân công',
         row.locked ? 'Đã khóa' : 'Mở',
-        row.unassigned_reason_text ?? row.unassigned_reason_code ?? '',
+        row.unassigned_reason_text ??
+            (row.unassigned_reason_code
+                ? (UNASSIGNED_REASON_LABELS[row.unassigned_reason_code] ??
+                  'Chưa thể phân công')
+                : ''),
     ]);
     return (
         '\uFEFF' +
