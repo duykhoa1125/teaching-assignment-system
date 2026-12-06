@@ -1,4 +1,3 @@
-import { Select } from '@/shared/ui/select';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/shared/ui/icon';
@@ -124,30 +123,9 @@ export function AssignmentMatrix({
     const highlighted = focus ? Number(focus) : hover;
     return (
         <>
-            <div className="matrix-controls">
-                <div className="matrix-focus-label">
-                    <label htmlFor="matrix-teacher-focus">
-                        Theo dõi giáo viên
-                    </label>
-                    <Select
-                        id="matrix-teacher-focus"
-                        value={focus}
-                        onChange={(event) => setFocus(event.target.value)}
-                    >
-                        <option value="">Toàn bộ đội ngũ</option>
-                        {teachers.map((teacher) => (
-                            <option key={teacher.id} value={teacher.id}>
-                                {teacher.full_name} ·{' '}
-                                {loads.find(
-                                    (item) => item.teacher_id === teacher.id,
-                                )?.t ?? '—'}{' '}
-                                tiết
-                            </option>
-                        ))}
-                    </Select>
-                </div>
-                <div className="matrix-focus-summary" aria-live="polite">
-                    {person ? (
+            {person ? (
+                <div className="matrix-controls">
+                    <div className="matrix-focus-summary" aria-live="polite">
                         <div className="matrix-focus-person">
                             <PortraitAvatar
                                 portraitKey={person.portrait_key}
@@ -179,17 +157,9 @@ export function AssignmentMatrix({
                                 <Icon name="close" />
                             </button>
                         </div>
-                    ) : (
-                        <div className="matrix-instruction">
-                            <Icon name="panel" />
-                            <span>
-                                Chọn giáo viên để theo dõi các lớp đang phụ
-                                trách.
-                            </span>
-                        </div>
-                    )}
+                    </div>
                 </div>
-            </div>
+            ) : null}
             <div
                 className="matrix-viewport"
                 tabIndex={0}
@@ -298,7 +268,14 @@ export function AssignmentMatrix({
                                                                 '+ Chọn giáo viên'}
                                                         </span>
                                                         <span className="matrix-meta">
-                                                            <span>
+                                                            <span
+                                                                title={
+                                                                    DEMAND_TYPE_LABELS[
+                                                                        row
+                                                                            .demand_type
+                                                                    ]
+                                                                }
+                                                            >
                                                                 {
                                                                     {
                                                                         STANDARD:
@@ -414,9 +391,7 @@ export function AssignmentTable({
                         <th>TIẾT / TUẦN</th>
                         <th>GIÁO VIÊN PHỤ TRÁCH</th>
                         <th>TRẠNG THÁI</th>
-                        <th>
-                            <span className="sr-only">Thao tác</span>
-                        </th>
+                        <th style={{ textAlign: 'right' }}>THAO TÁC</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -485,8 +460,14 @@ export function AssignmentTable({
                                     )}
                                 </span>
                             </td>
-                            <td>
-                                <div className="flex" style={{ gap: 3 }}>
+                            <td style={{ textAlign: 'right' }}>
+                                <div
+                                    className="flex"
+                                    style={{
+                                        gap: 3,
+                                        justifyContent: 'flex-end',
+                                    }}
+                                >
                                     <button
                                         type="button"
                                         className={`icon-btn${row.locked ? ' locked-icon' : ''}`}

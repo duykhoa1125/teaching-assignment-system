@@ -44,7 +44,7 @@ test('layout preview exposes context summaries through HTTP without mutating tea
         assert.ok(context.assigned >= 0 && context.assigned <= context.total);
         assert.ok(context.feedback >= 0);
     }
-    assert.equal(preview.account.email, 'quanly@tass.demo');
+    assert.equal(preview.account.email, 'minhkhoa@thpt-anhoa.edu.vn');
     assert.equal(
         Math.round(
             (preview.contexts[0].assigned / preview.contexts[0].total) * 100,

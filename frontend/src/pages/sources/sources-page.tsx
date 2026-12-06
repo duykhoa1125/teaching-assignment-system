@@ -1,6 +1,7 @@
 import { Select } from '@/shared/ui/select';
 import '@/pages/results/results.css';
 import { useState } from 'react';
+import { useLocation } from 'react-router';
 import {
     ALIAS_KIND_LABELS,
     validateAliasDraft,
@@ -25,11 +26,15 @@ import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
 
 export function SourcesPage() {
+    const { pathname } = useLocation();
+    const pageTitleLabel =
+        pathname === '/admin/sources' ? 'Nguồn & bí danh' : 'Nguồn & đối soát';
     const toast = useToast();
     const { account } = useSession();
     const canManageSources = APP_CAPABILITIES.sourcesManagement;
@@ -62,7 +67,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <Stage2Placeholder
@@ -78,7 +83,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <section className="panel">
@@ -96,7 +101,7 @@ export function SourcesPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Mỗi dữ liệu, một đường về nguồn."
+                    title={pageTitleLabel}
                     description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 />
                 <section className="panel">
@@ -214,7 +219,7 @@ export function SourcesPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Mỗi dữ liệu, một đường về nguồn."
+                title={pageTitleLabel}
                 description="Đối soát bằng chứng và bí danh; không phải import Excel tự động."
                 actions={
                     <div className="mvp-actions">
@@ -241,63 +246,92 @@ export function SourcesPage() {
                 <div className="panel-head">
                     <h2>Nguồn và bằng chứng</h2>
                 </div>
-                <div className="table-scroll">
-                    <table className="data-table mvp-table">
-                        <thead>
-                            <tr>
-                                <th>TỆP / NGUỒN</th>
-                                <th>SHEET / Ô</th>
-                                <th>GIÁ TRỊ GỐC → CHUẨN</th>
-                                <th>XÁC NHẬN</th>
-                                <th aria-label="Thao tác" />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {sources.map((item) => (
-                                <tr key={item.id}>
-                                    <td>{item.file}</td>
-                                    <td>
-                                        {item.sheet}
-                                        <small>{item.cell}</small>
-                                    </td>
-                                    <td>
-                                        <span className="mvp-source-cell">
-                                            {item.raw}
-                                            <small>→ {item.canonical}</small>
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span
-                                            className={`mvp-status ${item.status === 'CONFIRMED' ? 'PASS' : 'INSUFFICIENT_DATA'}`}
-                                        >
-                                            {item.status === 'CONFIRMED'
-                                                ? 'Đã đối soát'
-                                                : 'Chưa xác nhận'}
-                                        </span>
-                                        {item.confirmed_by ? (
-                                            <div className="identity-subline">
-                                                <ActorIdentity
-                                                    actor={item.confirmed_by}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </td>
-                                    <td>
-                                        <button
-                                            type="button"
-                                            className="btn small"
-                                            onClick={() =>
-                                                setDetailSource(item)
-                                            }
-                                        >
-                                            Bằng chứng
-                                        </button>
-                                    </td>
+                {sources.length > 0 ? (
+                    <div className="table-scroll">
+                        <table className="data-table mvp-table">
+                            <thead>
+                                <tr>
+                                    <th>TỆP / NGUỒN</th>
+                                    <th>TRANG TÍNH / Ô</th>
+                                    <th>GIÁ TRỊ GỐC → CHUẨN</th>
+                                    <th>XÁC NHẬN</th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        THAO TÁC
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {sources.map((item) => (
+                                    <tr key={item.id}>
+                                        <td>{item.file}</td>
+                                        <td>
+                                            {item.sheet}
+                                            <small>{item.cell}</small>
+                                        </td>
+                                        <td>
+                                            <span className="mvp-source-cell">
+                                                {item.raw}
+                                                <small>
+                                                    → {item.canonical}
+                                                </small>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                className={`mvp-status ${item.status === 'CONFIRMED' ? 'PASS' : 'INSUFFICIENT_DATA'}`}
+                                            >
+                                                {item.status === 'CONFIRMED'
+                                                    ? 'Đã đối soát'
+                                                    : 'Chưa xác nhận'}
+                                            </span>
+                                            {item.confirmed_by ? (
+                                                <div className="identity-subline">
+                                                    <ActorIdentity
+                                                        actor={
+                                                            item.confirmed_by
+                                                        }
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <button
+                                                type="button"
+                                                className="btn small"
+                                                onClick={() =>
+                                                    setDetailSource(item)
+                                                }
+                                            >
+                                                Bằng chứng
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <EmptyState
+                        embedded
+                        illustration="documents"
+                        title="Chưa có nguồn và bằng chứng nào"
+                        action={
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => openSourceEditor()}
+                            >
+                                <Icon name="plus" />
+                                Thêm nguồn
+                            </button>
+                        }
+                    >
+                        <p>
+                            Ghi nhận tệp, trang tính, ô dữ liệu và giá trị đối
+                            soát để lưu vết nguồn nhập liệu.
+                        </p>
+                    </EmptyState>
+                )}
             </section>
 
             <section className="panel section-gap">
@@ -311,7 +345,7 @@ export function SourcesPage() {
                                 <tr>
                                     <th>LOẠI</th>
                                     <th>GIÁ TRỊ GỐC</th>
-                                    <th>ID / GIÁ TRỊ CHUẨN</th>
+                                    <th>MÃ / GIÁ TRỊ CHUẨN</th>
                                     <th>NGUỒN</th>
                                 </tr>
                             </thead>
@@ -328,15 +362,35 @@ export function SourcesPage() {
                         </table>
                     </div>
                 ) : (
-                    <div className="mvp-empty">Chưa có ánh xạ bí danh nào.</div>
+                    <EmptyState
+                        embedded
+                        illustration="documents"
+                        title="Chưa có ánh xạ bí danh nào"
+                        action={
+                            <button
+                                type="button"
+                                className="btn"
+                                onClick={openAliasCreator}
+                            >
+                                <Icon name="plus" />
+                                Thêm bí danh
+                            </button>
+                        }
+                    >
+                        <p>
+                            Ánh xạ tên viết tắt hoặc tên cũ từ tệp nguồn sang mã
+                            chuẩn của trường, giáo viên, lớp học hoặc môn học.
+                        </p>
+                    </EmptyState>
                 )}
             </section>
 
             <div className="mvp-note">
                 <Icon name="shield" />
                 <span>
-                    Ghi lại file/sheet/ô và giá trị nguồn giúp truy vết. Bản
-                    demo không đọc hay tự gửi tệp của bạn lên dịch vụ bên ngoài.
+                    Ghi lại tệp/trang tính/ô và giá trị nguồn giúp truy vết. Hệ
+                    thống không đọc hay tự gửi tệp của bạn lên dịch vụ bên
+                    ngoài.
                 </span>
             </div>
 
@@ -353,7 +407,7 @@ export function SourcesPage() {
                     <>
                         <div className="detail-grid">
                             <div>
-                                <small>Sheet / vị trí</small>
+                                <small>Trang tính / vị trí</small>
                                 {detailSource.sheet} · {detailSource.cell}
                             </div>
                             <div>
@@ -408,21 +462,45 @@ export function SourcesPage() {
             >
                 <div className="mvp-form">
                     <label className="field">
-                        Tên file / tài liệu nguồn
+                        <span>
+                            Tên tệp / tài liệu nguồn
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={fileInput}
                             onChange={(e) => setFileInput(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Sheet / mục
+                        <span>
+                            Trang tính / mục
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={sheetInput}
                             onChange={(e) => setSheetInput(e.target.value)}
                         />
                     </label>
                     <label className="field">
-                        Ô / trang / dòng
+                        <span>
+                            Ô / trang / dòng
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={cellInput}
                             onChange={(e) => setCellInput(e.target.value)}
@@ -443,28 +521,52 @@ export function SourcesPage() {
                         </Select>
                     </label>
                     <label className="field full">
-                        Giá trị gốc
+                        <span>
+                            Giá trị gốc
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <textarea
                             value={rawInput}
                             onChange={(e) => setRawInput(e.target.value)}
                         />
                     </label>
                     <label className="field full">
-                        Ánh xạ ID / giá trị chuẩn
+                        <span>
+                            Giá trị chuẩn ánh xạ
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <textarea
                             value={canonicalInput}
                             onChange={(e) => setCanonicalInput(e.target.value)}
                         />
                     </label>
                     <label className="field full">
-                        Bằng chứng / ghi chú
+                        <span>
+                            Bằng chứng / ghi chú
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <textarea
                             value={evidenceInput}
                             onChange={(e) => setEvidenceInput(e.target.value)}
                         />
                     </label>
                     {sourceError ? (
-                        <div className="mvp-error" role="alert">
+                        <div className="mvp-error full" role="alert">
                             {sourceError}
                         </div>
                     ) : null}
@@ -499,7 +601,7 @@ export function SourcesPage() {
                 }}
                 busy={saveAliasMutation.isPending}
                 title="Ánh xạ một bí danh"
-                description="Không thay đổi ID chuẩn trong các snapshot đã lưu."
+                description="Không thay đổi mã chuẩn trong các bản chụp dữ liệu đã lưu."
             >
                 <div className="mvp-form">
                     <label className="field">
@@ -524,15 +626,31 @@ export function SourcesPage() {
                         </Select>
                     </label>
                     <label className="field">
-                        Bí danh trong nguồn
+                        <span>
+                            Bí danh trong nguồn
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={aliasValue}
                             onChange={(e) => setAliasValue(e.target.value)}
-                            placeholder="VD: Văn, Toan 10..."
+                            placeholder="VD: Văn, Toán 10..."
                         />
                     </label>
                     <label className="field full">
-                        Mã / tên chuẩn trong danh mục
+                        <span>
+                            Mã / tên chuẩn trong danh mục
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <Select
                             value={aliasCanonical}
                             onChange={(e) => setAliasCanonical(e.target.value)}
@@ -545,7 +663,15 @@ export function SourcesPage() {
                         </Select>
                     </label>
                     <label className="field full">
-                        Nguồn chứng cứ
+                        <span>
+                            Nguồn chứng cứ
+                            <span
+                                className="required-marker"
+                                aria-hidden="true"
+                            >
+                                *
+                            </span>
+                        </span>
                         <input
                             value={aliasSource}
                             onChange={(e) => setAliasSource(e.target.value)}
@@ -553,7 +679,7 @@ export function SourcesPage() {
                         />
                     </label>
                     {aliasError ? (
-                        <div className="mvp-error" role="alert">
+                        <div className="mvp-error full" role="alert">
                             {aliasError}
                         </div>
                     ) : null}

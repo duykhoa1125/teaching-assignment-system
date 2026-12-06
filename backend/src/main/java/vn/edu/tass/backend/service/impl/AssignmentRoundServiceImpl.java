@@ -3,9 +3,11 @@ package vn.edu.tass.backend.service.impl;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.EntityManager;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.tass.backend.entity.AssignmentRound;
+import vn.edu.tass.backend.exception.PlanOperationException;
 import vn.edu.tass.backend.mapper.AssignmentRoundMapper;
 import vn.edu.tass.backend.payload.dto.AssignmentRoundDto;
 import vn.edu.tass.backend.payload.request.AssignmentRoundRequest;
@@ -92,7 +94,14 @@ public class AssignmentRoundServiceImpl implements AssignmentRoundService {
     @Override
     @Transactional
     public void deleteAssignmentRound(long id) {
-        repository.delete(find(id));
+        AssignmentRound round = find(id);
+        if (!"DRAFT".equalsIgnoreCase(round.getStatus())) {
+            throw new PlanOperationException(
+                HttpStatus.CONFLICT,
+                "ROUND_NOT_DRAFT",
+                "Chỉ được xóa đợt phân công khi đang ở trạng thái Bản nháp.");
+        }
+        repository.delete(round);
         repository.flush();
     }
 

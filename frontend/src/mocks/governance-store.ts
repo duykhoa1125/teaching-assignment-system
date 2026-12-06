@@ -303,7 +303,18 @@ function seedAudit(): GovernanceAuditRecord[] {
     return [
         {
             id: 'gov-audit-0',
-            at: '2026-11-08T16:00:00Z',
+            at: '2026-11-09T08:15:00Z',
+            actor: 'Lê Hải An',
+            role: 'admin',
+            action: 'Cập nhật phạm vi khối 10–12',
+            object: 'quanly.anhoa',
+            result: 'SUCCESS',
+            before: { grade_count: 2 },
+            after: { grade_count: 3 },
+        },
+        {
+            id: 'gov-audit-1',
+            at: '2026-11-08T16:45:00Z',
             actor: 'Nguyễn Minh Khoa',
             role: 'manager',
             action: 'Khởi tạo bản nháp V02 · PC-01',
@@ -311,6 +322,28 @@ function seedAudit(): GovernanceAuditRecord[] {
             result: 'SUCCESS',
             before: { version_no: 1, phase: 'FEEDBACK_PROCESSING' },
             after: { version_no: 2, phase: 'DRAFT' },
+        },
+        {
+            id: 'gov-audit-2',
+            at: '2026-11-08T14:20:00Z',
+            actor: 'Lê Hải An',
+            role: 'admin',
+            action: 'Xác nhận bộ quy tắc định mức',
+            object: 'RULE_THPT_2026_V1',
+            result: 'SUCCESS',
+            before: { status: 'DRAFT' },
+            after: { status: 'ACTIVE', rules_count: 4 },
+        },
+        {
+            id: 'gov-audit-3',
+            at: '2026-11-08T09:30:00Z',
+            actor: 'Lê Hải An',
+            role: 'admin',
+            action: 'Ghi nhận nguồn đối soát học kỳ I',
+            object: 'source-legacy',
+            result: 'SUCCESS',
+            before: null,
+            after: { status: 'CONFIRMED' },
         },
     ];
 }
@@ -373,7 +406,13 @@ function ensureHydrated() {
         rulesState = parsed.rulesState;
         sourcesState = parsed.sourcesState;
         aliasesState = parsed.aliasesState;
-        auditState = parsed.auditState;
+        auditState =
+            Array.isArray(parsed.auditState) &&
+            parsed.auditState.length === 1 &&
+            parsed.auditState[0]?.id === 'gov-audit-0' &&
+            parsed.nextAuditSeq === 1
+                ? seedAudit()
+                : parsed.auditState;
     } catch {
         // Fallback to clean seed if storage corrupted
     }
@@ -1193,7 +1232,7 @@ export const governanceStore = {
             throw new MockError(
                 409,
                 'EXPORT_NOT_READY',
-                'Chỉ phát hành tài liệu chính thức khi phương án ở trạng thái Sẵn sàng xuất (READY_TO_EXPORT).',
+                'Chỉ phát hành tài liệu chính thức khi phương án ở trạng thái Sẵn sàng phát hành.',
             );
         }
         if (gov.feedback.some((item) => item.status === 'pending')) {
@@ -1492,5 +1531,39 @@ export const governanceStore = {
                     (!filters?.to || item.at.slice(0, 10) <= filters.to),
             ),
         );
+    },
+    openSampleRelease(contextId: string, teachers: Teacher[]) {
+        ensureHydrated();
+        assignmentStore.ensure(teachers);
+        const { cfg, gov } = requireContextConfig(contextId);
+        if (gov.phase === 'DRAFT') {
+            const due = new Date(Date.now() + 7 * 86400000)
+                .toISOString()
+                .slice(0, 16);
+            const before = { phase: gov.phase, due: gov.feedbackDueAt };
+            gov.phase = 'OPEN_FOR_FEEDBACK';
+            gov.feedbackDueAt = due;
+            assignmentStore.setRoundStatus(cfg.roundId, 'OPEN_FOR_FEEDBACK');
+            const snap = buildSnapshotFromPlan(
+                contextId,
+                'Mở lấy ý kiến (mẫu)',
+                'Nguyễn Minh Khoa',
+                'OPEN_FOR_FEEDBACK',
+            );
+            if (snap) gov.snapshots.push(snap);
+            recordAudit(
+                'Nguyễn Minh Khoa',
+                'manager',
+                'Mở lấy ý kiến (mẫu)',
+                cfg.roundCode,
+                before,
+                { phase: gov.phase, due, snapshot_id: snap?.id ?? null },
+            );
+            saveStorage();
+        }
+        return {
+            phase: gov.phase,
+            feedback_due_at: gov.feedbackDueAt,
+        };
     },
 };

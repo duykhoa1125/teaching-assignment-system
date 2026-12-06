@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router';
+import './admin-overview.css';
 import { AdminAccountsScreen } from '@/features/admin-accounts/admin-accounts-screen';
 import { useAdminOverviewQuery } from '@/features/session/queries';
 import {
-    ActorIdentity,
+    PillBadge,
     RolePageHeader,
     RoleStateCard,
 } from '@/features/session/role-ui';
@@ -14,36 +15,11 @@ import {
 import { useSession } from '@/features/session/use-session';
 import type { AuthRole } from '@/features/session/types';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
+import { formatDateTime } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
+import { KpiStrip } from '@/shared/ui/kpi-strip';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
-
-function AdminKpiCard({
-    label,
-    value,
-    foot,
-    iconName,
-    tone,
-}: {
-    label: string;
-    value: string | number;
-    foot: string;
-    iconName: PrototypeIconName;
-    tone: 'sage' | 'clay' | 'brass' | 'neutral';
-}) {
-    return (
-        <div className={`mvp-kpi kpi-${tone}`}>
-            <span className="mvp-kpi-label">
-                {label}
-                <i aria-hidden="true">
-                    <Icon name={iconName} />
-                </i>
-            </span>
-            <strong>{value}</strong>
-            <small>{foot}</small>
-        </div>
-    );
-}
 
 function AdminDirectoryRow({
     to,
@@ -79,12 +55,8 @@ function AdminDirectoryRow({
     );
 }
 
-function formatAuditTime(iso: string): string {
-    if (!iso) return 'Chưa ghi nhận';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime())
-        ? iso
-        : parsed.toLocaleString('vi-VN');
+function formatAuditCompactTime(iso: string): string {
+    return formatDateTime(iso);
 }
 
 export function AdminHomePage() {
@@ -97,7 +69,7 @@ export function AdminHomePage() {
         return (
             <>
                 <RolePageHeader
-                    title="Nền tảng rõ ràng. Học kỳ sẵn sàng."
+                    title="Tổng quan quản trị"
                     description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
                 />
                 <Stage2Placeholder
@@ -113,7 +85,7 @@ export function AdminHomePage() {
         return (
             <>
                 <RolePageHeader
-                    title="Nền tảng rõ ràng. Học kỳ sẵn sàng."
+                    title="Tổng quan quản trị"
                     description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
                 />
                 <section className="panel">
@@ -131,7 +103,7 @@ export function AdminHomePage() {
         return (
             <>
                 <RolePageHeader
-                    title="Nền tảng rõ ràng. Học kỳ sẵn sàng."
+                    title="Tổng quan quản trị"
                     description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
                 />
                 <section className="panel">
@@ -163,64 +135,194 @@ export function AdminHomePage() {
         'ACADEMIC_MANAGER',
         'TEACHER',
     ];
+    const recentAuditEntries = data.recent_audit.slice(0, 4);
+    const phaseLabel = phaseDisplayLabels[data.phase] ?? data.phase;
 
     return (
         <>
             <RolePageHeader
-                title="Nền tảng rõ ràng. Học kỳ sẵn sàng."
+                title="Tổng quan quản trị"
                 description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
             />
             <div className="admin-overview">
-                <div className="mvp-kpis">
-                    <AdminKpiCard
-                        label="Tài khoản"
-                        iconName="user"
-                        tone="sage"
-                        value={data.stats.accounts_total}
-                        foot={`${data.stats.accounts_active} hoạt động · ${data.stats.accounts_locked} tạm khóa`}
-                    />
-                    <AdminKpiCard
-                        label="Hồ sơ giáo viên"
-                        iconName="teachers"
-                        tone="sage"
-                        value={data.stats.teachers_count}
-                        foot="Trong học kỳ đang chọn"
-                    />
-                    <AdminKpiCard
-                        label="Môn học"
-                        iconName="book"
-                        tone="clay"
-                        value={data.stats.subjects_count}
-                        foot={`${data.stats.departments_count} tổ chuyên môn`}
-                    />
-                    <AdminKpiCard
-                        label="Học kỳ / đợt"
-                        iconName="calendar"
-                        tone="brass"
-                        value={data.stats.periods_count}
-                        foot="Mỗi đợt có bộ quy tắc riêng"
-                    />
+                <KpiStrip
+                    className="admin-kpi-strip"
+                    ariaLabel="Chỉ số tổng quan quản trị"
+                    items={[
+                        {
+                            key: 'accounts',
+                            label: 'Tài khoản',
+                            iconName: 'user',
+                            value: data.stats.accounts_total,
+                            foot: `${data.stats.accounts_active} hoạt động · ${data.stats.accounts_locked} tạm khóa`,
+                            segments: [
+                                {
+                                    key: 'active',
+                                    value: data.stats.accounts_active,
+                                    color: 'var(--aqua)',
+                                },
+                                {
+                                    key: 'locked',
+                                    value: data.stats.accounts_locked,
+                                    color: 'var(--chart-over)',
+                                },
+                                {
+                                    key: 'other',
+                                    value: Math.max(
+                                        0,
+                                        data.stats.accounts_total -
+                                            data.stats.accounts_active -
+                                            data.stats.accounts_locked,
+                                    ),
+                                    color: 'var(--line-strong)',
+                                },
+                            ],
+                        },
+                        {
+                            key: 'teachers',
+                            label: 'Hồ sơ giáo viên',
+                            iconName: 'teachers',
+                            value: data.stats.teachers_count,
+                            foot: 'Trong học kỳ đang chọn',
+                        },
+                        {
+                            key: 'subjects',
+                            label: 'Môn học',
+                            iconName: 'book',
+                            value: data.stats.subjects_count,
+                            foot: `${data.stats.departments_count} tổ chuyên môn`,
+                        },
+                        {
+                            key: 'periods',
+                            label: 'Học kỳ / đợt',
+                            iconName: 'calendar',
+                            value: data.stats.periods_count,
+                            foot: 'Mỗi đợt có bộ quy tắc riêng',
+                        },
+                    ]}
+                />
+
+                <div className="admin-ops-grid">
+                    <section className="panel admin-period-card">
+                        <div className="admin-section-top">
+                            <div>
+                                <span className="admin-eyebrow">
+                                    01 / KHÔNG GIAN HIỆN TẠI
+                                </span>
+                                <h2>{data.context_title}</h2>
+                            </div>
+                            <PillBadge label={phaseLabel} />
+                        </div>
+                        <p className="admin-period-meta">
+                            Năm học {data.academic_year} · Đợt {data.round} ·
+                            Phương án V{data.plan_version}
+                        </p>
+                        <div className="admin-period-metrics">
+                            <div>
+                                <small>Đợt phân công</small>
+                                <strong>{data.round}</strong>
+                            </div>
+                            <div>
+                                <small>Phương án hiện tại</small>
+                                <strong>
+                                    V{data.plan_version} · {phaseLabel}
+                                </strong>
+                            </div>
+                            <div>
+                                <small>Quy mô dữ liệu</small>
+                                <strong>
+                                    {data.stats.classes_count} lớp ·{' '}
+                                    {data.stats.teachers_count} GV
+                                </strong>
+                            </div>
+                        </div>
+                        <div className="admin-period-actions">
+                            <div className="admin-period-actions-group">
+                                <button
+                                    type="button"
+                                    className="btn primary"
+                                    onClick={() => navigate('/admin/periods')}
+                                >
+                                    Quản lý năm học &amp; đợt{' '}
+                                    <Icon name="arrow" />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn"
+                                    onClick={() => navigate('/admin/catalogs')}
+                                >
+                                    Danh mục nhà trường
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="panel admin-activity">
+                        <div className="admin-section-top">
+                            <div>
+                                <span className="admin-eyebrow">
+                                    02 / GHI NHẬN GẦN ĐÂY
+                                </span>
+                                <h2>Nhật ký hoạt động</h2>
+                            </div>
+                            <Icon name="history" />
+                        </div>
+                        <div className="admin-activity-list">
+                            {recentAuditEntries.length > 0 ? (
+                                recentAuditEntries.map((entry) => (
+                                    <article key={entry.id}>
+                                        <i aria-hidden="true" />
+                                        <div className="admin-activity-row">
+                                            <div className="admin-activity-head">
+                                                <strong>{entry.action}</strong>
+                                                <time>
+                                                    {formatAuditCompactTime(
+                                                        entry.at,
+                                                    )}
+                                                </time>
+                                            </div>
+                                            <div className="admin-activity-meta">
+                                                {entry.actor} · {entry.object}
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))
+                            ) : (
+                                <div className="admin-activity-empty">
+                                    <span>
+                                        <Icon name="history" />
+                                    </span>
+                                    <strong>Chưa có ghi nhận mới.</strong>
+                                    <p>
+                                        Nhật ký sẽ xuất hiện khi có thao tác
+                                        quản trị hoặc cập nhật dữ liệu.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            className="admin-card-footer"
+                            onClick={() => navigate('/admin/audit')}
+                        >
+                            <span>Xem nhật ký đối chiếu</span>
+                            <Icon name="arrow" />
+                        </button>
+                    </section>
                 </div>
 
-                <div className="admin-workspace-grid">
+                <div className="admin-governance-grid">
                     <section className="admin-identity panel">
                         <div className="admin-section-top">
-                            <span className="admin-eyebrow">
-                                01 / DANH TÍNH &amp; TRUY CẬP
-                            </span>
+                            <div>
+                                <span className="admin-eyebrow">
+                                    03 / DANH TÍNH &amp; TRUY CẬP
+                                </span>
+                                <h2>Tài khoản &amp; vai trò</h2>
+                            </div>
                             <span className="admin-feature-icon">
                                 <Icon name="shield" />
                             </span>
-                        </div>
-                        <div className="admin-identity-copy">
-                            <h2>
-                                Đúng người. <br />
-                                Đúng không gian.
-                            </h2>
-                            <p>
-                                Quản lý tài khoản, liên kết hồ sơ và cấp phạm vi
-                                phù hợp cho từng vai trò.
-                            </p>
                         </div>
                         <div
                             className="admin-role-distribution"
@@ -268,17 +370,14 @@ export function AdminHomePage() {
                         <div className="admin-section-top">
                             <div>
                                 <span className="admin-eyebrow">
-                                    02 / DỮ LIỆU DÙNG CHUNG
+                                    04 / CẤU TRÚC NHÀ TRƯỜNG
                                 </span>
-                                <h2>Cấu trúc nhà trường</h2>
+                                <h2>Dữ liệu dùng chung</h2>
                             </div>
                             <span className="admin-feature-icon">
-                                <Icon name="school" />
+                                <Icon name="schoolBuilding" />
                             </span>
                         </div>
-                        <p>
-                            Một nguồn dữ liệu nhất quán cho mọi đợt phân công.
-                        </p>
                         <AdminDirectoryRow
                             to="/admin/teachers"
                             iconName="teachers"
@@ -291,7 +390,8 @@ export function AdminHomePage() {
                             to="/admin/catalogs"
                             iconName="book"
                             title="Danh mục nhà trường"
-                            detail={`${data.stats.subjects_count} môn · ${data.stats.classes_count} lớp`}
+                            detail={`${data.stats.classes_count} lớp · ${data.stats.departments_count} tổ chuyên môn`}
+                            count={`${data.stats.subjects_count} môn`}
                             onNavigate={(to) => navigate(to)}
                         />
                         <AdminDirectoryRow
@@ -299,115 +399,21 @@ export function AdminHomePage() {
                             iconName="rules"
                             title="Bộ quy tắc"
                             detail="Đối tượng áp dụng và nguồn đối chiếu"
+                            count={data.stats.rules_count}
                             onNavigate={(to) => navigate(to)}
                         />
                         <AdminDirectoryRow
                             to="/admin/sources"
                             iconName="file"
                             title="Nguồn & bí danh"
-                            detail="Truy vết dữ liệu đến tài liệu gốc"
+                            detail={
+                                data.stats.aliases_count > 0
+                                    ? `${data.stats.aliases_count} bí danh chuẩn hóa`
+                                    : 'Truy vết dữ liệu đến tài liệu gốc'
+                            }
+                            count={data.stats.sources_count}
                             onNavigate={(to) => navigate(to)}
                         />
-                    </section>
-
-                    <section className="panel admin-period-card">
-                        <div className="admin-section-top">
-                            <div>
-                                <span className="admin-eyebrow">
-                                    03 / KHÔNG GIAN HIỆN TẠI
-                                </span>
-                                <h2>{data.context_title}</h2>
-                            </div>
-                            <span
-                                className="admin-period-mark"
-                                aria-hidden="true"
-                            >
-                                <Icon name="calendar" />
-                            </span>
-                        </div>
-                        <p>
-                            Năm học {data.academic_year} <span>·</span>{' '}
-                            {data.round}
-                        </p>
-                        <div className="admin-period-detail">
-                            <span>
-                                <small>Đợt phân công</small>
-                                <strong>{data.round}</strong>
-                            </span>
-                            <span>
-                                <small>Phương án hiện tại</small>
-                                <strong>
-                                    V{data.plan_version}{' '}
-                                    <em>
-                                        {phaseDisplayLabels[data.phase] ??
-                                            data.phase}
-                                    </em>
-                                </strong>
-                            </span>
-                        </div>
-                        <button
-                            type="button"
-                            className="admin-card-footer"
-                            onClick={() => navigate('/admin/periods')}
-                        >
-                            <span>Quản lý năm học &amp; đợt</span>
-                            <Icon name="arrow" />
-                        </button>
-                    </section>
-
-                    <section className="panel admin-activity">
-                        <div className="admin-section-top">
-                            <div>
-                                <span className="admin-eyebrow">
-                                    04 / DẤU VẾT THAY ĐỔI
-                                </span>
-                                <h2>Ghi nhận gần đây</h2>
-                            </div>
-                            <Icon name="history" />
-                        </div>
-                        <div className="admin-activity-list">
-                            {data.recent_audit.length > 0 ? (
-                                data.recent_audit.map((entry) => (
-                                    <article key={entry.id}>
-                                        <i aria-hidden="true" />
-                                        <div>
-                                            <strong>{entry.action}</strong>
-                                            <div className="admin-activity-person">
-                                                <ActorIdentity
-                                                    actor={entry.actor}
-                                                    accounts={data.accounts}
-                                                />
-                                            </div>
-                                            <p>{entry.object}</p>
-                                            <time>
-                                                {formatAuditTime(entry.at)}
-                                            </time>
-                                        </div>
-                                    </article>
-                                ))
-                            ) : (
-                                <div className="admin-activity-empty">
-                                    <span>
-                                        <Icon name="history" />
-                                    </span>
-                                    <strong>
-                                        Mỗi thay đổi đều có dấu vết.
-                                    </strong>
-                                    <p>
-                                        Nhật ký sẽ xuất hiện khi có thao tác
-                                        quản trị hoặc cập nhật dữ liệu.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            className="admin-card-footer"
-                            onClick={() => navigate('/admin/audit')}
-                        >
-                            <span>Xem nhật ký đối chiếu</span>
-                            <Icon name="arrow" />
-                        </button>
                     </section>
                 </div>
             </div>
@@ -423,7 +429,7 @@ export function AdminAccessPage() {
     return (
         <>
             <RolePageHeader
-                title="Đúng vai trò. Đúng phạm vi."
+                title="Phạm vi & quyền"
                 description="Ba vai trò nghiệp vụ hoạt động trong các không gian riêng."
             />
             <section className="panel">
@@ -442,9 +448,9 @@ export function AdminAccessPage() {
                         <thead>
                             <tr>
                                 <th>NHÓM CHỨC NĂNG</th>
-                                <th>ADMINISTRATOR</th>
-                                <th>ACADEMIC MANAGER</th>
-                                <th>TEACHER</th>
+                                <th>QUẢN TRỊ VIÊN</th>
+                                <th>QUẢN LÝ ĐÀO TẠO</th>
+                                <th>GIÁO VIÊN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -492,7 +498,7 @@ export function AdminAccessPage() {
                     <h3>Phạm vi dữ liệu được cấp riêng</h3>
                     <p>
                         Không có đơn vị hoặc phạm vi thì chưa được mở dữ liệu
-                        nhà trường. Teacher luôn gắn với đúng hồ sơ cá nhân.
+                        nhà trường. Giáo viên luôn gắn với đúng hồ sơ cá nhân.
                     </p>
                 </section>
             </div>

@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../shared/ui/format.ts';
 import type { OverviewAssignmentItem } from '../overview/types.ts';
 import type {
     AliasKind,
@@ -177,14 +178,5 @@ export function validateAliasDraft(
 export function formatGovernanceDateTime(
     iso: string | null | undefined,
 ): string {
-    if (!iso) return 'Chưa ghi nhận';
-    const parsed = new Date(iso);
-    if (Number.isNaN(parsed.getTime())) return iso;
-    return parsed.toLocaleString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
+    return formatDateTime(iso);
 }

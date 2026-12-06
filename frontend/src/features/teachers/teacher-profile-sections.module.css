@@ -38,16 +38,29 @@
 .itemActionsWrap {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    align-self: flex-start;
 }
 
-.rowActionBtn {
-    min-height: 28px;
+.itemBadgeWrap {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.rowIconBtn {
+    width: 28px;
     height: 28px;
-    padding: 0 9px;
-    font-size: 11.5px;
-    border-radius: 6px;
+    min-width: 28px;
+    min-height: 28px;
+}
+
+.rowDeleteIconBtn:hover,
+.rowDeleteIconBtn:focus-visible {
+    color: var(--red);
+    border-color: color-mix(in oklch, var(--red) 40%, var(--line));
 }
 
 .sectionTitle {
@@ -82,7 +95,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -90,6 +103,7 @@
 }
 
 .itemMain {
+    flex: 1 1 auto;
     min-width: 0;
     display: grid;
     gap: 3px;

@@ -47,7 +47,7 @@ export function ScopeRowsEditor({
     }
 
     return (
-        <div className={styles.full}>
+        <div className={`${styles.full} ${styles.scopeEditor} scope-editor`}>
             <div className={styles.scopeEditorHeader}>
                 <strong>Phạm vi quản lý (Khối / Năm học)</strong>
                 <button
@@ -71,7 +71,15 @@ export function ScopeRowsEditor({
                     {scopes.map((scope, index) => (
                         <div key={index} className={styles.scopeRowCard}>
                             <label className={styles.field}>
-                                <span>Khối lớp</span>
+                                <span>
+                                    Khối lớp{' '}
+                                    <em
+                                        className={styles.requiredMark}
+                                        aria-hidden="true"
+                                    >
+                                        *
+                                    </em>
+                                </span>
                                 <Select
                                     value={
                                         scope.grade_id > 0
@@ -89,18 +97,23 @@ export function ScopeRowsEditor({
                                 >
                                     <option value="">Chọn khối…</option>
                                     {grades.map((grade) => (
-                                        <option
-                                            key={grade.id}
-                                            value={grade.id}
-                                        >
-                                            {grade.name} ({grade.grade_code})
+                                        <option key={grade.id} value={grade.id}>
+                                            {grade.name}
                                         </option>
                                     ))}
                                 </Select>
                             </label>
 
                             <label className={styles.field}>
-                                <span>Năm học</span>
+                                <span>
+                                    Năm học{' '}
+                                    <em
+                                        className={styles.requiredMark}
+                                        aria-hidden="true"
+                                    >
+                                        *
+                                    </em>
+                                </span>
                                 <Select
                                     value={
                                         scope.academic_year_id > 0
@@ -142,13 +155,21 @@ export function ScopeRowsEditor({
                                 aria-label={`Xóa phạm vi #${index + 1}`}
                                 onClick={() => removeRow(index)}
                             >
-                                <Icon name="close" size={16} />
+                                <Icon name="trash" size={16} />
                                 Xóa
                             </button>
 
                             <div className={styles.scopeRowDates}>
                                 <div className={styles.field}>
-                                    <span>Hiệu lực từ</span>
+                                    <span>
+                                        Hiệu lực từ{' '}
+                                        <em
+                                            className={styles.requiredMark}
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </em>
+                                    </span>
                                     <DatePicker
                                         name={`scope-from-${index}`}
                                         label={`Hiệu lực từ phạm vi ${index + 1}`}
@@ -161,7 +182,15 @@ export function ScopeRowsEditor({
                                     />
                                 </div>
                                 <div className={styles.field}>
-                                    <span>Hiệu lực đến</span>
+                                    <span>
+                                        Hiệu lực đến{' '}
+                                        <em
+                                            className={styles.requiredMark}
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </em>
+                                    </span>
                                     <DatePicker
                                         name={`scope-to-${index}`}
                                         label={`Hiệu lực đến phạm vi ${index + 1}`}

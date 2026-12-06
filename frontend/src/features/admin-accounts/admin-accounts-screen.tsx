@@ -1,10 +1,9 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
     useAcademicYearsQuery,
     useGradesQuery,
 } from '@/features/catalogs/queries';
 import {
-    PersonIdentity,
     PillBadge,
     RolePageHeader,
     RoleStateCard,
@@ -13,7 +12,9 @@ import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
 import type { AccountStatus, AuthRole } from '@/features/session/types';
 import { useSession } from '@/features/session/use-session';
 import { useTeachersListQuery } from '@/features/teachers/queries';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
+import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { RefreshStatus } from '@/shared/ui/refresh-status';
 import { Select } from '@/shared/ui/select';
 import { Pagination } from '@/shared/ui/table';
@@ -31,6 +32,7 @@ import {
     ALL_AUTH_ROLES,
     buildAdminAccountListFilters,
     formatAdminAccountApiError,
+    groupManagerScopes,
     sliceAdminAccountPage,
 } from './model';
 import { useAdminAccountsListQuery } from './queries';
@@ -52,14 +54,63 @@ export function AdminAccountsScreen() {
     const [offset, setOffset] = useState(0);
 
     const [createOpen, setCreateOpen] = useState(false);
-    const [rolesTarget, setRolesTarget] = useState<AdminAccountDto | null>(null);
+    const [rolesTarget, setRolesTarget] = useState<AdminAccountDto | null>(
+        null,
+    );
     const [scopesTarget, setScopesTarget] = useState<AdminAccountDto | null>(
         null,
     );
     const [statusTarget, setStatusTarget] = useState<AdminAccountDto | null>(
         null,
     );
-    const [resetTarget, setResetTarget] = useState<AdminAccountDto | null>(null);
+    const [resetTarget, setResetTarget] = useState<AdminAccountDto | null>(
+        null,
+    );
+    const [actionMenu, setActionMenu] = useState<{
+        account: AdminAccountDto;
+        top: number;
+        right: number;
+    } | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+    useEffect(() => {
+        if (!actionMenu) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            const target = event.target as Node | null;
+            if (
+                target &&
+                (menuRef.current?.contains(target) ||
+                    menuTriggerRef.current?.contains(target))
+            ) {
+                return;
+            }
+            setActionMenu(null);
+        }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setActionMenu(null);
+                menuTriggerRef.current?.focus();
+            }
+        }
+
+        function handleViewportChange() {
+            setActionMenu(null);
+        }
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('resize', handleViewportChange);
+        window.addEventListener('scroll', handleViewportChange, true);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('resize', handleViewportChange);
+            window.removeEventListener('scroll', handleViewportChange, true);
+        };
+    }, [actionMenu]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -124,18 +175,8 @@ export function AdminAccountsScreen() {
     return (
         <div className={styles.root}>
             <RolePageHeader
-                title="Mỗi tài khoản, một phạm vi rõ ràng."
+                title="Tài khoản & vai trò"
                 description="Cấp tài khoản mới, phân vai trò, thiết lập phạm vi khối/năm học và kiểm soát trạng thái truy cập."
-                actions={
-                    <button
-                        type="button"
-                        className="btn primary"
-                        onClick={() => setCreateOpen(true)}
-                    >
-                        <Icon name="plus" size={16} />
-                        Cấp tài khoản
-                    </button>
-                }
             />
 
             <div className={styles.mvpToolbar}>
@@ -207,6 +248,14 @@ export function AdminAccountsScreen() {
                                 !accountsQuery.isPending
                             }
                         />
+                        <button
+                            type="button"
+                            className="btn primary"
+                            onClick={() => setCreateOpen(true)}
+                        >
+                            <Icon name="plus" size={16} />
+                            Cấp tài khoản
+                        </button>
                     </div>
                 </div>
             </div>
@@ -238,7 +287,12 @@ export function AdminAccountsScreen() {
                 </section>
             ) : (
                 <section className="panel">
-                    <div className="table-scroll">
+                    <div
+                        className={`table-scroll ${styles.accountTableScroll}`}
+                        role="region"
+                        aria-label="Danh sách tài khoản. Cuộn ngang để xem trạng thái và thao tác."
+                        tabIndex={0}
+                    >
                         <table className="data-table mvp-table">
                             <thead>
                                 <tr>
@@ -268,30 +322,65 @@ export function AdminAccountsScreen() {
                                                             styles.accountIdentity
                                                         }
                                                     >
-                                                        <PersonIdentity
-                                                            name={
-                                                                item.display_name
-                                                            }
-                                                            detail={
-                                                                item.login_name
-                                                            }
+                                                        <PortraitAvatar
                                                             portraitKey={
                                                                 spec.portraitKey
                                                             }
                                                             colorIndex={
                                                                 spec.colorIndex
                                                             }
-                                                        />
-                                                        <span
                                                             className={
-                                                                styles.accountMeta
+                                                                styles.accountAvatar
+                                                            }
+                                                        />
+                                                        <div
+                                                            className={
+                                                                styles.accountIdentityCopy
                                                             }
                                                         >
+                                                            <strong
+                                                                className={
+                                                                    styles.accountName
+                                                                }
+                                                            >
+                                                                {
+                                                                    item.display_name
+                                                                }
+                                                            </strong>
+                                                            <span
+                                                                className={
+                                                                    styles.accountLogin
+                                                                }
+                                                            >
+                                                                {
+                                                                    item.login_name
+                                                                }
+                                                            </span>
                                                             {item.email_linked &&
-                                                            item.email
-                                                                ? item.email
-                                                                : 'Chưa liên kết email'}
-                                                        </span>
+                                                            item.email ? (
+                                                                <span
+                                                                    className={`${styles.accountEmailChip} ${styles.accountEmailLinked}`}
+                                                                >
+                                                                    <Icon name="mail" />
+                                                                    <span>
+                                                                        {
+                                                                            item.email
+                                                                        }
+                                                                    </span>
+                                                                </span>
+                                                            ) : (
+                                                                <span
+                                                                    className={`${styles.accountEmailChip} ${styles.accountEmailPending}`}
+                                                                >
+                                                                    <Icon name="mail" />
+                                                                    <span>
+                                                                        Chưa
+                                                                        liên kết
+                                                                        email
+                                                                    </span>
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td>
@@ -318,74 +407,109 @@ export function AdminAccountsScreen() {
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <div
-                                                        className={
-                                                            styles.scopeList
-                                                        }
-                                                    >
-                                                        {item.manager_scopes
-                                                            .length > 0 ? (
-                                                            item.manager_scopes.map(
-                                                                (scope) => (
-                                                                    <div
-                                                                        key={
-                                                                            scope.id
-                                                                        }
+                                                    {(() => {
+                                                        const groupedScopes =
+                                                            groupManagerScopes(
+                                                                item.manager_scopes,
+                                                            );
+                                                        const hasAdminRole =
+                                                            item.roles.includes(
+                                                                'ADMINISTRATOR',
+                                                            );
+                                                        const hasManagerRole =
+                                                            item.roles.includes(
+                                                                'ACADEMIC_MANAGER',
+                                                            );
+                                                        const teacherProfileLabel =
+                                                            item.teacher_id
+                                                                ? `${item.teacher_code ?? `#${item.teacher_id}`}${item.teacher_full_name ? ` · ${item.teacher_full_name}` : ''}`
+                                                                : null;
+
+                                                        return (
+                                                            <div
+                                                                className={
+                                                                    styles.scopeList
+                                                                }
+                                                            >
+                                                                {groupedScopes.length >
+                                                                0 ? (
+                                                                    groupedScopes.map(
+                                                                        (
+                                                                            scopeGroup,
+                                                                        ) => (
+                                                                            <div
+                                                                                key={
+                                                                                    scopeGroup.key
+                                                                                }
+                                                                                className={
+                                                                                    styles.scopeItem
+                                                                                }
+                                                                            >
+                                                                                <span>
+                                                                                    {
+                                                                                        scopeGroup.label
+                                                                                    }
+                                                                                </span>
+                                                                                <div
+                                                                                    className={
+                                                                                        styles.scopeDates
+                                                                                    }
+                                                                                >
+                                                                                    {formatDateRange(
+                                                                                        scopeGroup.valid_from,
+                                                                                        scopeGroup.valid_to,
+                                                                                        '—',
+                                                                                    )}
+                                                                                </div>
+                                                                            </div>
+                                                                        ),
+                                                                    )
+                                                                ) : hasAdminRole ? (
+                                                                    <span
                                                                         className={
                                                                             styles.scopeItem
                                                                         }
                                                                     >
-                                                                        <span>
-                                                                            Khối{' '}
-                                                                            {
-                                                                                scope.grade_code
-                                                                            }{' '}
-                                                                            (
-                                                                            {
-                                                                                scope.year_code
-                                                                            }
-                                                                            )
-                                                                        </span>
-                                                                        <div
-                                                                            className={
-                                                                                styles.scopeDates
-                                                                            }
-                                                                        >
-                                                                            {
-                                                                                scope.valid_from
-                                                                            }{' '}
-                                                                            →{' '}
-                                                                            {scope.valid_to ??
-                                                                                '—'}
-                                                                        </div>
-                                                                    </div>
-                                                                ),
-                                                            )
-                                                        ) : (
-                                                            <span
-                                                                className={
-                                                                    styles.accountMeta
-                                                                }
-                                                            >
-                                                                Toàn trường /
-                                                                chưa gán khối
-                                                            </span>
-                                                        )}
-                                                        {item.teacher_id ? (
-                                                            <span
-                                                                className={
-                                                                    styles.accountMeta
-                                                                }
-                                                            >
-                                                                GV:{' '}
-                                                                {item.teacher_code ??
-                                                                    `#${item.teacher_id}`}
-                                                                {item.teacher_full_name
-                                                                    ? ` · ${item.teacher_full_name}`
-                                                                    : ''}
-                                                            </span>
-                                                        ) : null}
-                                                    </div>
+                                                                        Toàn
+                                                                        trường
+                                                                    </span>
+                                                                ) : hasManagerRole ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.accountMeta
+                                                                        }
+                                                                    >
+                                                                        Chưa gán
+                                                                        khối
+                                                                    </span>
+                                                                ) : null}
+                                                                {teacherProfileLabel ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.scopeItem
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            teacherProfileLabel
+                                                                        }
+                                                                    </span>
+                                                                ) : !hasAdminRole &&
+                                                                  !hasManagerRole &&
+                                                                  groupedScopes.length ===
+                                                                      0 ? (
+                                                                    <span
+                                                                        className={
+                                                                            styles.accountMeta
+                                                                        }
+                                                                    >
+                                                                        Chưa
+                                                                        liên kết
+                                                                        hồ sơ GV
+                                                                    </span>
+                                                                ) : null}
+                                                            </div>
+                                                        );
+                                                    })()}
                                                 </td>
                                                 <td>
                                                     <div
@@ -425,47 +549,77 @@ export function AdminAccountsScreen() {
                                                     >
                                                         <button
                                                             type="button"
-                                                            className="btn small"
+                                                            className="icon-btn"
+                                                            title="Phân vai trò"
+                                                            aria-label={`Phân vai trò cho ${item.login_name}`}
                                                             onClick={() =>
                                                                 setRolesTarget(
                                                                     item,
                                                                 )
                                                             }
                                                         >
-                                                            Vai trò
+                                                            <Icon name="shield" />
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="btn small"
+                                                            className="icon-btn"
+                                                            title="Phạm vi quản lý"
+                                                            aria-label={`Phạm vi quản lý cho ${item.login_name}`}
                                                             onClick={() =>
                                                                 setScopesTarget(
                                                                     item,
                                                                 )
                                                             }
                                                         >
-                                                            Phạm vi
+                                                            <Icon name="access" />
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="btn small"
-                                                            onClick={() =>
-                                                                setStatusTarget(
-                                                                    item,
-                                                                )
+                                                            className="icon-btn"
+                                                            title="Thao tác khác"
+                                                            aria-label={`Thao tác khác cho ${item.login_name}`}
+                                                            aria-haspopup="menu"
+                                                            aria-expanded={
+                                                                actionMenu
+                                                                    ?.account
+                                                                    .id ===
+                                                                item.id
                                                             }
+                                                            onClick={(
+                                                                event,
+                                                            ) => {
+                                                                if (
+                                                                    actionMenu
+                                                                        ?.account
+                                                                        .id ===
+                                                                    item.id
+                                                                ) {
+                                                                    setActionMenu(
+                                                                        null,
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                const trigger =
+                                                                    event.currentTarget;
+                                                                menuTriggerRef.current =
+                                                                    trigger;
+                                                                const rect =
+                                                                    trigger.getBoundingClientRect();
+                                                                setActionMenu({
+                                                                    account:
+                                                                        item,
+                                                                    top:
+                                                                        rect.bottom +
+                                                                        6,
+                                                                    right: Math.max(
+                                                                        12,
+                                                                        window.innerWidth -
+                                                                            rect.right,
+                                                                    ),
+                                                                });
+                                                            }}
                                                         >
-                                                            Trạng thái
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn small"
-                                                            onClick={() =>
-                                                                setResetTarget(
-                                                                    item,
-                                                                )
-                                                            }
-                                                        >
-                                                            Đặt lại MK
+                                                            <Icon name="dots" />
                                                         </button>
                                                     </div>
                                                 </td>
@@ -612,6 +766,46 @@ export function AdminAccountsScreen() {
                     })
                 }
             />
+
+            {actionMenu ? (
+                <div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label={`Thao tác khác cho ${actionMenu.account.login_name}`}
+                    className={styles.rowMenuPopover}
+                    style={{
+                        top: `${actionMenu.top}px`,
+                        right: `${actionMenu.right}px`,
+                    }}
+                >
+                    <button
+                        type="button"
+                        role="menuitem"
+                        className={styles.rowMenuItem}
+                        onClick={() => {
+                            const target = actionMenu.account;
+                            setActionMenu(null);
+                            setStatusTarget(target);
+                        }}
+                    >
+                        <Icon name="lock" />
+                        <span>Trạng thái tài khoản</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="menuitem"
+                        className={styles.rowMenuItem}
+                        onClick={() => {
+                            const target = actionMenu.account;
+                            setActionMenu(null);
+                            setResetTarget(target);
+                        }}
+                    >
+                        <Icon name="reset" />
+                        <span>Đặt lại mật khẩu</span>
+                    </button>
+                </div>
+            ) : null}
         </div>
     );
 }

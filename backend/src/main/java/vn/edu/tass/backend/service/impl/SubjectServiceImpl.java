@@ -40,7 +40,7 @@ public class SubjectServiceImpl implements SubjectService {
         CrudParameters.requirePage(limit, offset);
         Specification<vn.edu.tass.backend.entity.Subject> filters = Specification.allOf(
             InputSpecifications.equal("subjectCode", InputSpecifications.optionalText(subjectCode, "subject_code")),
-            InputSpecifications.containsIgnoreCase("name", InputSpecifications.optionalText(q, "q")),
+            InputSpecifications.containsAnyIgnoreCase(InputSpecifications.optionalText(q, "q"), "name", "subjectCode"),
             InputSpecifications.activeOn("validFrom", "validTo", asOf));
         return repository.findAll(filters, new OffsetLimitPageable(limit, offset)).stream()
             .map(mapper::toDto).toList();

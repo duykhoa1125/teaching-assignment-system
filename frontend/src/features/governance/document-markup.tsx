@@ -4,6 +4,7 @@ import {
 } from '@/features/preparation/model';
 import { ActorIdentity, PersonIdentity } from '@/features/session/role-ui';
 import { Icon } from '@/shared/ui/icon';
+import { formatDateRange } from '@/shared/ui/format';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { formatGovernanceDateTime } from './model';
 import type { PlanSnapshot } from './types';
@@ -37,7 +38,15 @@ export function SnapshotDocumentMarkup({
                 <h2>Phương án đề xuất phân công giảng dạy</h2>
                 <p>
                     {snapshot.academic_year} · {snapshot.context_title} ·{' '}
-                    {snapshot.interval.from} → {snapshot.interval.to}
+                    {formatDateRange(
+                        snapshot.interval.from,
+                        snapshot.interval.to,
+                        '—',
+                    )}
+                </p>
+                <p className="document-view-subtitle">
+                    Góc nhìn:{' '}
+                    {mode === 'teachers' ? 'Theo giáo viên' : 'Theo lớp'}
                 </p>
                 <div className="document-author">
                     <ActorIdentity actor={snapshot.by} />
@@ -161,7 +170,11 @@ export function SnapshotDocumentMarkup({
                                         {formatPeriods(row.periods_per_week)}
                                     </td>
                                     <td>
-                                        {row.valid_from} → {row.valid_to}
+                                        {formatDateRange(
+                                            row.valid_from,
+                                            row.valid_to,
+                                            '—',
+                                        )}
                                     </td>
                                 </tr>
                             ) : (

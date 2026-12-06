@@ -74,7 +74,7 @@ export const specialPageTitles: Record<string, string> = {
     '/forbidden': 'Không đủ quyền truy cập',
     '/no-scope': 'Chưa có phạm vi truy cập',
     '/dev/ui': 'Thư viện giao diện',
-    '/teacher/load': 'Tải giảng dạy cá nhân',
+    '/teacher/load': 'Tải giảng dạy',
 };
 
 export const permissionMatrixRows: readonly [
@@ -112,6 +112,12 @@ export function hasSchoolScope(
     account: Pick<AuthAccount, 'school_id'> | null | undefined,
 ): boolean {
     return !account || account.school_id > 0;
+}
+
+export function resolveMockSchoolLabel(schoolId: number): string {
+    if (schoolId === 1) return 'THPT An Hòa';
+    if (schoolId === 2) return 'THPT Bình Minh (mẫu)';
+    return schoolId > 0 ? `Trường #${schoolId}` : 'Nhà trường';
 }
 
 export function isSessionRecordValid(

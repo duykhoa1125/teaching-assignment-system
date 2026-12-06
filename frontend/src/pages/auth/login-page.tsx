@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
+import './login-page.css';
 import authIllustration from '@/assets/demo/auth-illustration.png';
 import { useSession } from '@/features/session/use-session';
 import {
@@ -23,19 +24,19 @@ const QUICK_ACCOUNTS: readonly {
 }[] = [
     {
         id: 'admin',
-        login: 'quantri@tass.demo',
-        label: 'Quản trị',
+        login: 'quantri.anhoa',
+        label: 'Quản trị viên',
         icon: 'shield',
     },
     {
         id: 'manager',
-        login: 'quanly@tass.demo',
-        label: 'Điều phối',
+        login: 'quanly.anhoa',
+        label: 'Quản lý đào tạo',
         icon: 'assignment',
     },
     {
         id: 'teacher',
-        login: 'giaovien@tass.demo',
+        login: 'gv.minhan',
         label: 'Giáo viên',
         icon: 'user',
     },
@@ -49,25 +50,25 @@ const OTHER_ACCOUNTS: readonly {
 }[] = [
     {
         id: 'dual',
-        login: 'kiemnhiem@tass.demo',
+        login: 'kiemnhiem.anhoa',
         label: 'Kiêm nhiệm',
         description: 'Hai vai trò, một tài khoản',
     },
     {
         id: 'locked',
-        login: 'tamkhoa@tass.demo',
+        login: 'tamkhoa.anhoa',
         label: 'Tạm khóa',
         description: 'Trạng thái tài khoản bị khóa',
     },
     {
         id: 'unscoped',
-        login: 'chuaphamvi@tass.demo',
+        login: 'chuaphamvi.anhoa',
         label: 'Chưa có phạm vi',
         description: 'Chưa được gán đơn vị quản lý',
     },
     {
         id: 'teacher-thcs',
-        login: 'gvthcs@tass.demo',
+        login: 'gv.binhminh',
         label: 'Giáo viên THCS',
         description: 'KHTN · đợt THCS trải nghiệm',
     },
@@ -198,7 +199,7 @@ export function LoginPage() {
                         <AuthMark />
                         <div className="auth-story-copy">
                             <span className="auth-story-kicker">
-                                TEACHING IN BALANCE
+                                CÂN BẰNG PHÂN CÔNG
                             </span>
                             <h2>
                                 Đúng người.
@@ -225,10 +226,6 @@ export function LoginPage() {
                                 decoding="async"
                             />
                         </figure>
-                        <div className="auth-story-foot">
-                            <span>01 / KẾT NỐI ĐỘI NGŨ</span>
-                            <span>TASS STUDIO</span>
-                        </div>
                     </section>
 
                     <section className="auth-entry">
@@ -340,7 +337,6 @@ export function LoginPage() {
                                                         <strong>
                                                             {r.label}
                                                         </strong>
-                                                        <small>{r.name}</small>
                                                         <p>{r.description}</p>
                                                     </span>
                                                     <Icon name="arrow" />
@@ -409,10 +405,9 @@ export function LoginPage() {
                                                 name="login"
                                                 autoComplete="username"
                                                 spellCheck={false}
-                                                inputMode="email"
                                                 placeholder={
                                                     isMockMode
-                                                        ? 'quanly@tass.demo'
+                                                        ? 'quanly.anhoa hoặc email'
                                                         : 'ten.dang.nhap hoặc email'
                                                 }
                                                 value={loginDraft}
@@ -524,7 +519,7 @@ export function LoginPage() {
                                     </form>
 
                                     {isMockMode ? (
-                                        <>
+                                        <div className="auth-demo-box">
                                             <div className="auth-divider">
                                                 <span>
                                                     Chọn nhanh tài khoản
@@ -572,9 +567,6 @@ export function LoginPage() {
                                                         demo2026
                                                     </b>
                                                 </span>
-                                                <span>
-                                                    Chọn tài khoản để điền sẵn.
-                                                </span>
                                             </div>
 
                                             <details className="auth-other">
@@ -619,12 +611,12 @@ export function LoginPage() {
                                                 Đăng nhập mô phỏng trong bản
                                                 HTML. Không dùng mật khẩu thật.
                                             </p>
-                                        </>
+                                        </div>
                                     ) : (
                                         <p className="auth-local-note">
                                             <Icon name="shield" />
-                                            Phiên đăng nhập được bảo vệ bằng
-                                            cookie HttpOnly và CSRF token.
+                                            Phiên đăng nhập được bảo vệ tự động
+                                            trên trình duyệt.
                                         </p>
                                     )}
                                 </>

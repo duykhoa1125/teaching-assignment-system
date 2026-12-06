@@ -648,3 +648,46 @@ test('live readiness reacts to fixing missing 10A2 Ngữ văn demand, supports r
     assert.equal(resetReadiness.body.can_run_solver, false);
     assert.equal(resetReadiness.body.coverage.missing_demand, 1);
 });
+
+test('assignment rounds can only be deleted when status is DRAFT', async () => {
+    mockStore.reset();
+    const activeCreate = await apiJson('/assignment-rounds', {
+        method: 'POST',
+        body: JSON.stringify({
+            semester_id: 1,
+            round_code: 'PC-ACTIVE-DEL',
+            status: 'ACTIVE',
+            opens_at: null,
+            closes_at: null,
+            scope_confirmed_by: null,
+            scope_confirmed_at: null,
+        }),
+    });
+    assert.equal(activeCreate.status, 201);
+    const deleteActive = await apiJson(
+        `/assignment-rounds/${activeCreate.body.id}`,
+        { method: 'DELETE' },
+    );
+    assert.equal(deleteActive.status, 409);
+    assert.equal(deleteActive.body.code, 'ROUND_NOT_DRAFT');
+
+    const draftCreate = await apiJson('/assignment-rounds', {
+        method: 'POST',
+        body: JSON.stringify({
+            semester_id: 1,
+            round_code: 'PC-DRAFT-DEL',
+            status: 'DRAFT',
+            opens_at: null,
+            closes_at: null,
+            scope_confirmed_by: null,
+            scope_confirmed_at: null,
+        }),
+    });
+    assert.equal(draftCreate.status, 201);
+    const deleteDraft = await apiJson(
+        `/assignment-rounds/${draftCreate.body.id}`,
+        { method: 'DELETE' },
+    );
+    assert.equal(deleteDraft.status, 204);
+    mockStore.reset();
+});

@@ -1,0 +1,67 @@
+.tass-shell .auth-submit {
+    justify-content: center;
+    gap: 10px;
+}
+
+.tass-shell .auth-demo-box {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface2, #f8fafc) 82%, #f8fafc);
+}
+
+.tass-shell .auth-demo-box .auth-divider {
+    margin-top: 0;
+}
+
+.tass-shell .auth-demo-box .auth-quick button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 6px;
+    text-align: center;
+    line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+    .tass-shell .auth-demo-box {
+        padding: 12px;
+    }
+
+    .tass-shell .auth-demo-box .auth-quick {
+        gap: 6px;
+    }
+
+    .tass-shell .auth-demo-box .auth-quick button {
+        font-size: 10.5px;
+        padding: 10px 3px;
+        white-space: nowrap;
+    }
+}
+
+.tass-shell .auth-demo-box .auth-local-note {
+    margin-bottom: 0;
+}
+
+.tass-shell .auth-status-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.tass-shell .auth-status-mark > .icon {
+    width: 25px;
+    height: 25px;
+}
+
+.tass-shell .auth-role-choices > button:focus-visible {
+    border-color: var(--primary);
+}
+
+@media (max-width: 760px) {
+    .tass-shell .auth-entry input::placeholder {
+        font-size: 14px;
+    }
+}

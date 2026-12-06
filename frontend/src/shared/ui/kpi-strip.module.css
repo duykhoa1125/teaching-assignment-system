@@ -1,0 +1,174 @@
+.strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin: 0 0 22px;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 126px;
+    padding: 18px 20px 16px;
+    background: var(--surface);
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.icon {
+    height: 24px;
+    width: 24px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    flex-shrink: 0;
+}
+
+.icon :global(.icon) {
+    height: 18px;
+    width: 18px;
+}
+
+.value {
+    font: 700 32px/1.25 var(--heading);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1.25px;
+    color: var(--ink);
+    margin: 10px 0 8px;
+}
+
+.unit {
+    font: 400 12px var(--body);
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+.unitCompact {
+    margin-left: 0;
+}
+
+.foot {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+.foot :global(strong) {
+    font-weight: 600;
+    color: var(--aqua);
+}
+
+.footWarn :global(strong) {
+    color: var(--amber);
+}
+
+.microWrap {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.micro {
+    display: flex;
+    gap: 3px;
+    height: 4px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--soft);
+}
+
+.microSegment {
+    display: block;
+    min-width: 2px;
+    background: var(--aqua);
+}
+
+@media (min-width: 1650px) {
+    .item {
+        padding: 20px 22px 18px;
+    }
+
+    .value {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 1120px) {
+    .strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .value {
+        font-size: 29px;
+    }
+
+    .foot {
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 760px) {
+    .strip {
+        margin-bottom: 18px;
+    }
+
+    .item {
+        padding: 14px 14px 13px;
+        min-height: 112px;
+    }
+
+    .top {
+        font-size: 11px;
+    }
+
+    .icon {
+        height: 20px;
+        width: 20px;
+    }
+
+    .icon :global(.icon) {
+        height: 16px;
+        width: 16px;
+    }
+
+    .value {
+        font-size: 27px;
+        margin: 8px 0 6px;
+    }
+
+    .unit {
+        font-size: 11px;
+        margin-left: 4px;
+    }
+
+    .unitCompact {
+        margin-left: 0;
+    }
+
+    .foot {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .microWrap {
+        padding-top: 10px;
+    }
+}

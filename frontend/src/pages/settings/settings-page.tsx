@@ -1,11 +1,16 @@
 import { Link } from 'react-router';
 import { AccountSecuritySection } from '@/features/session/account-security-section';
 import { RolePageHeader, PillBadge } from '@/features/session/role-ui';
-import { accountPortraitSpec, roleDefinitions } from '@/features/session/roles';
+import {
+    accountPortraitSpec,
+    resolveMockSchoolLabel,
+    roleDefinitions,
+} from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
+import './settings-page.css';
 
 export function SettingsPage() {
     const { isMockMode, account, role, activeContext, setModal, logout } =
@@ -16,11 +21,11 @@ export function SettingsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một không gian mang dấu ấn của bạn."
+                    title="Hồ sơ & cài đặt"
                     description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
                 />
                 <p>
-                    <Link to="/login" className="button">
+                    <Link to="/login" className="btn primary">
                         Đăng nhập
                     </Link>
                 </p>
@@ -43,10 +48,10 @@ export function SettingsPage() {
     return (
         <>
             <RolePageHeader
-                title="Một không gian mang dấu ấn của bạn."
+                title="Hồ sơ & cài đặt"
                 description="Thông tin tài khoản, bảo mật định danh và phiên làm việc hiện tại."
             />
-            <div className="role-module-grid">
+            <div className="role-module-grid settings-module-grid">
                 <section className="panel role-module account-settings">
                     <h2>Hồ sơ cá nhân</h2>
                     <div className="account-portrait">
@@ -63,7 +68,7 @@ export function SettingsPage() {
                                     className="btn small"
                                     onClick={() =>
                                         notify({
-                                            title: 'Cập nhật ảnh đại diện cá nhân thuộc Giai đoạn 2.',
+                                            title: 'Chức năng cập nhật ảnh đại diện cá nhân đang được hoàn thiện.',
                                             tone: 'info',
                                         })
                                     }
@@ -89,10 +94,12 @@ export function SettingsPage() {
                         <span>Phạm vi trường</span>
                         <strong>
                             {account.school_id > 0
-                                ? isMockMode
-                                    ? 'THPT An Hòa'
-                                    : (activeContext?.school ??
-                                      `Trường #${account.school_id}`)
+                                ? (activeContext?.school ??
+                                  (isMockMode
+                                      ? resolveMockSchoolLabel(
+                                            account.school_id,
+                                        )
+                                      : `Trường #${account.school_id}`))
                                 : 'Chưa được gán'}
                         </strong>
                     </div>

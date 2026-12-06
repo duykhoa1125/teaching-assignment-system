@@ -66,7 +66,7 @@ export function WorkspaceDialogs({
                 title={lock?.locked ? 'Khóa phân công' : 'Mở khóa phân công'}
                 description={
                     lock?.group
-                        ? 'Áp dụng toàn bộ nhóm lớp–môn trong snapshot, kể cả thành phần đang ẩn bởi bộ lọc. Giữ riêng giáo viên của từng thành phần; có lỗi thì cả nhóm không thay đổi.'
+                        ? 'Áp dụng toàn bộ nhóm lớp–môn trong bản chụp, kể cả thành phần đang ẩn bởi bộ lọc. Giữ riêng giáo viên của từng thành phần; có lỗi thì cả nhóm không thay đổi.'
                         : lock?.selected
                           ? `${lock.selected.length} dòng đã chọn. Cả thao tác được thực hiện cùng nhau; có lỗi thì không đổi dòng nào.`
                           : 'Giữ nguyên giáo viên và số tiết của thành phần. Cần ghi rõ lý do.'
@@ -79,7 +79,10 @@ export function WorkspaceDialogs({
                     }}
                 >
                     <label className="field">
-                        Lý do
+                        Lý do{' '}
+                        <span className="required-marker" aria-hidden="true">
+                            *
+                        </span>
                         <textarea
                             aria-label="Lý do khóa hoặc mở khóa"
                             value={lock?.reason ?? ''}
@@ -125,7 +128,7 @@ export function WorkspaceDialogs({
                 title={
                     configuration?.kind === 'create'
                         ? 'Tạo phương án nháp'
-                        : 'Làm mới snapshot nguồn'
+                        : 'Làm mới bản chụp nguồn'
                 }
                 description={
                     configuration?.kind === 'create'
@@ -143,7 +146,7 @@ export function WorkspaceDialogs({
                     <label className="field full">
                         Cấu hình tối ưu
                         <Select
-                            aria-label="Cấu hình tối ưu cho snapshot"
+                            aria-label="Cấu hình tối ưu cho bản chụp"
                             value={configuration?.config || ''}
                             disabled={busy || configOptions.length === 0}
                             onChange={(event) => {
@@ -155,11 +158,13 @@ export function WorkspaceDialogs({
                             }}
                         >
                             {configOptions.length === 0 ? (
-                                <option value="">Chưa có cấu hình tối ưu</option>
+                                <option value="">
+                                    Chưa có cấu hình tối ưu
+                                </option>
                             ) : (
                                 configOptions.map((option) => (
                                     <option key={option.id} value={option.id}>
-                                        {option.code} · {option.name}
+                                        {option.name}
                                     </option>
                                 ))
                             )}
@@ -168,7 +173,7 @@ export function WorkspaceDialogs({
                     <label className="field full">
                         Bộ quy tắc
                         <Select
-                            aria-label="Bộ quy tắc cho snapshot"
+                            aria-label="Bộ quy tắc cho bản chụp"
                             value={configuration?.rule || ''}
                             disabled={busy || ruleOptions.length === 0}
                             onChange={(event) => {
@@ -184,7 +189,7 @@ export function WorkspaceDialogs({
                             ) : (
                                 ruleOptions.map((option) => (
                                     <option key={option.id} value={option.id}>
-                                        {option.code} · {option.name}
+                                        {option.name}
                                     </option>
                                 ))
                             )}
@@ -223,7 +228,7 @@ export function WorkspaceDialogs({
                                 ? 'Đang xử lý…'
                                 : configuration?.kind === 'create'
                                   ? 'Tạo bản nháp'
-                                  : 'Làm mới snapshot'}
+                                  : 'Làm mới bản chụp'}
                         </button>
                     </div>
                 </form>

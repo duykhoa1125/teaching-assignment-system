@@ -176,7 +176,7 @@ test('validators enforce backend contracts for all 5 teacher child record types'
 });
 
 test('MSW CRUD for all 5 teacher child tables mutates GET /api/teachers/:id/profile cleanly', async () => {
-    const token = await loginAs('quantri@tass.demo');
+    const token = await loginAs('quantri.anhoa');
     const headers = {
         'Content-Type': 'application/json',
         'X-XSRF-TOKEN': token,
@@ -191,6 +191,31 @@ test('MSW CRUD for all 5 teacher child tables mutates GET /api/teachers/:id/prof
     assert.equal(ruleRes.status, 200);
     const rules = await ruleRes.json();
     assert.ok(rules.length > 0);
+
+    const thcsRuleRes = await fetch(
+        `${base}/rule-definitions?rule_set_version_id=2`,
+    );
+    assert.equal(thcsRuleRes.status, 200);
+    const thcsRules = await thcsRuleRes.json();
+    assert.ok(
+        thcsRules.length > 0 &&
+            thcsRules.every((rule) => rule.rule_set_version_id === 2),
+    );
+
+    const crossDept = await fetch(`${base}/teacher-employments`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+            teacher_id: 101,
+            department_id: 4,
+            semester_id: 1,
+            employment_status: 'TEACHING',
+            position_code: 'TEACHER',
+            valid_from: '2026-09-01',
+            valid_to: '2026-10-01',
+        }),
+    });
+    assert.equal(crossDept.status, 422);
 
     const cases = [
         [

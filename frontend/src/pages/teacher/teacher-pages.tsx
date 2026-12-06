@@ -2,6 +2,7 @@ import { StateIllustration } from '@/shared/ui/state-illustration';
 import './teacher-pages.css';
 import { Select } from '@/shared/ui/select';
 import { useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import {
     useAcademicYearsQuery,
@@ -27,10 +28,11 @@ import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import type { TeacherPersonalOverviewResponse } from '@/features/session/types';
 import { NoScopePage } from '@/pages/access/no-scope-page';
-import { ApiError } from '@/shared/api/http';
+import { ApiError, apiRequest } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
+import { formatDate } from '@/shared/ui/format';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
@@ -92,10 +94,61 @@ function ReleaseVersionSelect({
     );
 }
 
+function MockOpenSampleReleaseButton({ contextId }: { contextId: string }) {
+    const { isMockMode } = useSession();
+    const client = useQueryClient();
+    const toast = useToast();
+    const [busy, setBusy] = useState(false);
+
+    if (!isMockMode) return null;
+
+    async function handleOpenSample() {
+        setBusy(true);
+        try {
+            await apiRequest('/api/mock/teacher/open-sample-release', {
+                method: 'POST',
+                json: { context_id: contextId },
+            });
+            await client.invalidateQueries();
+            toast({
+                title: 'Đã mở dữ liệu mẫu cho giáo viên',
+                description:
+                    'Phương án đã chuyển sang trạng thái Đang lấy ý kiến.',
+                tone: 'success',
+            });
+        } catch (error) {
+            toast({
+                title:
+                    error instanceof Error
+                        ? error.message
+                        : 'Không mở được dữ liệu mẫu.',
+                tone: 'error',
+            });
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <button
+            type="button"
+            className="btn small"
+            style={{ marginTop: 12 }}
+            disabled={busy}
+            onClick={() => void handleOpenSample()}
+        >
+            <Icon name="spark" />
+            {busy ? 'Đang mở dữ liệu mẫu…' : 'Bật dữ liệu mẫu đã mở lấy ý kiến'}
+        </button>
+    );
+}
+
 function PersonalUnreleasedPanel({
+    contextId,
     contextTitle,
     round,
 }: {
+    contextId: string;
     contextTitle: string;
     round: string;
 }) {
@@ -111,6 +164,7 @@ function PersonalUnreleasedPanel({
                     Quản lý đang hoàn thiện bản nháp. Bạn sẽ xem được phân công
                     và tải cá nhân khi phương án được mở lấy ý kiến.
                 </p>
+                <MockOpenSampleReleaseButton contextId={contextId} />
             </div>
         </section>
     );
@@ -175,6 +229,14 @@ function TeacherApiProfileView({
         return <NoScopePage />;
     }
 
+    const selectedSemester =
+        schoolSemesters.find((s) => s.id === effectiveSemesterId) ?? null;
+    const teacherName =
+        profileQuery.data?.teacher.full_name ?? account.display_name;
+    const semesterLabel = selectedSemester
+        ? `HK${selectedSemester.semester_no}${selectedSemester.yearCode ? ` · ${selectedSemester.yearCode}` : ''}`
+        : null;
+
     const termsLoading = yearsQuery.isPending || semestersQuery.isPending;
 
     return (
@@ -183,17 +245,16 @@ function TeacherApiProfileView({
             <div className="banner">
                 <Icon name="shield" size={18} />
                 <span>
-                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Lịch phân
-                    công đã phát hành và gửi phản hồi thuộc Giai đoạn 2.
+                    Bạn đang xem hồ sơ công tác cá nhân theo học kỳ. Chức năng
+                    xem lịch phân công đã phát hành và gửi phản hồi đang được
+                    hoàn thiện.
                 </span>
             </div>
 
             <div className="mvp-toolbar teacher-profile-toolbar">
                 <span className="muted">
-                    Hồ sơ giáo viên #{account.teacher_id}
-                    {effectiveSemesterId
-                        ? ` · Học kỳ #${effectiveSemesterId}`
-                        : ''}
+                    Hồ sơ giáo viên {teacherName}
+                    {semesterLabel ? ` · ${semesterLabel}` : ''}
                 </span>
                 <div className="flex teacher-profile-semester-wrap">
                     <Select
@@ -222,7 +283,8 @@ function TeacherApiProfileView({
                                     {item.yearCode
                                         ? ` · ${item.yearCode}`
                                         : ''}{' '}
-                                    ({item.starts_on} – {item.ends_on})
+                                    ({formatDate(item.starts_on)} –{' '}
+                                    {formatDate(item.ends_on)})
                                 </option>
                             ))
                         )}
@@ -375,7 +437,7 @@ export function TeacherHomePage() {
 
     return (
         <TeacherPersonalGuard
-            title="Một học kỳ, phần việc của bạn."
+            title="Phân công của tôi"
             description="Theo dõi phân công cá nhân trên từng phiên bản đã được mở."
             releaseId={releaseId}
         >
@@ -393,7 +455,7 @@ export function TeacherHomePage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Một học kỳ, phần việc của bạn."
+                            title="Phân công của tôi"
                             description={`Phân công cá nhân · ${data.context_title} · ${data.academic_year}`}
                         />
                         <ReleaseVersionSelect
@@ -462,7 +524,13 @@ export function TeacherHomePage() {
                                                 <th>LỚP</th>
                                                 <th>MÔN</th>
                                                 <th>THÀNH PHẦN</th>
-                                                <th>TIẾT / TUẦN</th>
+                                                <th
+                                                    style={{
+                                                        textAlign: 'right',
+                                                    }}
+                                                >
+                                                    TIẾT / TUẦN
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -487,7 +555,13 @@ export function TeacherHomePage() {
                                                                     row.component_type,
                                                                 )}
                                                             </td>
-                                                            <td className="mono">
+                                                            <td
+                                                                className="mono"
+                                                                style={{
+                                                                    textAlign:
+                                                                        'right',
+                                                                }}
+                                                            >
                                                                 {formatPeriods(
                                                                     row.periods,
                                                                 )}
@@ -509,6 +583,7 @@ export function TeacherHomePage() {
                             </section>
                         ) : (
                             <PersonalUnreleasedPanel
+                                contextId={data.context_id}
                                 contextTitle={data.context_title}
                                 round={data.round}
                             />
@@ -546,10 +621,11 @@ export function TeacherHomePage() {
 export function TeacherLoadPage() {
     const navigate = useNavigate();
     const [releaseId, setReleaseId] = useState<string | null>(null);
+    const [formulaHelpOpen, setFormulaHelpOpen] = useState(false);
 
     return (
         <TeacherPersonalGuard
-            title="Tải giảng dạy của tôi."
+            title="Tải giảng dạy"
             description="Đối chiếu công tác cá nhân trên cùng đơn vị tiết / tuần."
             releaseId={releaseId}
         >
@@ -559,16 +635,83 @@ export function TeacherLoadPage() {
                     (data.released_versions?.length ?? 0) > 0 ||
                     data.phase !== 'DRAFT';
                 if (!released) {
+                    const preReleaseMetrics: readonly [
+                        string,
+                        string,
+                        number,
+                    ][] = [
+                        ['F', 'Tải cố định', teacher.fixed_periods],
+                        ['A', 'Số tiết được phân công', 0],
+                        ['C', 'Công tác quy đổi', teacher.converted_periods],
+                        ['R', 'Giảm trừ', teacher.reduction_periods],
+                    ];
                     return (
                         <>
                             <RolePageHeader
-                                title="Tải giảng dạy của tôi."
-                                description="Số liệu cá nhân được hiển thị khi phương án được mở."
+                                title="Tải giảng dạy"
+                                description="Định mức chuẩn và thông số cá nhân trước khi mở phân công."
                             />
-                            <PersonalUnreleasedPanel
-                                contextTitle={data.context_title}
-                                round={data.round}
-                            />
+                            <section className="panel personal-load">
+                                <div className="personal-load-top">
+                                    <div>
+                                        <div className="eyebrow">
+                                            ĐỊNH MỨC CHUẨN CÁ NHÂN
+                                        </div>
+                                        <div className="personal-total">
+                                            {formatPeriods(teacher.base_norm)}
+                                            <span>
+                                                tiết / tuần · Trần{' '}
+                                                {formatPeriods(
+                                                    teacher.weekly_limit,
+                                                )}{' '}
+                                                tiết
+                                            </span>
+                                        </div>
+                                        <p>
+                                            {teacher.full_name} ·{' '}
+                                            {teacher.department_name} ·{' '}
+                                            {teacher.teacher_code}
+                                        </p>
+                                    </div>
+                                    <PillBadge
+                                        label="Chưa mở phân công"
+                                        tone="amber"
+                                        dot
+                                    />
+                                </div>
+                                <div className="personal-breakdown">
+                                    {preReleaseMetrics.map(
+                                        ([letter, label, val]) => (
+                                            <div key={letter}>
+                                                <span>{letter}</span>
+                                                <strong>
+                                                    {formatPeriods(val)} tiết
+                                                </strong>
+                                                <small>{label}</small>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            </section>
+                            <section className="panel personal-unreleased">
+                                <StateIllustration kind="waiting" />
+                                <div>
+                                    <div className="eyebrow">
+                                        {data.context_title.toUpperCase()} /{' '}
+                                        {data.round}
+                                    </div>
+                                    <h2>Số tiết được phân công: 0 tiết.</h2>
+                                    <p>
+                                        Hồ sơ định mức và môn giảng dạy của bạn
+                                        đã được ghi nhận ở trên. Chi tiết phân
+                                        công từng lớp sẽ hiển thị ngay khi quản
+                                        lý mở phương án.
+                                    </p>
+                                    <MockOpenSampleReleaseButton
+                                        contextId={data.context_id}
+                                    />
+                                </div>
+                            </section>
                         </>
                     );
                 }
@@ -589,7 +732,7 @@ export function TeacherLoadPage() {
                 return (
                     <>
                         <RolePageHeader
-                            title="Tải giảng dạy của tôi."
+                            title="Tải giảng dạy"
                             description="Các thay đổi ở bản nháp sau không làm đổi nguồn tải này."
                         />
                         <ReleaseVersionSelect
@@ -632,18 +775,31 @@ export function TeacherLoadPage() {
                                 {breakdown.map(([letter, label, val]) => (
                                     <div key={letter}>
                                         <span>{letter}</span>
-                                        <strong>{formatPeriods(val)}</strong>
+                                        <strong>
+                                            {formatPeriods(val)} tiết
+                                        </strong>
                                         <small>{label}</small>
                                     </div>
                                 ))}
                             </div>
-                            <p className="personal-formula">
-                                T = F + A + C + R · W ={' '}
-                                {formatPeriods(teacher.working_periods)} · Q ={' '}
-                                {formatPeriods(teacher.quota_remaining)} · T − B
-                                = {teacher.delta > 0 ? '+' : ''}
-                                {formatPeriods(teacher.delta)}
-                            </p>
+                            <div className="personal-formula-row">
+                                <p className="personal-formula">
+                                    T = F + A + C + R · W ={' '}
+                                    {formatPeriods(teacher.working_periods)} · Q
+                                    = {formatPeriods(teacher.quota_remaining)} ·
+                                    T − B = {teacher.delta > 0 ? '+' : ''}
+                                    {formatPeriods(teacher.delta)}
+                                </p>
+                                <button
+                                    type="button"
+                                    className="personal-formula-help"
+                                    aria-label="Giải thích ký hiệu W, Q và B"
+                                    title="Giải thích ký hiệu W, Q và B"
+                                    onClick={() => setFormulaHelpOpen(true)}
+                                >
+                                    ?
+                                </button>
+                            </div>
                             {data.annual_warning ? (
                                 <div className="mvp-note warning">
                                     <Icon name="warning" />
@@ -676,6 +832,49 @@ export function TeacherLoadPage() {
                                 Xem phản hồi <Icon name="arrow" />
                             </button>
                         </div>
+                        <Dialog
+                            open={formulaHelpOpen}
+                            variant="prototype"
+                            onOpenChange={setFormulaHelpOpen}
+                            title="Cách đọc các chỉ số tải"
+                            description="Các ký hiệu dùng cùng đơn vị tiết trong một tuần."
+                        >
+                            <div className="detail-grid">
+                                <div>
+                                    <small>W · Tải đang đảm nhận</small>
+                                    <b>
+                                        Tổng tải trực tiếp trong tuần, gồm tải
+                                        cố định, gán trong đợt và công tác quy
+                                        đổi.
+                                    </b>
+                                </div>
+                                <div>
+                                    <small>
+                                        Q · Hạn mức còn có thể phân công
+                                    </small>
+                                    <b>
+                                        Phần định mức còn lại sau giảm trừ, tối
+                                        thiểu bằng 0 tiết.
+                                    </b>
+                                </div>
+                                <div>
+                                    <small>B · Định mức cơ sở</small>
+                                    <b>
+                                        Số tiết giảng dạy chuẩn theo hồ sơ của
+                                        bạn.
+                                    </b>
+                                </div>
+                            </div>
+                            <div className="modal-footer">
+                                <button
+                                    type="button"
+                                    className="btn"
+                                    onClick={() => setFormulaHelpOpen(false)}
+                                >
+                                    Đã hiểu
+                                </button>
+                            </div>
+                        </Dialog>
                     </>
                 );
             }}
@@ -703,11 +902,11 @@ export function TeacherFeedbackPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Phản hồi của tôi."
+                    title="Phản hồi của tôi"
                     description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
                 />
                 <Stage2Placeholder
-                    title="Phản hồi cá nhân thuộc Giai đoạn 2"
+                    title="Chức năng phản hồi cá nhân đang được hoàn thiện"
                     actionTo="/teacher"
                     actionLabel="Mở Hồ sơ của tôi"
                 />
@@ -717,7 +916,7 @@ export function TeacherFeedbackPage() {
 
     return (
         <TeacherPersonalGuard
-            title="Phản hồi của tôi."
+            title="Phản hồi của tôi"
             description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
             releaseId={releaseId}
         >
@@ -799,27 +998,29 @@ export function TeacherFeedbackPage() {
 
                 return (
                     <>
-                        <RolePageHeader
-                            title="Phản hồi của tôi."
-                            description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
-                            actions={
-                                open ? (
-                                    <button
-                                        type="button"
-                                        className="btn primary"
-                                        onClick={openComposeDialog}
-                                    >
-                                        <Icon name="plus" />
-                                        Gửi phản hồi
-                                    </button>
-                                ) : null
-                            }
-                        />
-                        <ReleaseVersionSelect
-                            data={data}
-                            releaseId={releaseId}
-                            onChange={setReleaseId}
-                        />
+                        <div className="page-control-row teacher-feedback-control-row">
+                            <RolePageHeader
+                                title="Phản hồi của tôi"
+                                description="Góp ý, đề nghị điều chỉnh hoặc nhận thêm tiết của môn đang dạy."
+                                actions={
+                                    open ? (
+                                        <button
+                                            type="button"
+                                            className="btn primary"
+                                            onClick={openComposeDialog}
+                                        >
+                                            <Icon name="plus" />
+                                            Gửi phản hồi
+                                        </button>
+                                    ) : null
+                                }
+                            />
+                            <ReleaseVersionSelect
+                                data={data}
+                                releaseId={releaseId}
+                                onChange={setReleaseId}
+                            />
+                        </div>
                         <div className={open ? 'banner' : 'banner amber'}>
                             <Icon name={open ? 'feedback' : 'clock'} />
                             <span>
@@ -851,7 +1052,9 @@ export function TeacherFeedbackPage() {
                                                     <h3>{item.title}</h3>
                                                     <div className="feedback-meta">
                                                         {teacher.full_name} ·{' '}
-                                                        {item.updated_at}
+                                                        {formatGovernanceDateTime(
+                                                            item.updated_at,
+                                                        )}
                                                         {item.version_no
                                                             ? ` · V${item.version_no}`
                                                             : ''}
@@ -899,12 +1102,26 @@ export function TeacherFeedbackPage() {
                                                         tone="gray"
                                                     />
                                                 ) : null}
-                                                {item.demand_id != null ? (
-                                                    <PillBadge
-                                                        label={`Nhu cầu #${item.demand_id}`}
-                                                        tone="gray"
-                                                    />
-                                                ) : null}
+                                                {item.demand_id != null
+                                                    ? (() => {
+                                                          const matched =
+                                                              teacher.assignments.find(
+                                                                  (row) =>
+                                                                      row.id ===
+                                                                      item.demand_id,
+                                                              );
+                                                          return (
+                                                              <PillBadge
+                                                                  label={
+                                                                      matched
+                                                                          ? `${matched.class_name} · ${matched.subject_name}`
+                                                                          : 'Phân công liên quan'
+                                                                  }
+                                                                  tone="gray"
+                                                              />
+                                                          );
+                                                      })()
+                                                    : null}
                                             </div>
                                         ) : null}
                                         <p className="feedback-text">
@@ -937,19 +1154,24 @@ export function TeacherFeedbackPage() {
                                                 </span>
                                             </div>
                                         ) : null}
-                                        {item.source_id ? (
-                                            <p className="mvp-code">
-                                                Nguồn: {item.source_id}
-                                            </p>
-                                        ) : null}
                                     </article>
                                 ))
                             ) : (
-                                <RoleStateCard
-                                    kind="empty"
-                                    title="Chưa có phản hồi cá nhân"
-                                    detail="Các phản hồi bạn gửi và kết quả xử lý sẽ xuất hiện tại đây."
-                                />
+                                <section className="panel">
+                                    <RoleStateCard
+                                        kind="empty"
+                                        icon="feedback"
+                                        title="Chưa có phản hồi cá nhân"
+                                        detail="Các phản hồi bạn gửi và kết quả xử lý sẽ xuất hiện tại đây."
+                                        actions={
+                                            data.phase === 'DRAFT' ? (
+                                                <MockOpenSampleReleaseButton
+                                                    contextId={data.context_id}
+                                                />
+                                            ) : undefined
+                                        }
+                                    />
+                                </section>
                             )}
                         </div>
 
@@ -988,76 +1210,135 @@ export function TeacherFeedbackPage() {
                                     </Select>
                                 </label>
                                 <label className="field">
-                                    Tiêu đề
+                                    <span>
+                                        Tiêu đề
+                                        <span
+                                            className="required-marker"
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </span>
+                                    </span>
                                     <input
                                         name="title"
                                         maxLength={100}
+                                        required
                                         value={title}
                                         onChange={(e) =>
                                             setTitle(e.target.value)
                                         }
                                     />
                                 </label>
-                                <label className="field">
-                                    Phân công liên quan (nếu cần)
-                                    <Select
-                                        name="demand_id"
-                                        value={demandId}
-                                        onChange={(e) =>
-                                            setDemandId(e.target.value)
-                                        }
-                                    >
-                                        <option value="">
-                                            Không gắn phân công
-                                        </option>
-                                        {teacher.assignments.map((row) => (
-                                            <option key={row.id} value={row.id}>
-                                                {row.class_name} ·{' '}
-                                                {row.subject_name} ·{' '}
-                                                {componentTypeLabel(
-                                                    row.component_type,
-                                                )}
+                                {type === 'ASSIGNMENT' ? (
+                                    <label className="field">
+                                        <span>
+                                            Phân công liên quan
+                                            <span
+                                                className="required-marker"
+                                                aria-hidden="true"
+                                            >
+                                                *
+                                            </span>
+                                        </span>
+                                        <Select
+                                            name="demand_id"
+                                            required
+                                            value={demandId}
+                                            onChange={(e) =>
+                                                setDemandId(e.target.value)
+                                            }
+                                        >
+                                            <option value="">
+                                                Chọn phân công cần điều chỉnh
                                             </option>
-                                        ))}
-                                    </Select>
-                                </label>
-                                <label className="field">
-                                    Môn đề nghị nhận thêm
-                                    <Select
-                                        name="subject"
-                                        value={subject}
-                                        onChange={(e) =>
-                                            setSubject(e.target.value)
-                                        }
-                                    >
-                                        <option value="">
-                                            Chọn môn đang dạy
-                                        </option>
-                                        {subjectOptions.map((sub) => (
-                                            <option key={sub} value={sub}>
-                                                {sub}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                </label>
+                                            {teacher.assignments.map((row) => (
+                                                <option
+                                                    key={row.id}
+                                                    value={row.id}
+                                                >
+                                                    {row.class_name} ·{' '}
+                                                    {row.subject_name} ·{' '}
+                                                    {componentTypeLabel(
+                                                        row.component_type,
+                                                    )}
+                                                </option>
+                                            ))}
+                                        </Select>
+                                    </label>
+                                ) : null}
+                                {type === 'REQUEST_SUBJECT_TOTAL' ? (
+                                    <>
+                                        <label className="field">
+                                            <span>
+                                                Môn đề nghị nhận thêm
+                                                <span
+                                                    className="required-marker"
+                                                    aria-hidden="true"
+                                                >
+                                                    *
+                                                </span>
+                                            </span>
+                                            <Select
+                                                name="subject"
+                                                required
+                                                value={subject}
+                                                onChange={(e) =>
+                                                    setSubject(e.target.value)
+                                                }
+                                            >
+                                                <option value="">
+                                                    Chọn môn đang dạy
+                                                </option>
+                                                {subjectOptions.map((sub) => (
+                                                    <option
+                                                        key={sub}
+                                                        value={sub}
+                                                    >
+                                                        {sub}
+                                                    </option>
+                                                ))}
+                                            </Select>
+                                        </label>
+                                        <label className="field full">
+                                            <span>
+                                                Tổng tiết môn mong muốn (không
+                                                phải phần tăng)
+                                                <span
+                                                    className="required-marker"
+                                                    aria-hidden="true"
+                                                >
+                                                    *
+                                                </span>
+                                            </span>
+                                            <input
+                                                name="desired_total"
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                required
+                                                value={desiredTotal}
+                                                onChange={(e) =>
+                                                    setDesiredTotal(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </label>
+                                    </>
+                                ) : null}
                                 <label className="field full">
-                                    Tổng tiết môn mong muốn (không phải phần
-                                    tăng)
-                                    <input
-                                        name="desired_total"
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        value={desiredTotal}
-                                        onChange={(e) =>
-                                            setDesiredTotal(e.target.value)
-                                        }
-                                    />
-                                </label>
-                                <label className="field full">
-                                    Nội dung chi tiết
+                                    <span>
+                                        Nội dung chi tiết
+                                        <span
+                                            className="required-marker"
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </span>
+                                    </span>
                                     <textarea
                                         name="text"
+                                        required
                                         value={text}
                                         onChange={(e) =>
                                             setText(e.target.value)

@@ -1,0 +1,12 @@
+.tass-shell .settings-module-grid {
+    align-items: start;
+}
+
+.tass-shell .settings-module-grid .role-module > h2::before {
+    display: none;
+}
+
+.tass-shell .settings-module-grid .account-portrait > .avatar {
+    width: 48px;
+    height: 48px;
+}

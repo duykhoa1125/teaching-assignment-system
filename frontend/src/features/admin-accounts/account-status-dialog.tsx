@@ -86,7 +86,7 @@ export function UpdateAccountStatusDialog({
                     >
                         {ALL_ACCOUNT_STATUSES.map((candidate) => (
                             <option key={candidate} value={candidate}>
-                                {accountStatusLabels[candidate]} ({candidate})
+                                {accountStatusLabels[candidate]}
                             </option>
                         ))}
                     </Select>
@@ -138,7 +138,9 @@ export function UpdateAccountStatusDialog({
                         disabled={mutation.isPending || blocksSelfDeactivation}
                         aria-busy={mutation.isPending || undefined}
                     >
-                        {mutation.isPending ? 'Đang cập nhật…' : 'Lưu trạng thái'}
+                        {mutation.isPending
+                            ? 'Đang cập nhật…'
+                            : 'Lưu trạng thái'}
                     </button>
                 </div>
             </form>

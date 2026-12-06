@@ -42,7 +42,7 @@ export function ReadinessStep({ data }: { data: PreparationData }) {
                                 <b>{readiness.coverage.missing_demand}</b>
                             </div>
                             <div>
-                                <small>Quyết định điều kiện solver</small>
+                                <small>Điều kiện sinh đề xuất</small>
                                 <PillBadge
                                     tone={readiness.can_run_solver ? '' : 'red'}
                                     dot
@@ -68,7 +68,7 @@ export function ReadinessStep({ data }: { data: PreparationData }) {
                 ) : (
                     <RoleStateCard
                         kind="loading"
-                        title="Đang chạy tiền kiểm readiness…"
+                        title="Đang kiểm tra điều kiện sẵn sàng…"
                         detail="Đang đối chiếu phạm vi, áp dụng, thành phần bắt buộc và nhu cầu."
                     />
                 )}

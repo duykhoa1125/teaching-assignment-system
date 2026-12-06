@@ -27,7 +27,7 @@ export const layoutPreview: WorkspacePreview = {
         },
         {
             id: 'thcs-demo',
-            label: 'THCS · Trải nghiệm · 2026–2027',
+            label: 'THCS · 2026–2027',
             round: thcs.round,
             school: thcs.school_name,
             assigned: thcs.summary.assigned_demands,
@@ -37,7 +37,7 @@ export const layoutPreview: WorkspacePreview = {
     ],
     account: {
         name: 'Nguyễn Minh Khoa',
-        email: 'quanly@tass.demo',
+        email: 'minhkhoa@thpt-anhoa.edu.vn',
         role: 'Quản lý đào tạo',
         roleCode: 'Academic Manager',
     },

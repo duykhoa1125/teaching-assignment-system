@@ -65,11 +65,6 @@ export function ShellModal({
             <section className="modal">
                 <div className="modal-header">
                     <div>
-                        <div className="eyebrow">
-                            <span className="section-index">
-                                TASS / WORKSPACE
-                            </span>
-                        </div>
                         <h2 id={id}>{title}</h2>
                         <p>{subtitle}</p>
                     </div>

@@ -28,6 +28,7 @@ import {
     formatDateTimeShort,
     isReportReleasable,
     validationFindingRoute,
+    validationRuleLabel,
     validationStatusLabel,
 } from '@/features/results/model';
 import {
@@ -37,6 +38,7 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
+import { formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
 
@@ -150,6 +152,9 @@ export function ChecksPage() {
         validationQuery.isError &&
         validationQuery.error instanceof ApiError &&
         validationQuery.error.status === 404;
+    const validationStale = Boolean(
+        report && plan && (!report.fresh || !plan.snapshot_fresh),
+    );
     const findings = report?.results ?? [];
     const passFindings = findings.filter(
         (item) => item.result_status === 'PASS',
@@ -212,7 +217,7 @@ export function ChecksPage() {
                             ? `V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`
                             : undefined
                     }
-                    title="Kiểm tra có căn cứ. Quyết định rõ ràng."
+                    title="Trung tâm kiểm tra"
                     description="Kết quả gắn với phiên bản, revision, snapshot nguồn và bộ quy tắc đang chọn."
                     actions={
                         <div className="mvp-actions">
@@ -230,7 +235,11 @@ export function ChecksPage() {
                             {activeTab === 'validation' ? (
                                 <button
                                     type="button"
-                                    className="btn primary"
+                                    className={
+                                        validationNotFound || validationStale
+                                            ? 'btn'
+                                            : 'btn primary'
+                                    }
                                     disabled={
                                         !plan || runValidationMutation.isPending
                                     }
@@ -305,7 +314,7 @@ export function ChecksPage() {
                     >
                         {rounds.map((r) => (
                             <option key={r.id} value={r.id}>
-                                {r.round_code} ({r.status})
+                                {r.round_code}
                             </option>
                         ))}
                     </Select>
@@ -485,7 +494,7 @@ export function ChecksPage() {
                                                 </i>
                                             </span>
                                             <strong>{passFindings}</strong>
-                                            <small>PASS</small>
+                                            <small>Quy tắc đạt</small>
                                         </div>
                                         <div
                                             className={`mvp-kpi ${violationFindings > 0 ? 'kpi-clay' : 'kpi-sage'}`}
@@ -497,7 +506,7 @@ export function ChecksPage() {
                                                 </i>
                                             </span>
                                             <strong>{violationFindings}</strong>
-                                            <small>VIOLATION</small>
+                                            <small>Cần xử lý</small>
                                         </div>
                                         <div
                                             className={`mvp-kpi ${insufficientFindings > 0 ? 'kpi-brass' : ''}`}
@@ -511,7 +520,7 @@ export function ChecksPage() {
                                             <strong>
                                                 {insufficientFindings}
                                             </strong>
-                                            <small>INSUFFICIENT_DATA</small>
+                                            <small>Chưa đủ cơ sở</small>
                                         </div>
                                         <div className="mvp-kpi">
                                             <span className="mvp-kpi-label">
@@ -587,6 +596,7 @@ export function ChecksPage() {
                                             ))}
                                         </div>
                                         <span className="mvp-code">
+                                            Mốc dữ liệu nguồn:{' '}
                                             {report.source_revision_token}
                                         </span>
                                     </div>
@@ -604,32 +614,23 @@ export function ChecksPage() {
                                                         className="mvp-check-result"
                                                     >
                                                         <div>
-                                                            <span className="mvp-code">
-                                                                {item.br_code}
-                                                            </span>
-                                                            <div
-                                                                style={{
-                                                                    marginTop: 4,
-                                                                }}
+                                                            <span
+                                                                className={`mvp-status ${item.result_status}`}
                                                             >
-                                                                <span
-                                                                    className={`mvp-status ${item.result_status}`}
-                                                                >
-                                                                    {validationStatusLabel(
-                                                                        item.result_status,
-                                                                    )}
-                                                                </span>
-                                                            </div>
+                                                                {validationStatusLabel(
+                                                                    item.result_status,
+                                                                )}
+                                                            </span>
                                                         </div>
                                                         <div>
-                                                            <h3>
-                                                                {
-                                                                    item.subject_ref
-                                                                }{' '}
-                                                                ·{' '}
-                                                                {
-                                                                    item.calculation_period
+                                                            <h3
+                                                                title={
+                                                                    item.br_code
                                                                 }
+                                                            >
+                                                                {validationRuleLabel(
+                                                                    item.br_code,
+                                                                )}
                                                             </h3>
                                                             <p>
                                                                 {item.message}
@@ -676,16 +677,17 @@ export function ChecksPage() {
                     <section className="panel">
                         <div className="panel-head">
                             <div>
-                                <h2>Tham số đánh giá sẵn sàng (Readiness)</h2>
+                                <h2>Tham số đánh giá sẵn sàng</h2>
                                 <p>
                                     Chọn cấu hình tối ưu cùng bộ quy tắc, hoặc
                                     để trống cả hai để chỉ kiểm tra dữ liệu nền.
                                 </p>
                             </div>
                             {readiness ? (
-                                <code className="mvp-code">
+                                <span className="mvp-code">
+                                    Mốc dữ liệu nguồn:{' '}
                                     {readiness.source_revision_token}
-                                </code>
+                                </span>
                             ) : null}
                         </div>
                         <div className="panel-body">
@@ -748,7 +750,7 @@ export function ChecksPage() {
                         <div className="section-gap">
                             <RoleStateCard
                                 kind="error"
-                                title="Không thể đánh giá tiền kiểm readiness"
+                                title="Không thể đánh giá tiền kiểm nguồn"
                                 detail={formatPreparationApiError(
                                     readinessQuery.error,
                                 )}
@@ -802,8 +804,13 @@ export function ChecksPage() {
                                         className="muted"
                                         style={{ fontSize: 12, marginTop: 3 }}
                                     >
-                                        Hiệu lực {readiness.starts_on} →{' '}
-                                        {readiness.ends_on} ·{' '}
+                                        Hiệu lực{' '}
+                                        {formatDateRange(
+                                            readiness.starts_on,
+                                            readiness.ends_on,
+                                            '—',
+                                        )}{' '}
+                                        ·{' '}
                                         {readiness.preflight_only
                                             ? 'Chỉ kiểm tra dữ liệu nguồn'
                                             : 'Đã kiểm tra đủ dữ liệu tối ưu'}
@@ -853,7 +860,7 @@ export function ChecksPage() {
                                     className={`mvp-kpi ${errorCount > 0 ? 'kpi-clay' : 'kpi-sage'}`}
                                 >
                                     <span className="mvp-kpi-label">
-                                        LỖI CHẶN (ERROR)
+                                        LỖI CHẶN
                                         <i>
                                             <Icon name="shield" />
                                         </i>
@@ -865,7 +872,7 @@ export function ChecksPage() {
                                     className={`mvp-kpi ${warningCount > 0 ? 'kpi-brass' : ''}`}
                                 >
                                     <span className="mvp-kpi-label">
-                                        CẢNH BÁO (WARNING)
+                                        CẢNH BÁO
                                         <i>
                                             <Icon name="warning" />
                                         </i>
@@ -975,7 +982,7 @@ export function ChecksPage() {
                                 <div
                                     className="mvp-tabs"
                                     role="tablist"
-                                    aria-label="Lọc mức độ issue"
+                                    aria-label="Lọc mức độ cảnh báo"
                                 >
                                     {(
                                         [
@@ -1028,7 +1035,7 @@ export function ChecksPage() {
                                 ) : (
                                     <RoleStateCard
                                         kind="empty"
-                                        title="Không có issue nào ở nhóm mức độ đang chọn"
+                                        title="Không có vấn đề nào ở nhóm mức độ đang chọn"
                                         detail="Chọn tab Tất cả để xem toàn bộ báo cáo kiểm tra của đợt."
                                     />
                                 )}

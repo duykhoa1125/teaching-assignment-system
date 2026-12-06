@@ -15,6 +15,7 @@ import {
 import type { PlanSnapshot } from '@/features/governance/types';
 import {
     ActorIdentity,
+    PillBadge,
     RolePageHeader,
     RoleStateCard,
 } from '@/features/session/role-ui';
@@ -22,7 +23,7 @@ import { phaseDisplayLabels } from '@/features/session/roles';
 import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
-import { Dialog } from '@/shared/ui/dialog';
+import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
@@ -39,15 +40,17 @@ export function HistoryPage() {
 
     const [selectedSnapshot, setSelectedSnapshot] =
         useState<PlanSnapshot | null>(null);
+    const [confirmRestoreSnapshot, setConfirmRestoreSnapshot] =
+        useState<PlanSnapshot | null>(null);
 
     if (!canViewHistory) {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    title="Lịch sử phiên bản"
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
-                <Stage2Placeholder title="Lịch sử snapshot thuộc Giai đoạn 2" />
+                <Stage2Placeholder title="Lịch sử bản chụp thuộc Giai đoạn 2" />
             </>
         );
     }
@@ -56,8 +59,8 @@ export function HistoryPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    title="Lịch sử phiên bản"
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
                     <RoleStateCard
@@ -74,8 +77,8 @@ export function HistoryPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Một phương án hiện hành. Đầy đủ dấu vết."
-                    description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                    title="Lịch sử phiên bản"
+                    description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 />
                 <section className="panel">
                     <RoleStateCard
@@ -131,10 +134,11 @@ export function HistoryPage() {
                 snapshotId: snapshot.id,
                 actorName,
             });
+            setConfirmRestoreSnapshot(null);
             setSelectedSnapshot(null);
             toast({
-                title: `Đã khôi phục thành DRAFT V${next.version_no}`,
-                description: `Nguồn từ ${snapshot.id}.`,
+                title: `Đã khôi phục thành bản nháp V${next.version_no}`,
+                description: `Khôi phục từ ${snapshot.title}.`,
                 tone: 'success',
             });
             void navigate('/assignment');
@@ -152,8 +156,8 @@ export function HistoryPage() {
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Một phương án hiện hành. Đầy đủ dấu vết."
-                description="Snapshot giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
+                title="Lịch sử phiên bản"
+                description="Bản chụp lưu giữ hồ sơ, nhu cầu, quy tắc, cấu hình, tải và phản hồi nguồn."
                 roundLabel={gov.round_code}
                 actions={
                     <button
@@ -177,16 +181,34 @@ export function HistoryPage() {
                             <Icon name="assignment" />
                         </span>
                         <div className="grow">
-                            <strong>
-                                V{gov.version_no}/r{gov.revision_no} · Hiện hành
-                            </strong>
+                            <div
+                                className="flex"
+                                style={{ gap: 8, flexWrap: 'wrap' }}
+                            >
+                                <strong>
+                                    V{gov.version_no}/r{gov.revision_no}
+                                </strong>
+                                <PillBadge label="Hiện hành" dot />
+                            </div>
                             <p>
+                                {orderedSnapshots[0]
+                                    ? `${formatGovernanceDateTime(orderedSnapshots[0].at)} · `
+                                    : ''}
                                 {phaseDisplayLabels[gov.phase] ?? gov.phase} ·{' '}
                                 {gov.source_version_no !== null
                                     ? `Nguồn V${gov.source_version_no}`
                                     : 'Bản nháp đầu vào'}
                             </p>
                         </div>
+                        {orderedSnapshots[0]?.by || account?.display_name ? (
+                            <ActorIdentity
+                                actor={
+                                    orderedSnapshots[0]?.by ??
+                                    account?.display_name ??
+                                    ''
+                                }
+                            />
+                        ) : null}
                         <Link className="btn small" to="/assignment">
                             Mở phương án
                         </Link>
@@ -222,7 +244,7 @@ export function HistoryPage() {
                             <p>
                                 {formatGovernanceDateTime(snap.at)} ·{' '}
                                 {snap.is_full
-                                    ? 'Snapshot đầy đủ'
+                                    ? 'Bản chụp đầy đủ'
                                     : 'Bản lưu cũ · chỉ có nhu cầu'}
                             </p>
                         </div>
@@ -255,8 +277,8 @@ export function HistoryPage() {
                 busy={restoreMutation.isPending}
                 title={
                     selectedSnapshot
-                        ? `Snapshot · V${selectedSnapshot.version_no}/r${selectedSnapshot.revision_no}`
-                        : 'Snapshot'
+                        ? `Bản chụp · V${selectedSnapshot.version_no}/r${selectedSnapshot.revision_no}`
+                        : 'Bản chụp'
                 }
                 description={selectedSnapshot?.title}
                 wide
@@ -264,9 +286,11 @@ export function HistoryPage() {
                 {selectedSnapshot ? (
                     <>
                         {selectedSnapshot.is_full ? (
-                            <SnapshotDocumentMarkup
-                                snapshot={selectedSnapshot}
-                            />
+                            <div className="mvp-print-preview">
+                                <SnapshotDocumentMarkup
+                                    snapshot={selectedSnapshot}
+                                />
+                            </div>
                         ) : (
                             <>
                                 <div className="mvp-note warning">
@@ -342,20 +366,43 @@ export function HistoryPage() {
                                     className="btn primary"
                                     disabled={restoreMutation.isPending}
                                     onClick={() =>
-                                        void handleRestoreSnapshot(
+                                        setConfirmRestoreSnapshot(
                                             selectedSnapshot,
                                         )
                                     }
                                 >
                                     {restoreMutation.isPending
                                         ? 'Đang khôi phục…'
-                                        : 'Khôi phục thành DRAFT mới'}
+                                        : 'Khôi phục thành bản nháp mới'}
                                 </button>
                             ) : null}
                         </div>
                     </>
                 ) : null}
             </Dialog>
+
+            <ConfirmDialog
+                variant="prototype"
+                open={confirmRestoreSnapshot !== null}
+                onOpenChange={(open) => {
+                    if (!open && !restoreMutation.isPending) {
+                        setConfirmRestoreSnapshot(null);
+                    }
+                }}
+                title="Xác nhận khôi phục bản chụp"
+                description={
+                    confirmRestoreSnapshot
+                        ? `Hệ thống sẽ tạo một phiên bản nháp mới từ "${confirmRestoreSnapshot.title}" để bạn tiếp tục chỉnh sửa. Bản chụp lịch sử hiện tại vẫn được giữ nguyên.`
+                        : undefined
+                }
+                confirmLabel="Khôi phục bản nháp"
+                busy={restoreMutation.isPending}
+                onConfirm={() => {
+                    if (confirmRestoreSnapshot) {
+                        void handleRestoreSnapshot(confirmRestoreSnapshot);
+                    }
+                }}
+            />
         </div>
     );
 }

@@ -121,11 +121,17 @@ export function ApplicabilityStep({
             render: (row) => (
                 <div
                     className="mvp-actions"
-                    style={{ justifyContent: 'flex-end' }}
+                    style={{
+                        justifyContent: 'flex-end',
+                        flexWrap: 'nowrap',
+                        gap: 6,
+                    }}
                 >
                     <button
                         type="button"
-                        className="btn small"
+                        className="icon-btn"
+                        title="Phân loại"
+                        aria-label={`Phân loại ${formatAppLabel(row)}`}
                         onClick={() =>
                             setAppModal({
                                 editing: row,
@@ -142,11 +148,12 @@ export function ApplicabilityStep({
                         }
                     >
                         <Icon name="edit" />
-                        Phân loại
                     </button>
                     <button
                         type="button"
-                        className="btn small danger"
+                        className="icon-btn catalog-delete-action"
+                        title="Xóa"
+                        aria-label={`Xóa ${formatAppLabel(row)}`}
                         onClick={() =>
                             setDeleteTarget({
                                 kind: 'applicability',
@@ -155,7 +162,7 @@ export function ApplicabilityStep({
                             })
                         }
                     >
-                        Xóa
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),
@@ -212,7 +219,7 @@ export function ApplicabilityStep({
                         value={appScopeFilter}
                         onChange={(e) => setAppScopeFilter(e.target.value)}
                     >
-                        <option value="">Tất cả phạm vi khối–môn</option>
+                        <option value="">Tất cả phạm vi</option>
                         {scopes.map((s) => (
                             <option key={s.id} value={s.id}>
                                 {formatScopeLabel(s)}

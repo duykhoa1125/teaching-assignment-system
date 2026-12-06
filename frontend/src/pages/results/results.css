@@ -140,6 +140,40 @@
     color: var(--ink);
 }
 
+.results-config-item .solver-status-label {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.results-config-item .solver-status-warning {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.results-config-item .solver-status-danger {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.solver-config-advanced {
+    margin-top: 16px;
+}
+
+.solver-config-advanced > summary {
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.solver-config-advanced[open] > summary {
+    margin-bottom: 12px;
+}
+
 .results-chart-card {
     margin-bottom: 22px;
 }
@@ -241,4 +275,68 @@
         grid-template-columns: minmax(90px, 120px) 1fr auto;
         gap: 10px;
     }
+}
+
+/* Pin PDF preview dialog header/controls/footer; only the preview region scrolls */
+.tass-shell .prototype-dialog .modal:has(.mvp-print-preview) {
+    display: flex;
+    flex-direction: column;
+    max-height: 90dvh;
+}
+
+.tass-shell .prototype-dialog .modal:has(.mvp-print-preview) > .modal-header {
+    flex-shrink: 0;
+}
+
+.tass-shell .prototype-dialog .modal:has(.mvp-print-preview) > .modal-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tass-shell
+    .prototype-dialog
+    .modal:has(.mvp-print-preview)
+    > .modal-body
+    > :not(.mvp-print-preview) {
+    flex-shrink: 0;
+}
+
+.tass-shell
+    .prototype-dialog
+    .modal:has(.mvp-print-preview)
+    .mvp-print-preview {
+    flex: 1 1 auto;
+    min-height: 200px;
+    max-height: none;
+    overflow-y: auto;
+}
+
+.tass-shell .document-hash-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.tass-shell .document-hash-row .mvp-code {
+    overflow-wrap: anywhere;
+}
+
+.tass-shell .mvp-filter .document-view-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tass-shell .mvp-document-head .document-view-subtitle {
+    width: fit-content;
+    margin-top: 10px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--ink);
+    font-weight: 600;
 }

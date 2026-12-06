@@ -1,5 +1,6 @@
 import { Dialog } from '@/shared/ui/dialog';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import { formatDateRange } from '@/shared/ui/format';
 import type { DemandType } from '@/features/preparation/types';
 import type { PreparationData } from './use-preparation-data';
 import type { RequiredComponentEditor } from './use-required-component-editor';
@@ -96,14 +97,12 @@ export function RequiredComponentDialog({
                             })
                         }
                     >
-                        <option value="STANDARD">
-                            Giảng dạy chuẩn (STANDARD)
-                        </option>
+                        <option value="STANDARD">Giảng dạy chuẩn</option>
                         <option value="SPECIALIZED_TOPIC">
-                            Chuyên đề lựa chọn (SPECIALIZED_TOPIC)
+                            Chuyên đề lựa chọn
                         </option>
                         <option value="ENRICHMENT">
-                            Tăng cường / hoạt động (ENRICHMENT)
+                            Tăng cường / hoạt động
                         </option>
                     </SelectField>
                     <InputField
@@ -152,10 +151,15 @@ export function RequiredComponentDialog({
                             })
                         }
                     >
-                        <option value="">Tự liên kết hoặc chưa gắn nhu cầu</option>
+                        <option value="">
+                            Tự liên kết hoặc chưa gắn nhu cầu
+                        </option>
                         {matchingDemands.map((d) => (
                             <option key={d.id} value={d.id}>
-                                Demand #{d.id} · {d.periods_per_week} tiết/tuần ({d.valid_from} → {d.valid_to})
+                                Nhu cầu #{d.id} · {d.periods_per_week} tiết/tuần
+                                (
+                                {formatDateRange(d.valid_from, d.valid_to, '—')}
+                                )
                             </option>
                         ))}
                     </SelectField>

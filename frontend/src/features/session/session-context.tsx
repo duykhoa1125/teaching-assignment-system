@@ -504,7 +504,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             if (found) {
                 notify({
                     title: `Đã chuyển sang ${found.label}.`,
-                    tone: 'info',
+                    tone: 'success',
                 });
             }
         },

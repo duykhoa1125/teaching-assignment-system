@@ -181,10 +181,10 @@ export function validateSubjectForm(input: {
         errors.name = 'Tên môn học không quá 200 ký tự.';
 
     if (!isValidIsoDate(from))
-        errors.valid_from = 'Ngày bắt đầu phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_from = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     if (to) {
         if (!isValidIsoDate(to)) {
-            errors.valid_to = 'Ngày kết thúc phải đúng định dạng YYYY-MM-DD.';
+            errors.valid_to = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
         } else if (isValidIsoDate(from) && to < from) {
             errors.valid_to = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.';
         }
@@ -309,9 +309,9 @@ export function validateAcademicYearForm(input: {
     else if (code.length > 30)
         errors.year_code = 'Mã năm học không quá 30 ký tự.';
     if (!isValidIsoDate(input.starts_on))
-        errors.starts_on = 'Ngày bắt đầu không hợp lệ (YYYY-MM-DD).';
+        errors.starts_on = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     if (!isValidIsoDate(input.ends_on))
-        errors.ends_on = 'Ngày kết thúc không hợp lệ (YYYY-MM-DD).';
+        errors.ends_on = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     else if (
         isValidIsoDate(input.starts_on) &&
         input.ends_on.trim() < input.starts_on.trim()
@@ -349,9 +349,9 @@ export function validateSemesterForm(input: {
         errors.semester_no = 'Số thứ tự học kỳ phải là số nguyên từ 1 đến 4.';
     }
     if (!isValidIsoDate(input.starts_on))
-        errors.starts_on = 'Ngày bắt đầu không hợp lệ (YYYY-MM-DD).';
+        errors.starts_on = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     if (!isValidIsoDate(input.ends_on))
-        errors.ends_on = 'Ngày kết thúc không hợp lệ (YYYY-MM-DD).';
+        errors.ends_on = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     else if (
         isValidIsoDate(input.starts_on) &&
         input.ends_on.trim() < input.starts_on.trim()
@@ -404,10 +404,10 @@ export function validateAssignmentRoundForm(input: {
     const opens = input.opens_at.trim();
     const closes = input.closes_at.trim();
     if (opens && !isValidIsoDateTime(opens)) {
-        errors.opens_at = 'Thời điểm mở đợt không hợp lệ (ISO-8601).';
+        errors.opens_at = 'Vui lòng chọn thời điểm mở đợt hợp lệ.';
     }
     if (closes && !isValidIsoDateTime(closes)) {
-        errors.closes_at = 'Thời điểm đóng đợt không hợp lệ (ISO-8601).';
+        errors.closes_at = 'Vui lòng chọn thời điểm đóng đợt hợp lệ.';
     } else if (
         opens &&
         closes &&

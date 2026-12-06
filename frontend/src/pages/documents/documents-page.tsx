@@ -51,7 +51,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <Stage2Placeholder title="Xuất tài liệu PDF thuộc Giai đoạn 2" />
@@ -63,7 +63,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <section className="panel">
@@ -81,7 +81,7 @@ export function DocumentsPage() {
         return (
             <>
                 <RolePageHeader
-                    title="Tài liệu giữ nguyên nguồn đã phát hành."
+                    title="Tài liệu đã phát hành"
                     description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 />
                 <section className="panel">
@@ -184,10 +184,31 @@ export function DocumentsPage() {
         );
     }
 
+    async function handleCopySha256(doc: ExportDocumentRecord) {
+        try {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error(
+                    'Trình duyệt chưa hỗ trợ sao chép vào clipboard.',
+                );
+            }
+            await navigator.clipboard.writeText(doc.sha256);
+            toast({
+                title: 'Đã sao chép mã SHA-256',
+                tone: 'success',
+            });
+        } catch {
+            toast({
+                title: 'Không thể sao chép mã SHA-256',
+                description: 'Hãy kiểm tra quyền clipboard của trình duyệt.',
+                tone: 'error',
+            });
+        }
+    }
+
     return (
         <div className="fe05-page">
             <RolePageHeader
-                title="Tài liệu giữ nguyên nguồn đã phát hành."
+                title="Tài liệu đã phát hành"
                 description="Mỗi PDF có snapshot, lượt kiểm tra, SHA-256 và thời điểm lưu."
                 roundLabel={gov.round_code}
                 actions={
@@ -228,11 +249,24 @@ export function DocumentsPage() {
                                     <ActorIdentity actor={doc.by} />
                                 </div>
                                 <p>
-                                    {formatPeriods(doc.bytes / 1024)} KB ·{' '}
-                                    {doc.validation_id}
+                                    {formatPeriods(doc.bytes / 1024)} KB · Đã
+                                    kiểm tra đạt chuẩn
                                 </p>
-                                <div className="mvp-code">
-                                    SHA-256 {doc.sha256}
+                                <div className="document-hash-row">
+                                    <span className="mvp-code">
+                                        SHA-256 {doc.sha256.slice(0, 12)}…
+                                        {doc.sha256.slice(-8)}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="btn small"
+                                        aria-label={`Sao chép mã SHA-256 của ${doc.filename}`}
+                                        onClick={() =>
+                                            void handleCopySha256(doc)
+                                        }
+                                    >
+                                        Sao chép
+                                    </button>
                                 </div>
                             </div>
                             <div className="mvp-actions">
@@ -245,7 +279,7 @@ export function DocumentsPage() {
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn primary"
+                                    className="btn"
                                     onClick={() => handleDownloadStored(doc)}
                                 >
                                     Tải lại PDF
@@ -256,8 +290,8 @@ export function DocumentsPage() {
                 ) : (
                     <div className="mvp-empty">
                         <StateIllustration kind="documents" />
-                        Chưa có tài liệu đã phát hành. PDF nháp không được ghi
-                        thành ExportRecord.
+                        Chưa có tài liệu đã phát hành. PDF nháp không được lưu
+                        vào danh sách phát hành chính thức.
                     </div>
                 )}
             </section>
@@ -265,9 +299,9 @@ export function DocumentsPage() {
             <div className="mvp-note">
                 <Icon name="shield" />
                 <span>
-                    Tệp cũ được tải từ đúng các byte đã lưu, không dựng lại bằng
-                    dữ liệu hiện hành. Dữ liệu nằm trên phiên trình duyệt; chưa
-                    thay kho lưu trữ máy chủ.
+                    Tài liệu đã phát hành được tải nguyên bản theo thời điểm
+                    lưu, không bị thay đổi theo dữ liệu mới. Dữ liệu nằm trên
+                    phiên trình duyệt; chưa thay kho lưu trữ máy chủ.
                 </span>
             </div>
 
@@ -283,7 +317,7 @@ export function DocumentsPage() {
                 wide
             >
                 <div className="mvp-filter" style={{ marginBottom: 16 }}>
-                    <label>
+                    <label className="document-view-label">
                         Góc nhìn{' '}
                         <Select
                             name="export_mode"
@@ -320,10 +354,9 @@ export function DocumentsPage() {
                     <div className="mvp-note warning">
                         <Icon name="warning" />
                         <span>
-                            Phát hành chính thức yêu cầu{' '}
-                            <code>READY_TO_EXPORT</code>, mọi ý kiến đã xử lý và
-                            kiểm tra hiện hành đạt chuẩn tuần. Bản nháp chỉ dùng
-                            để rà soát.
+                            Phát hành chính thức yêu cầu trạng thái sẵn sàng
+                            phát hành, mọi ý kiến đã xử lý và kiểm tra hiện hành
+                            đạt chuẩn tuần. Bản nháp chỉ dùng để rà soát.
                         </span>
                     </div>
                 ) : null}
@@ -361,7 +394,7 @@ export function DocumentsPage() {
                     ) : (
                         <button
                             type="button"
-                            className="btn"
+                            className="btn primary"
                             disabled={exportBusy}
                             onClick={() => void handleGeneratePdf(true)}
                         >

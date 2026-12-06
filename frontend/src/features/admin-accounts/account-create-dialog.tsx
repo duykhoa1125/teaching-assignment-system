@@ -146,7 +146,7 @@ export function CreateAdminAccountDialog({
                     <input
                         type="text"
                         data-dialog-autofocus
-                        placeholder="vd: gv.nguyen.a"
+                        placeholder="VD: gv.nguyen.a"
                         value={loginName}
                         disabled={mutation.isPending}
                         aria-invalid={errors.loginName ? 'true' : undefined}
@@ -173,7 +173,7 @@ export function CreateAdminAccountDialog({
                     </span>
                     <input
                         type="text"
-                        placeholder="vd: Nguyễn Văn A"
+                        placeholder="VD: Nguyễn Văn A"
                         value={displayName}
                         disabled={mutation.isPending}
                         aria-invalid={errors.displayName ? 'true' : undefined}
@@ -272,9 +272,7 @@ export function CreateAdminAccountDialog({
                                         onChange={() => toggleRole(roleCode)}
                                     />
                                     <span>
-                                        <strong>
-                                            {def.label} ({def.name})
-                                        </strong>
+                                        <strong>{def.label}</strong>
                                         <small>{def.description}</small>
                                     </span>
                                 </label>

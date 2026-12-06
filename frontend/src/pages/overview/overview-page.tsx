@@ -108,11 +108,12 @@ export function OverviewPage() {
               ) ?? null)
             : null;
 
-    const canRunSolver = dashboard?.phase === 'DRAFT';
-
     const renderPageHeader = () => (
         <div className={`${styles.pageHeading} page-heading`}>
-            <PageHeadingContent>
+            <PageHeadingContent
+                pageTitle="Tổng quan"
+                description="Những điều quan trọng cho kế hoạch giảng dạy, ở cùng một nơi."
+            >
                 <div>
                     <div className={`${styles.eyebrow} eyebrow`}>
                         <span className={styles.sectionIndex}>
@@ -121,7 +122,7 @@ export function OverviewPage() {
                         <span className={styles.eyebrowDivider}>/</span>
                         <span>{`${activeTitle} · ${activeYear}`}</span>
                     </div>
-                    <h1>Một góc nhìn. Cả học kỳ.</h1>
+                    <h1>Tổng quan</h1>
                     <p className={styles.subtitle}>
                         Những điều quan trọng cho kế hoạch giảng dạy, ở cùng một
                         nơi.
@@ -231,27 +232,6 @@ export function OverviewPage() {
             {renderPageHeader()}
 
             <ReadinessBanner
-                actions={
-                    <>
-                        <button
-                            type="button"
-                            className="btn"
-                            onClick={() => void navigate('/statistics')}
-                        >
-                            <Icon name="chart" />
-                            Thống kê
-                        </button>
-                        <button
-                            type="button"
-                            className="btn primary"
-                            disabled={!canRunSolver}
-                            onClick={() => void navigate('/solver-runs')}
-                        >
-                            <Icon name="spark" />
-                            Sinh đề xuất
-                        </button>
-                    </>
-                }
                 readiness={dashboard.readiness}
                 validationStatus={dashboard.validation_status}
                 latestSolverStatus={dashboard.latest_solver_status}
@@ -273,7 +253,7 @@ export function OverviewPage() {
                         <div>
                             <div className={`${styles.eyebrow} eyebrow`}>
                                 <span className={styles.sectionIndex}>
-                                    01 / WORKLOAD
+                                    01 / TẢI GIẢNG DẠY
                                 </span>
                             </div>
                             <h2>Nhịp tải giảng dạy</h2>

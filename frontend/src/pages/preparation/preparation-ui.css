@@ -1,4 +1,41 @@
 /* Keep the original modal footer flush when a feature form owns its buttons. */
+.preparation-applicability-form {
+    align-items: start;
+}
+
+.tass-shell .preparation-readiness-issue {
+    grid-template-columns: minmax(150px, 165px) minmax(0, 1fr) auto;
+}
+
+@media (max-width: 1100px) {
+    .tass-shell .preparation-readiness-issue {
+        grid-template-columns: minmax(150px, 165px) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .tass-shell .preparation-readiness-issue {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.fe05-page .mvp-kpis {
+    margin: 12px 0;
+    gap: 10px;
+}
+.fe05-page .mvp-kpi {
+    padding: 13px 16px;
+}
+.fe05-page .mvp-kpi > strong {
+    font-size: 24px;
+    margin: 4px 0 2px;
+}
+.fe05-page .mvp-stepper {
+    margin: 12px 0 16px;
+}
+.fe05-page .mvp-stepper button {
+    padding: 10px 12px;
+}
 .tass-shell .prototype-dialog .modal-body .modal-footer {
     margin: 20px -27px -25px;
 }

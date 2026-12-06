@@ -102,7 +102,7 @@ export function TeacherDrawer({
                             </span>
                         </div>
                         <h2 id={titleId}>Hồ sơ giáo viên</h2>
-                        <p>{`${teacher.teacher_code} · ${teacher.department_name}`}</p>
+                        <p>{teacher.teacher_code}</p>
                     </div>
                     <button
                         ref={closeButtonRef}
@@ -123,23 +123,21 @@ export function TeacherDrawer({
                         />
                         <div>
                             <h2>{teacher.full_name}</h2>
-                            <p>{teacher.department_name}</p>
                         </div>
                     </div>
 
-                    <div className={styles.drawerTags}>
-                        {teacher.subjects.map((subject) => (
-                            <span
-                                key={subject}
-                                className={`${styles.pill} ${styles.pillGray}`}
-                            >
-                                {subject}
-                            </span>
-                        ))}
-                        <span className={styles.pill}>
-                            Đã xác nhận chuyên môn
-                        </span>
-                    </div>
+                    {teacher.subjects.length > 0 ? (
+                        <div className={styles.drawerTags}>
+                            {teacher.subjects.map((subject) => (
+                                <span
+                                    key={subject}
+                                    className={`${styles.pill} ${styles.pillGray}`}
+                                >
+                                    {subject}
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
 
                     <div className={styles.drawerSectionLabel}>
                         Tổng công tác / định mức
@@ -186,11 +184,11 @@ export function TeacherDrawer({
                             {formatPeriods(teacher.reduction_periods)}
                         </div>
                         <div>
-                            <small>W / Q</small>
+                            <small>W · Thực dạy / Q · Còn lại</small>
                             {`${formatPeriods(teacher.working_periods)} / ${formatPeriods(teacher.quota_remaining)}`}
                         </div>
                         <div>
-                            <small>Trần minh họa</small>
+                            <small>Trần tuần</small>
                             {`${teacher.weekly_limit} tiết / tuần`}
                         </div>
                     </div>

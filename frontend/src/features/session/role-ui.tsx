@@ -9,7 +9,7 @@ import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
 import { useSession } from './use-session';
-import { accountPortraitSpec } from './roles';
+import { accountPortraitSpec, resolveMockSchoolLabel } from './roles';
 import type { AuthAccount } from './types';
 
 export type PillTone = '' | 'gray' | 'amber' | 'red' | 'purple';
@@ -48,12 +48,12 @@ export function RolePageHeader({
             ? (activeContext?.school ?? `Trường #${account.school_id}`)
             : 'TÀI KHOẢN CÁ NHÂN'
         : account && account.school_id > 0
-          ? 'THPT An Hòa'
+          ? (activeContext?.school ?? resolveMockSchoolLabel(account.school_id))
           : 'TÀI KHOẢN CÁ NHÂN';
 
     return (
         <div className="page-heading">
-            <PageHeadingContent>
+            <PageHeadingContent pageTitle={title} description={description}>
                 <div>
                     <div className="eyebrow">
                         <span className="section-index">
@@ -63,7 +63,9 @@ export function RolePageHeader({
                         <span>{contextLabel ?? scopeLabel}</span>
                     </div>
                     <h1>{title}</h1>
-                    <p className="subtitle">{description}</p>
+                    {description ? (
+                        <p className="subtitle">{description}</p>
+                    ) : null}
                 </div>
             </PageHeadingContent>
             {actions ? <div className="flex">{actions}</div> : null}
@@ -115,9 +117,11 @@ function hashName(name: string): number {
 export function ActorIdentity({
     actor,
     accounts,
+    compact = true,
 }: {
     actor: string;
     accounts?: readonly AuthAccount[];
+    compact?: boolean;
 }) {
     if (!actor) {
         return <span className="muted">Chưa ghi nhận</span>;
@@ -140,7 +144,7 @@ export function ActorIdentity({
                 name={actor}
                 portraitKey={spec.portraitKey}
                 colorIndex={spec.colorIndex}
-                compact
+                compact={compact}
             />
         );
     }
@@ -150,7 +154,7 @@ export function ActorIdentity({
             name={actor}
             portraitKey={(hash % 12) + 1}
             colorIndex={hash % 6}
-            compact
+            compact={compact}
         />
     );
 }
@@ -173,12 +177,14 @@ export function RoleStateCard({
     detail,
     actions,
     illustration,
+    icon,
 }: {
     kind: 'empty' | 'search' | 'error' | 'success' | 'loading';
     title: string;
     detail: string;
     actions?: ReactNode;
     illustration?: StateIllustrationKind;
+    icon?: PrototypeIconName;
 }) {
     if (kind === 'loading') {
         return (
@@ -199,7 +205,7 @@ export function RoleStateCard({
                 <StateIllustration kind={illustration} />
             ) : (
                 <span className="state-symbol">
-                    <Icon name={STATE_SYMBOLS[kind]} />
+                    <Icon name={icon ?? STATE_SYMBOLS[kind]} />
                 </span>
             )}
             <h3>{title}</h3>

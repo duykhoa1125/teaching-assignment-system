@@ -269,7 +269,9 @@ test('fetches /api/auth/csrf automatically in browser context when cookie is abs
 
 test('notifies unauthorized subscribers on 401 SESSION_EXPIRED from non-auth API calls', async () => {
     const received = [];
-    const unsubscribe = subscribeUnauthorized((notice) => received.push(notice));
+    const unsubscribe = subscribeUnauthorized((notice) =>
+        received.push(notice),
+    );
     mock.method(globalThis, 'fetch', async () =>
         Response.json(
             {

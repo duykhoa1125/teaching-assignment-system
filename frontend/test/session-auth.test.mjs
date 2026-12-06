@@ -223,7 +223,7 @@ test('isSessionRecordValid checks canonical status, assigned roles, and idle win
         user_id: 2,
         school_id: 1,
         teacher_id: null,
-        login_name: 'quanly@tass.demo',
+        login_name: 'quanly.anhoa',
         email: null,
         email_linked: false,
         email_linked_at: null,
@@ -335,7 +335,7 @@ test('MSW canonical auth, session, admin, and teacher handlers honor contracts a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quanly@tass.demo',
+            login: 'quanly.anhoa',
             password: 'wrong-password',
         }),
     });
@@ -347,7 +347,7 @@ test('MSW canonical auth, session, admin, and teacher handlers honor contracts a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quanly@tass.demo',
+            login: 'quanly.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -361,7 +361,7 @@ test('MSW canonical auth, session, admin, and teacher handlers honor contracts a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'kiemnhiem@tass.demo',
+            login: 'kiemnhiem.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -399,7 +399,7 @@ test('MSW canonical auth, session, admin, and teacher handlers honor contracts a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'tamkhoa@tass.demo',
+            login: 'tamkhoa.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });
@@ -446,7 +446,7 @@ test('MSW canonical auth, session, admin, and teacher handlers honor contracts a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            login: 'quanly@tass.demo',
+            login: 'quanly.anhoa',
             password: DEMO_LOGIN_PASSWORD,
         }),
     });

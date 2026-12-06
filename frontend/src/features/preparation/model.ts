@@ -1,3 +1,4 @@
+import { formatDate } from '../../shared/ui/format.ts';
 import { isValidIsoDate } from '../catalogs/model.ts';
 import type {
     ApplicabilityStatus,
@@ -80,7 +81,7 @@ export function toRuleSetVersionOptions(
     return items.map((item) => ({
         id: item.id,
         code: item.rule_set_code,
-        name: `${item.rule_set_code} v${item.version_no} (${item.institution_type})`,
+        name: `${item.rule_set_code} v${item.version_no}`,
         detail: `${item.status} · ${item.valid_from} → ${item.valid_to ?? 'Không giới hạn'}`,
     }));
 }
@@ -165,10 +166,10 @@ export function validateDemandForm(input: {
         errors.status = 'Trạng thái nhu cầu phải là ACTIVE hoặc INACTIVE.';
     }
     if (!isValidIsoDate(input.valid_from)) {
-        errors.valid_from = 'Ngày bắt đầu phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_from = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     }
     if (!isValidIsoDate(input.valid_to)) {
-        errors.valid_to = 'Ngày kết thúc phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_to = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     } else if (
         isValidIsoDate(input.valid_from) &&
         input.valid_to.trim() < input.valid_from.trim()
@@ -244,7 +245,7 @@ export function validateBatchDemands(params: {
     }
     if (!isValidIsoDate(params.validFrom) || !isValidIsoDate(params.validTo)) {
         return {
-            formError: 'Khoảng hiệu lực phải đúng định dạng YYYY-MM-DD.',
+            formError: 'Khoảng hiệu lực không hợp lệ (DD/MM/YYYY).',
             preview: [],
         };
     }
@@ -303,7 +304,7 @@ export function validateBatchDemands(params: {
                 class_code: row.class_code,
                 periods_per_week: periods,
                 status: 'ERROR',
-                message: `Đã có nhu cầu ACTIVE (#${conflicting.id}, ${conflicting.valid_from} → ${conflicting.valid_to}) giao với khoảng này.`,
+                message: `Đã có nhu cầu đang hoạt động (#${conflicting.id}, ${formatDate(conflicting.valid_from)} → ${formatDate(conflicting.valid_to)}) giao với khoảng này.`,
             };
         }
         return {
@@ -368,9 +369,9 @@ export function validateRequiredComponentForm(input: {
         errors.demand_type = 'Loại thành phần không hợp lệ.';
     }
     if (!isValidIsoDate(input.valid_from))
-        errors.valid_from = 'Ngày bắt đầu phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_from = 'Ngày bắt đầu không hợp lệ (DD/MM/YYYY).';
     if (!isValidIsoDate(input.valid_to))
-        errors.valid_to = 'Ngày kết thúc phải đúng định dạng YYYY-MM-DD.';
+        errors.valid_to = 'Ngày kết thúc không hợp lệ (DD/MM/YYYY).';
     else if (
         isValidIsoDate(input.valid_from) &&
         input.valid_to.trim() < input.valid_from.trim()
@@ -404,6 +405,51 @@ export function buildReadinessQuery(
 
 export type PrototypeIssueBadge =
     'PASS' | 'VIOLATION' | 'LOCK_CONFLICT' | 'INSUFFICIENT_DATA' | 'PARTIAL';
+
+const ISSUE_CODE_LABELS: Record<string, string> = {
+    REQUIRED_COMPONENT_DEMAND_MISSING: 'Thiếu nhu cầu bắt buộc',
+    MISSING_DEMAND: 'Thiếu nhu cầu bắt buộc',
+    ROUND_SCOPE_UNCONFIRMED: 'Phạm vi đợt chưa xác nhận',
+    SCOPE_UNCONFIRMED: 'Phạm vi chưa xác nhận',
+    APPLICABILITY_UNDETERMINED: 'Chưa phân loại lớp–môn',
+    COMPONENTS_UNCONFIRMED: 'Tập bắt buộc chưa chốt',
+    CONFIGURATION_SELECTION_REQUIRED: 'Chưa chọn cấu hình',
+    PLAN_ROW_UNASSIGNED: 'Thành phần chưa phân công',
+    HARD_CAP_EXCEEDED: 'Vượt trần tiết/tuần',
+    WEEKLY_LIMIT_EXCEEDED: 'Vượt giới hạn tiết/tuần',
+    ANNUAL_LIMIT_EXCEEDED: 'Vượt giới hạn tiết/năm',
+    LOCK_CONFLICT: 'Xung đột khóa phân công',
+    STALE_INPUT: 'Nguồn dữ liệu đã thay đổi',
+    SOLVER_INPUT_MISSING: 'Thiếu dữ liệu đầu vào',
+    TEACHER_QUOTA_MISMATCH: 'Lệch định mức giáo viên',
+    INSUFFICIENT_QUALIFICATION: 'Thiếu chuyên môn phù hợp',
+    DEMAND_OVERLAP: 'Trùng khoảng hiệu lực nhu cầu',
+    NO_ELIGIBLE_TEACHER: 'Chưa có giáo viên đủ điều kiện',
+};
+
+export function formatReadinessIssueCode(code: string): string {
+    const normalized = code.trim().toUpperCase();
+    return ISSUE_CODE_LABELS[normalized] ?? 'Lưu ý dữ liệu đầu vào';
+}
+
+export function formatReadinessCopy(text: string): string {
+    if (!text) return text;
+    return text
+        .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => formatDate(iso, iso))
+        .replace(
+            /\bREQUIRED_COMPONENT_DEMAND_MISSING\b/g,
+            'Thiếu nhu cầu bắt buộc',
+        )
+        .replace(/\bSPECIALIZED_TOPIC\b/g, 'Chuyên đề lựa chọn')
+        .replace(/\bENRICHMENT\b/g, 'Tăng cường')
+        .replace(/\bSTANDARD\b/g, 'Chính khóa')
+        .replace(/\bACTIVE\b/g, 'Đang hoạt động')
+        .replace(/\bINACTIVE\b/g, 'Ngưng hoạt động')
+        .replace(/\bDRAFT\b/g, 'Bản nháp')
+        .replace(/\bWARNING\b/g, 'Cảnh báo')
+        .replace(/\bERROR\b/g, 'Lỗi chặn')
+        .replace(/\bsolver\b/gi, 'đề xuất tự động');
+}
 
 export function badgeStatusForIssue(
     issue: ReadinessIssue,

@@ -26,7 +26,10 @@ export type SessionContextValue = {
     setAuthNotice: (message: string) => void;
     setLoginDraft: (value: string) => void;
     resetAuthScreen: () => void;
-    login: (login: string, password: string) => Promise<AuthSessionResponse | null>;
+    login: (
+        login: string,
+        password: string,
+    ) => Promise<AuthSessionResponse | null>;
     choosePendingRole: (role: AuthRole) => Promise<void>;
     switchRole: (role: AuthRole) => Promise<void>;
     updateSession: (nextSession: AuthSessionResponse) => void;

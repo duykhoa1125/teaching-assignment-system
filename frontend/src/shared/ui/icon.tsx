@@ -6,6 +6,7 @@ import {
     ChevronRight,
     CircleAlert,
     CircleCheck,
+    EyeOff,
     Inbox,
     Info,
     LayoutDashboard,
@@ -26,13 +27,14 @@ const actionGlyphs = {
     trash: Trash2,
     unlink: Unlink,
     unconfirm: BadgeX,
+    schoolBuilding: School,
+    eyeOff: EyeOff,
 };
 
 const originalByGlyph = new Map<LucideIcon, PrototypeIconName>([
     [LayoutDashboard, 'dashboard'],
     [CalendarRange, 'assignment'],
     [UsersRound, 'teachers'],
-    [School, 'school'],
     [Plus, 'plus'],
     [Check, 'check'],
     [X, 'close'],
@@ -92,7 +94,7 @@ export function Icon({
         <Glyph
             size={size}
             strokeWidth={1.6}
-            className={`icon ${className ?? ''}`}
+            className={`icon ${styles.icon} ${className ?? ''}`}
             aria-hidden="true"
             focusable="false"
         />

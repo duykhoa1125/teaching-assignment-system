@@ -608,7 +608,7 @@ function computeWorkloadRows(
                         annual_limit: null,
                     },
                     message:
-                        'Mock chưa có nguồn tải năm; không suy diễn giá trị bằng 0.',
+                        'Chưa có dữ liệu tải cả năm; không suy diễn giá trị bằng 0.',
                 },
             ],
         };

@@ -295,7 +295,7 @@ export function StatisticsPage() {
             <RoleStateCard
                 kind="loading"
                 title="Đang tải các dòng phân công…"
-                detail="Đang đọc toàn bộ thành phần của snapshot hiện tại."
+                detail="Đang đọc toàn bộ thành phần của bản chụp hiện tại."
             />
         );
     }
@@ -311,12 +311,12 @@ export function StatisticsPage() {
     const missingDemandCount = roundRequired.filter((r) => !r.demand_id).length;
 
     return (
-        <div>
+        <div className="fe05-page">
             <div className="page-control-row">
                 <RolePageHeader
                     roundLabel={activeRound.round_code}
                     contextLabel={`V${String(plan.version_no).padStart(2, '0')} · r${plan.revision_no}`}
-                    title="Thấy rõ đội ngũ. Hiểu đủ nhu cầu."
+                    title="Thống kê"
                     description="Tổng hợp theo môn, khối hoặc lớp và truy về các cặp còn thiếu."
                     actions={
                         <div className="mvp-actions">
@@ -398,7 +398,7 @@ export function StatisticsPage() {
                         </Select>
                     </div>
                     <span className="mvp-code">
-                        Snapshot #{plan.input_snapshot_id} ·{' '}
+                        Bản chụp #{plan.input_snapshot_id} ·{' '}
                         {workloadsQuery.data?.items.length ?? 0} giáo viên
                     </span>
                 </div>
@@ -499,12 +499,22 @@ export function StatisticsPage() {
                         <thead>
                             <tr>
                                 <th>NHÓM</th>
-                                <th>GIÁO VIÊN</th>
-                                <th>THÀNH PHẦN</th>
-                                <th>ĐÃ GÁN</th>
-                                <th>THIẾU GÁN</th>
-                                <th>TỔNG TIẾT</th>
-                                <th>THIẾU TIẾT GÁN</th>
+                                <th style={{ textAlign: 'right' }}>
+                                    GIÁO VIÊN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THÀNH PHẦN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>ĐÃ GÁN</th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THIẾU GÁN
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    TỔNG TIẾT
+                                </th>
+                                <th style={{ textAlign: 'right' }}>
+                                    THIẾU TIẾT GÁN
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -517,12 +527,46 @@ export function StatisticsPage() {
                                                 : row.group}
                                         </strong>
                                     </td>
-                                    <td>{row.teachers}</td>
-                                    <td>{row.total}</td>
-                                    <td>{row.assigned}</td>
-                                    <td>{row.unassigned}</td>
-                                    <td>{formatLoadNumber(row.periods)}</td>
-                                    <td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.teachers}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.total}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {row.assigned}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'right',
+                                            color:
+                                                row.unassigned > 0
+                                                    ? 'var(--red)'
+                                                    : undefined,
+                                            fontWeight:
+                                                row.unassigned > 0
+                                                    ? 700
+                                                    : undefined,
+                                        }}
+                                    >
+                                        {row.unassigned}
+                                    </td>
+                                    <td style={{ textAlign: 'right' }}>
+                                        {formatLoadNumber(row.periods)}
+                                    </td>
+                                    <td
+                                        style={{
+                                            textAlign: 'right',
+                                            color:
+                                                row.unassignedPeriods > 0
+                                                    ? 'var(--red)'
+                                                    : undefined,
+                                            fontWeight:
+                                                row.unassignedPeriods > 0
+                                                    ? 700
+                                                    : undefined,
+                                        }}
+                                    >
                                         {formatLoadNumber(
                                             row.unassignedPeriods,
                                         )}
@@ -561,8 +605,12 @@ export function StatisticsPage() {
                                 <tr>
                                     <th>LỚP</th>
                                     <th>MÔN</th>
-                                    <th>CHƯA GÁN</th>
-                                    <th>THIẾU NHU CẦU</th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        CHƯA GÁN
+                                    </th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        THIẾU NHU CẦU
+                                    </th>
                                     <th>TRẠNG THÁI</th>
                                 </tr>
                             </thead>
@@ -573,8 +621,36 @@ export function StatisticsPage() {
                                             <strong>{pair.className}</strong>
                                         </td>
                                         <td>{pair.subjectName}</td>
-                                        <td>{pair.unassignedRows}</td>
-                                        <td>{pair.missingInputs}</td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                color:
+                                                    pair.unassignedRows > 0
+                                                        ? 'var(--red)'
+                                                        : undefined,
+                                                fontWeight:
+                                                    pair.unassignedRows > 0
+                                                        ? 700
+                                                        : undefined,
+                                            }}
+                                        >
+                                            {pair.unassignedRows}
+                                        </td>
+                                        <td
+                                            style={{
+                                                textAlign: 'right',
+                                                color:
+                                                    pair.missingInputs > 0
+                                                        ? 'var(--red)'
+                                                        : undefined,
+                                                fontWeight:
+                                                    pair.missingInputs > 0
+                                                        ? 700
+                                                        : undefined,
+                                            }}
+                                        >
+                                            {pair.missingInputs}
+                                        </td>
                                         <td>
                                             <span
                                                 className={`mvp-status ${

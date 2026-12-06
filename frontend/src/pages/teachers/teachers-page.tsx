@@ -1,11 +1,18 @@
+import { useQueries } from '@tanstack/react-query';
 import { StateIllustration } from '@/shared/ui/state-illustration';
 import { Select } from '@/shared/ui/select';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeadingContent } from '@/shared/ui/page-heading-content';
 import '@/pages/admin/catalog-actions.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router';
+import { useLocation, useOutletContext } from 'react-router';
+import {
+    useAcademicYearsQuery,
+    useSemestersQuery,
+    useSubjectsQuery,
+} from '@/features/catalogs/queries';
 import { useSession } from '@/features/session/use-session';
+import { teachersApi } from '@/features/teachers/api';
 import {
     buildTeacherListFilters,
     formatTeacherApiError,
@@ -13,11 +20,13 @@ import {
     TEACHERS_PAGE_SIZE,
 } from '@/features/teachers/model';
 import {
+    teacherQueryKeys,
     useSchoolsQuery,
     useTeachersListQuery,
 } from '@/features/teachers/queries';
 import type { School, Teacher } from '@/features/teachers/types';
 import type { WorkspacePreview } from '@/features/workspace/types';
+import { formatPeriods } from '@/features/preparation/model';
 import { Icon } from '@/shared/ui/icon';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { useToast } from '@/shared/ui/toast-context';
@@ -29,7 +38,10 @@ import styles from './teachers-page.module.css';
 type OutletWorkspaceContext = WorkspacePreview['contexts'][number] | undefined;
 
 export function TeachersPage() {
+    const { pathname } = useLocation();
     const outletContext = useOutletContext<OutletWorkspaceContext>();
+    const pageTitleLabel =
+        pathname === '/admin/teachers' ? 'Hồ sơ giáo viên' : 'Hồ sơ & năng lực';
     const { isMockMode, account, role, activeContext } = useSession();
     const notify = useToast();
 
@@ -46,9 +58,7 @@ export function TeachersPage() {
         sessionSchoolId,
     );
     const [nameInput, setNameInput] = useState('');
-    const [codeInput, setCodeInput] = useState('');
     const [debouncedQ, setDebouncedQ] = useState('');
-    const [debouncedCode, setDebouncedCode] = useState('');
     const [offset, setOffset] = useState(0);
 
     const [formState, setFormState] = useState<{
@@ -65,15 +75,13 @@ export function TeachersPage() {
     const addButtonRef = useRef<HTMLButtonElement | null>(null);
     const schoolFilterId = useId();
     const nameFilterId = useId();
-    const codeFilterId = useId();
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
             setDebouncedQ(nameInput);
-            setDebouncedCode(codeInput);
         }, 220);
         return () => window.clearTimeout(timer);
-    }, [nameInput, codeInput]);
+    }, [nameInput]);
 
     function restoreDrawerTriggerIfNeeded(shouldRestore?: boolean) {
         if (!shouldRestore) return;
@@ -89,11 +97,10 @@ export function TeachersPage() {
             buildTeacherListFilters({
                 schoolId: sessionSchoolId ?? schoolFilter,
                 q: debouncedQ,
-                teacherCode: debouncedCode,
                 offset,
                 pageSize: TEACHERS_PAGE_SIZE,
             }),
-        [sessionSchoolId, schoolFilter, debouncedQ, debouncedCode, offset],
+        [sessionSchoolId, schoolFilter, debouncedQ, offset],
     );
 
     const schoolsQuery = useSchoolsQuery();
@@ -115,21 +122,63 @@ export function TeachersPage() {
         TEACHERS_PAGE_SIZE,
     );
 
+    const yearsQuery = useAcademicYearsQuery({ limit: 100, offset: 0 });
+    const semestersQuery = useSemestersQuery({ limit: 100, offset: 0 });
+    const subjectsQuery = useSubjectsQuery({ limit: 100, offset: 0 });
+
+    const subjectNameById = useMemo(
+        () => new Map((subjectsQuery.data ?? []).map((s) => [s.id, s.name])),
+        [subjectsQuery.data],
+    );
+
+    const defaultSemesterBySchoolId = useMemo(() => {
+        const yearSchoolById = new Map(
+            (yearsQuery.data ?? []).map((y) => [y.id, y.school_id]),
+        );
+        const map = new Map<number, number>();
+        const sortedSemesters = (semestersQuery.data ?? [])
+            .slice()
+            .sort(
+                (a, b) => b.starts_on.localeCompare(a.starts_on) || b.id - a.id,
+            );
+        for (const sem of sortedSemesters) {
+            const schoolIdForSem = yearSchoolById.get(sem.academic_year_id);
+            if (schoolIdForSem !== undefined && !map.has(schoolIdForSem)) {
+                map.set(schoolIdForSem, sem.id);
+            }
+        }
+        return map;
+    }, [yearsQuery.data, semestersQuery.data]);
+
+    const profileQueries = useQueries({
+        queries: rows.map((teacher) => {
+            const semId =
+                (activeContext?.school_id === teacher.school_id
+                    ? activeContext.semester_id
+                    : undefined) ??
+                defaultSemesterBySchoolId.get(teacher.school_id) ??
+                null;
+            return {
+                queryKey: teacherQueryKeys.profile(teacher.id, semId ?? 0),
+                queryFn: ({ signal }: { signal: AbortSignal }) =>
+                    teachersApi.profile(teacher.id, semId!, signal),
+                enabled: semId !== null,
+                staleTime: 60_000,
+            };
+        }),
+    });
+
     const hasActiveFilter =
         (sessionSchoolId === undefined && schoolFilter !== undefined) ||
-        nameInput.trim() !== '' ||
-        codeInput.trim() !== '';
+        nameInput.trim() !== '';
 
     function clearAllFilters() {
         setSchoolFilter(sessionSchoolId);
         setNameInput('');
-        setCodeInput('');
         setDebouncedQ('');
-        setDebouncedCode('');
         setOffset(0);
     }
 
-    const currentPage = Math.floor(offset / TEACHERS_PAGE_SIZE) + 1;
     const rangeStart = rows.length > 0 ? offset + 1 : 0;
     const rangeEnd = offset + rows.length;
     const selectedSchool =
@@ -138,7 +187,10 @@ export function TeachersPage() {
     return (
         <div className={styles.teachersRoot}>
             <div className={`${styles.pageHeading} page-heading`}>
-                <PageHeadingContent>
+                <PageHeadingContent
+                    pageTitle={pageTitleLabel}
+                    description="Tra cứu theo trường, mã giáo viên và cập nhật hồ sơ đội ngũ giảng dạy."
+                >
                     <div>
                         <div className={`${styles.eyebrow} eyebrow`}>
                             <span className={styles.sectionIndex}>
@@ -147,7 +199,7 @@ export function TeachersPage() {
                             <span className={styles.eyebrowDivider}>/</span>
                             <span>{activeSchoolLabel}</span>
                         </div>
-                        <h1>Hồ sơ rõ ràng, phân công có căn cứ.</h1>
+                        <h1>{pageTitleLabel}</h1>
                         <p className={styles.subtitle}>
                             Tra cứu theo trường, mã giáo viên và cập nhật hồ sơ
                             đội ngũ giảng dạy.
@@ -177,23 +229,6 @@ export function TeachersPage() {
             ) : null}
 
             <div className={styles.mvpToolbar}>
-                <div className={styles.toolbarMeta}>
-                    <span>
-                        {teachersQuery.isPlaceholderData
-                            ? 'Đang cập nhật kết quả…'
-                            : teachersQuery.isPending
-                              ? 'Đang tải danh sách giáo viên…'
-                              : rows.length > 0
-                                ? `Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
-                                : `0 hồ sơ khớp điều kiện · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
-                    </span>
-                    {teachersQuery.isFetching && !teachersQuery.isPending ? (
-                        <span className={styles.syncBadge} role="status">
-                            Đang cập nhật…
-                        </span>
-                    ) : null}
-                </div>
-
                 <div className={styles.mvpFilter}>
                     <Select
                         id={schoolFilterId}
@@ -226,8 +261,8 @@ export function TeachersPage() {
                             id={nameFilterId}
                             name="q"
                             type="search"
-                            aria-label="Tìm theo họ và tên"
-                            placeholder="Tìm theo họ và tên…"
+                            aria-label="Tìm theo tên hoặc mã giáo viên"
+                            placeholder="Tìm theo tên hoặc mã GV…"
                             value={nameInput}
                             onChange={(event) => {
                                 setNameInput(event.target.value);
@@ -236,27 +271,13 @@ export function TeachersPage() {
                         />
                     </div>
 
-                    <input
-                        id={codeFilterId}
-                        name="teacher_code"
-                        type="search"
-                        className={styles.codeInput}
-                        aria-label="Lọc theo mã giáo viên"
-                        placeholder="Mã GV (chính xác)…"
-                        value={codeInput}
-                        onChange={(event) => {
-                            setCodeInput(event.target.value);
-                            setOffset(0);
-                        }}
-                    />
-
                     {hasActiveFilter ? (
                         <button
                             type="button"
                             className="btn small"
                             onClick={clearAllFilters}
                         >
-                            Xóa lọc
+                            Xóa bộ lọc
                         </button>
                     ) : null}
                     <div className={styles.headingActions}>
@@ -274,7 +295,7 @@ export function TeachersPage() {
                             </button>
                         ) : (
                             <span className={styles.syncBadge}>
-                                Chế độ chỉ xem (theo RBAC)
+                                Chế độ chỉ xem (theo phân quyền)
                             </span>
                         )}
                     </div>
@@ -340,8 +361,8 @@ export function TeachersPage() {
                                 <tr>
                                     <th scope="col">GIÁO VIÊN</th>
                                     <th scope="col">TRƯỜNG HỌC</th>
-                                    <th scope="col">TRẠNG THÁI TRƯỜNG</th>
-                                    <th scope="col">ID HỒ SƠ</th>
+                                    <th scope="col">CHUYÊN MÔN / MÔN DẠY</th>
+                                    <th scope="col">ĐỊNH MỨC</th>
                                     <th
                                         scope="col"
                                         className={styles.rightHeader}
@@ -352,12 +373,27 @@ export function TeachersPage() {
                             </thead>
                             <tbody>
                                 {rows.length > 0 ? (
-                                    rows.map((teacher) => {
+                                    rows.map((teacher, idx) => {
                                         const school = schoolsById.get(
                                             teacher.school_id,
                                         );
-                                        const isActive =
-                                            school?.status === 'ACTIVE';
+                                        const profileQuery =
+                                            profileQueries[idx];
+                                        const profile = profileQuery?.data;
+                                        const subjectNames = Array.from(
+                                            new Set(
+                                                (profile?.qualifications ?? [])
+                                                    .map((q) =>
+                                                        subjectNameById.get(
+                                                            q.subject_id,
+                                                        ),
+                                                    )
+                                                    .filter(Boolean),
+                                            ),
+                                        );
+                                        const baseNorm =
+                                            profile?.workload_bases?.[0]
+                                                ?.base_periods_per_week;
                                         return (
                                             <tr key={teacher.id}>
                                                 <td>
@@ -402,28 +438,46 @@ export function TeachersPage() {
                                                         </strong>
                                                         <small>
                                                             {school?.school_code ??
-                                                                `SCHOOL_${teacher.school_id}`}
+                                                                `Trường #${teacher.school_id}`}
                                                         </small>
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <span
-                                                        className={`${styles.mvpStatus} ${isActive ? styles.statusActive : styles.statusOther}`}
-                                                    >
-                                                        {isActive
-                                                            ? 'ACTIVE'
-                                                            : (school?.status ??
-                                                              'CHƯA RÕ')}
-                                                    </span>
+                                                    {profileQuery?.isPending ? (
+                                                        <span className="muted">
+                                                            Đang tải…
+                                                        </span>
+                                                    ) : subjectNames.length >
+                                                      0 ? (
+                                                        <span>
+                                                            {subjectNames.join(
+                                                                ' · ',
+                                                            )}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="muted">
+                                                            Chưa khai báo
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td>
-                                                    <span
-                                                        className={
-                                                            styles.monoId
-                                                        }
-                                                    >
-                                                        #{teacher.id}
-                                                    </span>
+                                                    {profileQuery?.isPending ? (
+                                                        <span className="muted">
+                                                            —
+                                                        </span>
+                                                    ) : baseNorm !==
+                                                      undefined ? (
+                                                        <strong>
+                                                            {formatPeriods(
+                                                                baseNorm,
+                                                            )}{' '}
+                                                            tiết/tuần
+                                                        </strong>
+                                                    ) : (
+                                                        <span className="muted">
+                                                            Chưa khai báo
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td
                                                     className={styles.rightCell}
@@ -581,16 +635,23 @@ export function TeachersPage() {
 
                     <nav className={styles.tableBottom} aria-label="Phân trang">
                         <span aria-live="polite">
-                            {teachersQuery.isPlaceholderData ? (
-                                'Đang cập nhật kết quả…'
-                            ) : (
+                            {teachersQuery.isPlaceholderData
+                                ? 'Đang cập nhật kết quả…'
+                                : rows.length > 0
+                                  ? `Hiển thị ${rangeStart}–${rangeEnd} · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`
+                                  : `Hiển thị 0 · ${selectedSchool ? selectedSchool.name : 'Tất cả trường'}`}
+                            {teachersQuery.isFetching &&
+                            !teachersQuery.isPending ? (
                                 <>
-                                    Trang {currentPage}
-                                    {rows.length > 0
-                                        ? ` · Dòng ${rangeStart}–${rangeEnd}`
-                                        : ' · Không có dữ liệu'}
+                                    {' '}
+                                    <span
+                                        className={styles.syncBadge}
+                                        role="status"
+                                    >
+                                        Đang cập nhật…
+                                    </span>
                                 </>
-                            )}
+                            ) : null}
                         </span>
                         <div className={styles.paginationControls}>
                             <button
@@ -647,8 +708,7 @@ export function TeachersPage() {
                         mode === 'create' &&
                         ((schoolFilter !== undefined &&
                             schoolFilter !== saved.school_id) ||
-                            debouncedQ.trim() !== '' ||
-                            debouncedCode.trim() !== '')
+                            debouncedQ.trim() !== '')
                     ) {
                         clearAllFilters();
                     }

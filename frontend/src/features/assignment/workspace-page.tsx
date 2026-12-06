@@ -3,6 +3,7 @@ import { roundPath } from '@/features/preparation/round-navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { PLAN_STATUS_LABELS } from '@/features/results/model';
 import { ApiError } from '@/shared/api/http';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast-context';
@@ -297,6 +298,17 @@ function Workspace({
     const editable = correctRound && canEditPlan(plan) && consistent,
         writable = editable && canWritePlan(plan),
         busy = operation.isPending;
+    const readyForFeedback = Boolean(
+        plan?.is_current &&
+        plan.status === 'DRAFT' &&
+        validationQuery.data?.fresh &&
+        validationQuery.data.overall_status !== 'VIOLATION',
+    );
+    const canExportDocument = Boolean(
+        plan &&
+        correctRound &&
+        (plan.status === 'READY_TO_EXPORT' || plan.status === 'EXPORTED'),
+    );
     function clearSelection() {
         setSelected(new Set());
         setOffset(0);
@@ -332,7 +344,7 @@ function Workspace({
                             ? 'Đã lưu phân công'
                             : `Đã ${'locked' in input && input.locked ? 'khóa' : 'mở khóa'} ${result.changed_count} thành phần`
                         : 'Không có thay đổi',
-                    description: `Revision hiện tại: ${result.version.revision_no}.`,
+                    description: `Lần lưu hiện tại: ${result.version.revision_no}.`,
                     tone: 'success',
                 });
             else
@@ -340,8 +352,8 @@ function Workspace({
                     title:
                         input.kind === 'create'
                             ? 'Đã tạo phương án nháp'
-                            : 'Đã làm mới snapshot',
-                    description: `V${String(result.version_no).padStart(2, '0')} / r${result.revision_no}`,
+                            : 'Đã làm mới bản chụp',
+                    description: `V${String(result.version_no).padStart(2, '0')} · Lần lưu ${result.revision_no}`,
                     tone: 'success',
                 });
             closeEditor();
@@ -364,7 +376,7 @@ function Workspace({
     function lockRow(row: AssignmentRow, locked: boolean, group = false) {
         setFailure(null);
         if (locked && !writable) {
-            setFailure('Làm mới snapshot trước khi khóa phân công.');
+            setFailure('Làm mới bản chụp trước khi khóa phân công.');
             return;
         }
         setLockAction({
@@ -447,26 +459,27 @@ function Workspace({
                 <RolePageHeader
                     roundLabel={round.round_code}
                     contextLabel={workspaceQuery.data?.context_label}
-                    title="Phân công giảng dạy"
+                    title="Phân công"
                     description="Kết nối đúng chuyên môn với từng nhu cầu của nhà trường."
                     actions={
                         <>
-                            <button
-                                className="btn"
-                                type="button"
-                                disabled
-                                title="Chỉ xuất tài liệu đã phát hành"
-                            >
-                                <Icon name="download" />
-                                Xuất PDF
-                            </button>
+                            {canExportDocument ? (
+                                <Link className="btn" to="/documents">
+                                    <Icon name="download" />
+                                    Xuất PDF
+                                </Link>
+                            ) : null}
                             <Link
                                 to={roundPath(
                                     '/solver-runs',
                                     round.id,
                                     contextId,
                                 )}
-                                className="btn primary"
+                                className={
+                                    missingPlan || readyForFeedback
+                                        ? 'btn'
+                                        : 'btn primary'
+                                }
                             >
                                 <Icon name="spark" />
                                 Sinh đề xuất
@@ -474,7 +487,7 @@ function Workspace({
                         </>
                     }
                 />
-                <div className="mvp-filter assignment-context">
+                <div className="banner assignment-context">
                     <label>
                         Đợt phân công
                         <Select
@@ -519,13 +532,48 @@ function Workspace({
                             </Select>
                         </label>
                     )}
+                    {plan && correctRound ? (
+                        <div className="assignment-plan-status">
+                            <div className="assignment-plan-meta">
+                                <span className="muted">
+                                    Lần lưu {plan.revision_no} · {assigned}/
+                                    {rows.length} đã gán
+                                </span>
+                                <span
+                                    className={`pill ${canEditPlan(plan) ? 'amber' : ''}`}
+                                >
+                                    {PLAN_STATUS_LABELS[plan.status] ??
+                                        plan.status}
+                                </span>
+                            </div>
+                            {canEditPlan(plan) && (
+                                <button
+                                    className="btn small"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        setFailure(null);
+                                        setConfiguration({
+                                            kind: 'refresh',
+                                            config: plan.optimization_config_id,
+                                            rule: plan.rule_set_version_id,
+                                            revision: plan.revision_no,
+                                        });
+                                    }}
+                                >
+                                    <Icon name="reset" />
+                                    Làm mới bản chụp
+                                </button>
+                            )}
+                        </div>
+                    ) : null}
                 </div>
             </div>
             {planQuery.isPending ? (
                 <RoleStateCard
                     kind="loading"
                     title="Đang tải phương án…"
-                    detail="Đang đọc phiên bản và snapshot đã lưu."
+                    detail="Đang đọc phiên bản và bản chụp đã lưu."
                 />
             ) : missingPlan ? (
                 <section className="panel">
@@ -589,62 +637,12 @@ function Workspace({
                 />
             ) : plan ? (
                 <>
-                    <div className="banner">
-                        <span className="school-symbol">
-                            <Icon name="layers" />
-                        </span>
-                        <div className="grow">
-                            <strong>
-                                {round.round_code} ·{' '}
-                                {plan.is_current
-                                    ? 'Phương án hiện hành'
-                                    : 'Phiên bản lưu trữ'}
-                            </strong>
-                            <span className="muted">
-                                {' '}
-                                &nbsp; V
-                                {String(plan.version_no).padStart(2, '0')} / r
-                                {plan.revision_no}
-                            </span>
-                        </div>
-                        <span
-                            className={`pill ${canEditPlan(plan) ? 'amber' : ''}`}
-                        >
-                            {plan.status === 'DRAFT'
-                                ? 'Bản nháp'
-                                : plan.status === 'OPEN_FOR_FEEDBACK'
-                                  ? 'Đang lấy ý kiến'
-                                  : plan.status}
-                        </span>
-                        <span className="muted">
-                            {assigned}/{rows.length} đã gán
-                        </span>
-                        {canEditPlan(plan) && (
-                            <button
-                                className="btn small"
-                                type="button"
-                                disabled={busy}
-                                onClick={() => {
-                                    setFailure(null);
-                                    setConfiguration({
-                                        kind: 'refresh',
-                                        config: plan.optimization_config_id,
-                                        rule: plan.rule_set_version_id,
-                                        revision: plan.revision_no,
-                                    });
-                                }}
-                            >
-                                <Icon name="reset" />
-                                Làm mới snapshot
-                            </button>
-                        )}
-                    </div>
                     {!canEditPlan(plan) && (
                         <div className="banner amber">
                             <Icon name="lock" />
                             <span className="grow">
                                 Phiên bản này chỉ đọc. Các dòng và tên hiển thị
-                                theo snapshot đã lưu.
+                                theo bản chụp đã lưu.
                             </span>
                             {!plan.is_current && (
                                 <button
@@ -661,8 +659,8 @@ function Workspace({
                         <div className="banner amber" role="status">
                             <Icon name="warning" />
                             <span>
-                                Snapshot đã cũ. Làm mới để sửa/khóa; vẫn có thể
-                                mở khóa bản nháp hiện hành.
+                                Bản chụp nguồn đã cũ. Làm mới để sửa/khóa; vẫn
+                                có thể mở khóa bản nháp hiện hành.
                             </span>
                         </div>
                     )}
@@ -676,7 +674,7 @@ function Workspace({
                             <div className="banner amber">
                                 <Icon name="warning" />
                                 <span className="grow">
-                                    Dữ liệu giữa các lần đọc chưa cùng revision.
+                                    Dữ liệu giữa các lần đọc chưa cùng lần lưu.
                                 </span>
                                 <button
                                     className="btn small"
@@ -746,6 +744,34 @@ function Workspace({
                                     </option>
                                 ))}
                             </Select>
+                            {view === 'matrix' && (
+                                <Select
+                                    id="matrix-teacher-focus"
+                                    aria-label="Theo dõi giáo viên"
+                                    value={teacherFocus}
+                                    onChange={(event) =>
+                                        setTeacherFocus(event.target.value)
+                                    }
+                                >
+                                    <option value="">
+                                        Theo dõi GV: Toàn bộ
+                                    </option>
+                                    {teachers.map((teacher) => (
+                                        <option
+                                            key={teacher.id}
+                                            value={teacher.id}
+                                        >
+                                            {teacher.full_name} ·{' '}
+                                            {loads.find(
+                                                (item) =>
+                                                    item.teacher_id ===
+                                                    teacher.id,
+                                            )?.t ?? '—'}{' '}
+                                            tiết
+                                        </option>
+                                    ))}
+                                </Select>
+                            )}
                         </div>
                     </div>
                     {rowsQuery.isError ? (
@@ -766,7 +792,7 @@ function Workspace({
                         <RoleStateCard
                             kind="loading"
                             title="Đang tải các thành phần phân công…"
-                            detail="Đọc dữ liệu theo cùng snapshot và revision."
+                            detail="Đọc dữ liệu theo cùng bản chụp hiện hành."
                         />
                     ) : (
                         <section className="panel">
@@ -774,7 +800,10 @@ function Workspace({
                                 className="panel-head"
                                 style={{ paddingBlock: 15 }}
                             >
-                                <div className="flex">
+                                <div
+                                    className="flex"
+                                    style={{ flexWrap: 'wrap' }}
+                                >
                                     <span className="section-index">
                                         {filtered.length} THÀNH PHẦN
                                     </span>
@@ -782,7 +811,9 @@ function Workspace({
                                         className="muted"
                                         style={{ fontSize: 11 }}
                                     >
-                                        · Chọn ô để gán nhanh
+                                        {view === 'matrix'
+                                            ? '· CK: Chính khóa · CĐ: Chuyên đề · TT: Tăng tiết'
+                                            : '· Chọn ô hoặc nhiều dòng để xử lý nhanh'}
                                     </span>
                                 </div>
                                 <div
@@ -863,11 +894,12 @@ function Workspace({
                                 />
                             )}
                             <div className="table-bottom">
-                                <span>
-                                    {view === 'matrix'
-                                        ? 'CK · Chính khóa / CĐ · Chuyên đề / TT · Tăng tiết'
-                                        : 'Chọn nhiều dòng để khóa hoặc mở khóa nhanh'}
-                                </span>
+                                {view === 'table' && (
+                                    <span>
+                                        Chọn nhiều dòng để khóa hoặc mở khóa
+                                        nhanh
+                                    </span>
+                                )}
                                 <span>
                                     {filtered.length} nhu cầu ·{' '}
                                     {
@@ -946,7 +978,7 @@ function Workspace({
                         <div className="banner amber">
                             <Icon name="warning" />
                             <span className="grow">
-                                Chưa đọc được tải theo snapshot:{' '}
+                                Chưa đọc được tải theo bản chụp:{' '}
                                 {planError(loadsQuery.error)}
                             </span>
                             <button
@@ -987,11 +1019,7 @@ function Workspace({
                                 <Icon name="check" />
                                 Kiểm tra phương án
                             </Link>
-                            {plan?.is_current &&
-                            plan.status === 'DRAFT' &&
-                            validationQuery.data?.fresh &&
-                            validationQuery.data.overall_status !==
-                                'VIOLATION' ? (
+                            {readyForFeedback ? (
                                 <Link to="/feedback" className="btn primary">
                                     <Icon name="send" />
                                     Mở lấy ý kiến
@@ -1014,7 +1042,7 @@ function Workspace({
                                 </Link>
                             ) : (
                                 <button
-                                    className="btn primary"
+                                    className="btn"
                                     disabled
                                     title="Hoàn thiện và chạy kiểm tra phương án trước khi mở lấy ý kiến"
                                 >

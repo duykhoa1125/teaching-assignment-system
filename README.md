@@ -10,7 +10,7 @@ Từ root repo, mở Docker Desktop/Linux engine rồi chạy:
 .\scripts\docker-dev.ps1 up
 ```
 
-Helper kiểm tra các cổng thực tế từ .env, build, đợi healthcheck và in URL. Giá trị mặc định trong .env.example là UI3000, backend8080 và PostgreSQL5433; nếu máy có SRM hoặc dịch vụ khác, chọn cổng còn trống trong .env. UI hiện là bộ khung React, chưa nối business API/auth thật. Phát triển frontend trực tiếp bằng Vite tại cổng5173 theo [hướng dẫn frontend](frontend/README.md).
+Helper kiểm tra các cổng thực tế từ `.env`, build, đợi healthcheck và in URL. Giá trị mặc định trong `.env.example` là UI `3000`, backend `8080` và PostgreSQL `5433`; nếu máy có xung đột dịch vụ khác, chọn cổng còn trống trong `.env`. Frontend React đã tích hợp đầy đủ các luồng MVP Giai đoạn 1 qua Spring Boot + PostgreSQL 16 (`FE-10`, `FE-11`), hoặc có thể phát triển UI độc lập bằng Vite + MSW tại cổng `5173` theo [hướng dẫn frontend](frontend/README.md).
 
 Build trực tiếp luôn chọn JDK 17:
 
@@ -30,7 +30,7 @@ Docker dùng Java trong image, không thay JAVA_HOME của Windows. Plain mvn d�
 | algorithm/tass-cpsat/ | Solver chính OR-Tools 9.14.6206, hợp đồng tass-solver/2 và validator |
 | algorithm/tass-common/, tass-greedy/, tass-genetic/ | Thành phần dùng chung và thuật toán đối chứng |
 | algorithm/tass-benchmark/, tass-comparison/ | Reactor/CLI/test chung và hồ sơ so sánh |
-| frontend/ | React/TypeScript/Vite, UI dùng chung (Be Vietnam Pro/Lucide), MSW với scenario/reset và handler giáo viên mẫu; chưa có UI CRUD/auth/solver hoàn chỉnh; demo gốc tại prototype/ |
+| frontend/ | React/TypeScript/Vite (dual-mode `api`/`mock`), đã nối Auth/RBAC/CSRF, quản trị tài khoản, danh mục, giáo viên & 5 bảng con hồ sơ, chuẩn bị, workspace phân công, solver OR-Tools CP-SAT, validation, tải/thống kê và cổng giáo viên; demo gốc tại prototype/ |
 | infra/ | Cấu hình dev, Nginx proxy, scripts kiểm thử/migration/backup |
 | docs/ | Báo cáo chính, hướng dẫn, backlog và lịch sử được gắn mốc |
 
@@ -46,4 +46,4 @@ Root reactor build CP-SAT+backend; reactor comparison build toàn bộ module th
 - [Báo cáo PDF](docs/report.pdf), [nguồn LaTeX](docs/report.tex), [hướng dẫn build báo cáo](docs/README.md).
 - [Backlog và phân công tiếp](docs/BACKLOG.md), [hồ sơ lịch sử](docs/history/README.md), [biên bản chuẩn hóa](docs/CLEANUP.md).
 
-Phạm vi hiện tại là phân công cố định theo học kỳ/thành phần; chính khóa/tăng cường có thể khác giáo viên. Giữ mục tiêu Z → L1 → M → experience → change và T=A+F+C+R. Rule evaluator còn là MVP minh họa; auth, profile, lifecycle/feedback, nguồn tải qua API và frontend thật còn trong backlog. SOL-10 nhiều giai đoạn không thuộc MVP đã chốt.
+Phạm vi MVP Giai đoạn 1 đã khép kín end-to-end với phân công cố định theo học kỳ/thành phần (chính khóa/tăng cường có thể khác giáo viên) và giữ mục tiêu Z → L1 → M → experience → change cùng `T = A+F+C+R`. Các phần mở rộng Giai đoạn 2 (rule evaluator pháp lý đầy đủ thay `ILLUSTRATIVE_MVP_V1`, lifecycle sau `DRAFT`, phản hồi giáo viên theo lớp, xuất PDF `export_record`, cấu hình/nguồn tải qua API và OTP SMTP) nằm trong [docs/BACKLOG.md](docs/BACKLOG.md). `SOL-10` nhiều giai đoạn không thuộc MVP đã chốt.

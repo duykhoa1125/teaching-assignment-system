@@ -1,3 +1,5 @@
+import { DEMAND_TYPE_LABELS } from '../preparation/model.ts';
+import { formatDate, formatDateTime } from '../../shared/ui/format.ts';
 import type {
     AssignmentRow,
     SolverRunDto,
@@ -51,6 +53,21 @@ export const SOLVER_STATUS_LABELS: Record<string, string> = {
     COMPLETED: 'Kết thúc chưa áp dụng',
     FAILED: 'Thất bại',
     CANCELLED: 'Đã hủy',
+    FEASIBLE: 'Khả thi',
+    OPTIMAL: 'Tối ưu',
+    UNKNOWN: 'Chưa xác định',
+    HEURISTIC: 'Thử nghiệm',
+    MOCK_HEURISTIC_COMPLETE: 'Hoàn tất (Thử nghiệm)',
+    VIOLATION: 'Có vi phạm',
+    NO_CANDIDATE: 'Chưa có nghiệm hợp lệ',
+};
+
+export const PLAN_STATUS_LABELS: Record<string, string> = {
+    DRAFT: 'Bản nháp',
+    OPEN_FOR_FEEDBACK: 'Đang lấy ý kiến',
+    FEEDBACK_PROCESSING: 'Đang xử lý phản hồi',
+    READY_TO_EXPORT: 'Sẵn sàng phát hành',
+    EXPORTED: 'Đã phát hành',
 };
 
 export const APPLY_OUTCOME_LABELS: Record<string, string> = {
@@ -90,7 +107,7 @@ export function interpretSolverRun(
         return {
             tone: 'INSUFFICIENT_DATA',
             badge: SOLVER_STATUS_LABELS.QUEUED ?? 'Trong hàng đợi',
-            title: 'Đang xếp hàng chờ solver xử lý',
+            title: 'Đang xếp hàng chờ xử lý đề xuất',
             description:
                 'Phân công đang lưu trong bản nháp chưa bị thay đổi. Hệ thống tự theo dõi tiến trình và chỉ cập nhật khi áp dụng thành công.',
             applied: false,
@@ -102,9 +119,9 @@ export function interpretSolverRun(
         return {
             tone: 'PARTIAL',
             badge: SOLVER_STATUS_LABELS.RUNNING ?? 'Đang chạy',
-            title: 'Đang tối ưu theo vector 5 mục tiêu',
+            title: 'Đang tối ưu phương án phân công',
             description:
-                'Hệ thống đang chạy tối ưu từng bước Z → L1 → M → kinh nghiệm → thay đổi trên snapshot đã chụp.',
+                'Hệ thống đang cân đối độ phủ lớp–môn, định mức tải và hạn chế xáo trộn trên bản chụp hiện tại.',
             applied: false,
             active: true,
             noOpApplied: false,
@@ -116,7 +133,7 @@ export function interpretSolverRun(
             badge: SOLVER_STATUS_LABELS.CANCEL_REQUESTED ?? 'Đang yêu cầu hủy',
             title: 'Đã gửi yêu cầu dừng lượt chạy',
             description:
-                'Hệ thống đang chờ worker dừng an toàn. Bản nháp hiện hành không bị sửa đổi.',
+                'Hệ thống đang chờ dừng an toàn. Bản nháp hiện hành không bị sửa đổi.',
             applied: false,
             active: true,
             noOpApplied: false,
@@ -142,12 +159,12 @@ export function interpretSolverRun(
         const noOp = appliedRev !== null && appliedRev === run.base_revision;
         return {
             tone: 'PASS',
-            badge: noOp ? 'APPLIED (không đổi)' : 'APPLIED',
+            badge: noOp ? 'Đã áp dụng (không đổi)' : 'Đã áp dụng',
             title: noOp
                 ? 'Phương án hiện hành đã khớp kết quả tối ưu'
-                : `Đã áp dụng kết quả lên revision r${appliedRev ?? run.base_revision}`,
+                : `Đã áp dụng kết quả lên bản lưu r${appliedRev ?? run.base_revision}`,
             description: noOp
-                ? 'Không phát sinh thay đổi nào trên các dòng phân công; revision bản nháp giữ nguyên.'
+                ? 'Không phát sinh thay đổi nào trên các dòng phân công; bản nháp hiện hành giữ nguyên.'
                 : 'Phân công, bảng tải và trạng thái kiểm tra đã được đồng bộ từ bản nháp mới nhất.',
             applied: true,
             active: false,
@@ -157,10 +174,10 @@ export function interpretSolverRun(
     if (outcome === 'STALE') {
         return {
             tone: 'VIOLATION',
-            badge: 'STALE',
+            badge: 'Đã cũ',
             title: 'Bản nháp hoặc nguồn dữ liệu đã thay đổi khi chạy',
             description:
-                'Hệ thống từ chối áp dụng nghiệm cũ (apply_outcome = STALE) để bảo vệ thay đổi mới hơn. Làm mới/tải lại bản hiện hành trước khi chạy lại.',
+                'Hệ thống từ chối áp dụng đề xuất cũ vì bản nháp hoặc nguồn dữ liệu đã thay đổi mới hơn. Hãy tải lại bản hiện hành trước khi chạy lại.',
             applied: false,
             active: false,
             noOpApplied: false,
@@ -169,7 +186,7 @@ export function interpretSolverRun(
     if (outcome === 'NOT_DRAFT') {
         return {
             tone: 'VIOLATION',
-            badge: 'NOT_DRAFT',
+            badge: 'Không phải bản nháp',
             title: 'Phiên bản không còn ở trạng thái nháp',
             description:
                 'Phiên bản đã mở lấy ý kiến hoặc phát hành nên nghiệm từ solver không thể tự ghi đè.',
@@ -181,7 +198,7 @@ export function interpretSolverRun(
     if (outcome === 'REJECTED') {
         return {
             tone: 'VIOLATION',
-            badge: 'REJECTED',
+            badge: 'Bị từ chối',
             title: 'Nghiệm đề xuất không vượt qua hậu kiểm khi áp dụng',
             description:
                 'Bản nháp gốc được giữ nguyên do phát hiện vi phạm ràng buộc hoặc thay đổi khóa.',
@@ -193,7 +210,7 @@ export function interpretSolverRun(
     if (summary?.cp_sat_status === 'INFEASIBLE') {
         return {
             tone: 'VIOLATION',
-            badge: 'INFEASIBLE',
+            badge: 'Vô nghiệm',
             title: 'Không tồn tại phương án thỏa toàn bộ ràng buộc cứng',
             description:
                 'Các khóa hiện tại, năng lực giảng dạy hoặc trần tải tuần đang làm bài toán vô nghiệm. Cần kiểm tra dữ liệu và khóa trước khi chạy lại.',
@@ -205,7 +222,7 @@ export function interpretSolverRun(
     if (run.status === 'FAILED' || outcome === 'FAILED') {
         return {
             tone: 'VIOLATION',
-            badge: run.failure_code || 'FAILED',
+            badge: run.failure_code || 'Thất bại',
             title: 'Lượt chạy gặp sự cố kỹ thuật',
             description:
                 'Phân công đang lưu hoàn toàn được giữ nguyên. Kiểm tra mã lỗi và nhật ký trước khi thử lại.',
@@ -216,7 +233,13 @@ export function interpretSolverRun(
     }
     return {
         tone: 'INSUFFICIENT_DATA',
-        badge: summary?.cp_sat_status ?? outcome ?? run.status,
+        badge:
+            SOLVER_STATUS_LABELS[
+                summary?.cp_sat_status ?? outcome ?? run.status
+            ] ??
+            summary?.cp_sat_status ??
+            outcome ??
+            run.status,
         title: 'Lượt chạy hoàn tất nhưng chưa áp dụng vào bản nháp',
         description:
             summary?.cp_sat_status === 'UNKNOWN'
@@ -235,15 +258,7 @@ export function formatRunDuration(ms: number | null | undefined): string {
 }
 
 export function formatDateTimeShort(iso: string | null | undefined): string {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
+    return formatDateTime(iso, '—');
 }
 
 export type WeeklyCapInfo = {
@@ -355,6 +370,21 @@ export const VALIDATION_STATUS_LABELS: Record<string, string> = {
     INSUFFICIENT_DATA: 'Thiếu dữ liệu',
 };
 
+const VALIDATION_RULE_LABELS: Record<string, string> = {
+    SNAPSHOT_FRESHNESS: 'Độ mới của bản chụp nguồn',
+    REQUIRED_COVERAGE: 'Độ phủ phân công bắt buộc',
+    PREPARATION_READINESS: 'Mức sẵn sàng dữ liệu',
+    ELIGIBILITY_AND_PERIODS: 'Chuyên môn và hiệu lực hồ sơ',
+    WEEKLY_WORKLOAD_CAP: 'Giới hạn tải tuần',
+    ANNUAL_WORKLOAD: 'Tải cả năm',
+};
+
+export function validationRuleLabel(code: string): string {
+    return (
+        VALIDATION_RULE_LABELS[code.trim().toUpperCase()] ?? 'Quy tắc kiểm tra'
+    );
+}
+
 export function validationStatusLabel(status: ValidationStatus): string {
     return VALIDATION_STATUS_LABELS[status] ?? status;
 }
@@ -457,7 +487,7 @@ export function buildWorkloadCsv(
             cap.limit ?? '',
             annual.current !== null && annual.limit !== null
                 ? `${annual.current}/${annual.limit}`
-                : 'INSUFFICIENT_DATA',
+                : 'Chưa đủ dữ liệu',
         ];
     });
     return (
@@ -471,6 +501,14 @@ export function buildWorkloadCsv(
             .join('\r\n')
     );
 }
+
+const UNASSIGNED_REASON_LABELS: Record<string, string> = {
+    MANUAL_UNASSIGNED: 'Gỡ phân công thủ công',
+    NOT_ASSIGNED: 'Chưa phân công',
+    NO_ELIGIBLE_TEACHER_WITH_CAP:
+        'Chưa có giáo viên đủ điều kiện và còn hạn mức',
+    INELIGIBLE_AFTER_REFRESH: 'Không còn đủ điều kiện sau làm mới nguồn',
+};
 
 export function buildAssignmentStatisticsCsv(rows: AssignmentRow[]): string {
     const headers = [
@@ -487,13 +525,17 @@ export function buildAssignmentStatisticsCsv(rows: AssignmentRow[]): string {
     const body = rows.map((row) => [
         row.class_name,
         row.subject_name,
-        row.demand_type,
+        DEMAND_TYPE_LABELS[row.demand_type] ?? row.demand_type,
         row.periods_per_week,
-        row.valid_from,
-        row.valid_to,
+        formatDate(row.valid_from),
+        formatDate(row.valid_to),
         row.teacher_name ?? 'Chưa phân công',
         row.locked ? 'Đã khóa' : 'Mở',
-        row.unassigned_reason_text ?? row.unassigned_reason_code ?? '',
+        row.unassigned_reason_text ??
+            (row.unassigned_reason_code
+                ? (UNASSIGNED_REASON_LABELS[row.unassigned_reason_code] ??
+                  'Chưa thể phân công')
+                : ''),
     ]);
     return (
         '\uFEFF' +

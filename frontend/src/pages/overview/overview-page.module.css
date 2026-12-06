@@ -421,99 +421,6 @@
     opacity: 0.7;
 }
 
-/* Metrics */
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
-    margin-bottom: 22px;
-}
-
-.metric {
-    padding: 18px 19px 15px;
-    position: relative;
-    min-height: 128px;
-}
-
-.metricAccent {
-    background: linear-gradient(
-        140deg,
-        var(--surface),
-        color-mix(in oklch, var(--primary) 4%, var(--surface))
-    );
-}
-
-.metricTop {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.metricIcon {
-    height: 28px;
-    width: 28px;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-}
-
-.metricIcon :global(.icon) {
-    height: 19px;
-    width: 19px;
-}
-
-.metricValue {
-    font: 700 32px/1.35 var(--heading);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -1.4px;
-    color: var(--ink);
-    margin: 8px 0;
-}
-
-.metricValue span {
-    font: 400 12px var(--body);
-    letter-spacing: 0;
-    color: var(--muted);
-    margin-left: 6px;
-}
-
-.metricFoot {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.metricFoot strong {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--aqua);
-}
-
-.metricFootWarn strong {
-    color: var(--amber);
-}
-
-.metricMicro {
-    display: flex;
-    gap: 3px;
-    height: 4px;
-    border-radius: 5px;
-    overflow: hidden;
-    margin-top: 12px;
-    background: var(--soft);
-}
-
-.metricMicro i {
-    display: block;
-    min-width: 2px;
-    background: var(--primary);
-}
-
 /* Dashboard Grids */
 .dashboardGrid {
     display: grid;
@@ -549,7 +456,8 @@
     display: flex;
     position: relative;
     height: 308px;
-    padding: 0 0 80px 34px;
+    padding: 0 8px 80px 34px;
+    box-sizing: border-box;
 }
 
 .chartYAxis {
@@ -1113,8 +1021,11 @@
 }
 
 .drawerAssignment > .schoolSymbol {
-    width: 35px;
+    min-width: 35px;
+    width: auto;
     height: 35px;
+    padding: 0 6px;
+    white-space: nowrap;
     font: 700 11px var(--heading);
 }
 
@@ -1229,12 +1140,6 @@
 
 /* Responsive Breakpoints matching prototype/index.html cascade */
 @media (min-width: 1650px) {
-    .metric {
-        padding: 22px;
-    }
-    .metricValue {
-        font-size: 36px;
-    }
     .commandStrip {
         padding: 24px 29px;
     }
@@ -1266,18 +1171,6 @@
     .donutLayout {
         gap: 14px;
     }
-    .metric {
-        padding: 15px;
-    }
-    .metricValue {
-        font-size: 29px;
-    }
-    .metricFoot {
-        font-size: 11px;
-    }
-    .metricFoot strong {
-        font-size: 11px;
-    }
 }
 
 @media (max-width: 1100px) {
@@ -1295,21 +1188,6 @@
     }
     .dashboardLower {
         grid-template-columns: 1fr;
-    }
-    .metrics {
-        gap: 11px;
-    }
-    .metricTop {
-        font-size: 11px;
-    }
-    .metricValue {
-        font-size: 27px;
-    }
-    .metricFoot {
-        display: block;
-    }
-    .metricFoot > span {
-        margin-left: 4px;
     }
     .commandStrip {
         grid-template-columns: 0.9fr 1.2fr;
@@ -1411,36 +1289,6 @@
     }
     .commandStatus :global(.btn) {
         width: 100%;
-    }
-    .metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 19px;
-    }
-    .metric {
-        padding: 14px;
-        min-height: 126px;
-    }
-    .metricTop {
-        font-size: 11px;
-    }
-    .metricTop :global(.icon) {
-        height: 17px;
-        width: 17px;
-    }
-    .metricValue {
-        font-size: 30px;
-        margin-top: 8px;
-    }
-    .metricValue span {
-        font-size: 11px;
-    }
-    .metricFoot,
-    .metricFoot strong {
-        font-size: 10.5px;
-    }
-    .metricMicro {
-        margin-top: 10px;
     }
     .dashboardGrid,
     .dashboardLower {

@@ -44,8 +44,10 @@ import {
 } from '@/features/session/role-ui';
 import { useSession } from '@/features/session/use-session';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
 import { Drawer } from '@/shared/ui/drawer';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import { formatDate, formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { DataTable, Pagination, type Column } from '@/shared/ui/table';
@@ -445,7 +447,7 @@ export function DemandsPage() {
         {
             key: 'validity',
             title: 'HIỆU LỰC',
-            render: (row) => `${row.valid_from} → ${row.valid_to}`,
+            render: (row) => formatDateRange(row.valid_from, row.valid_to, '—'),
         },
         {
             key: 'status',
@@ -517,7 +519,7 @@ export function DemandsPage() {
         <div className="fe05-page">
             <div className="page-control-row">
                 <RolePageHeader
-                    title="Nhu cầu, theo từng lớp và giai đoạn."
+                    title="Nhu cầu giảng dạy"
                     description="Chính khóa, chuyên đề và tăng tiết được phân công độc lập."
                     actions={
                         <div className="mvp-actions">
@@ -553,7 +555,7 @@ export function DemandsPage() {
                         >
                             {activeRound?.round_code ?? 'Đang tải'} ·{' '}
                             {activeSemester
-                                ? `Học kỳ ${activeSemester.semester_no} (${activeSemester.starts_on} → ${activeSemester.ends_on})`
+                                ? `Học kỳ ${activeSemester.semester_no} (${formatDateRange(activeSemester.starts_on, activeSemester.ends_on, '—')})`
                                 : ''}
                         </strong>
                     </div>
@@ -634,15 +636,15 @@ export function DemandsPage() {
                     }}
                 >
                     <option value="">Tất cả trạng thái</option>
-                    <option value="ACTIVE">Hiệu lực (ACTIVE)</option>
-                    <option value="INACTIVE">Tạm ngưng (INACTIVE)</option>
+                    <option value="ACTIVE">Đang hiệu lực</option>
+                    <option value="INACTIVE">Tạm ngưng</option>
                 </Select>
-                <input
-                    type="date"
-                    aria-label="Lọc theo ngày hiệu lực as_of"
+                <DatePicker
+                    name="as_of"
+                    label="Lọc theo ngày hiệu lực"
                     value={asOfFilter}
-                    onChange={(e) => {
-                        setAsOfFilter(e.target.value);
+                    onChange={(nextValue) => {
+                        setAsOfFilter(nextValue);
                         setOffset(0);
                     }}
                 />
@@ -741,7 +743,7 @@ export function DemandsPage() {
                     if (!open) setCreateModal(null);
                 }}
                 title="Tạo nhu cầu giảng dạy"
-                description="Số tiết dương tối đa 999.99 và không chồng lấn khoảng ACTIVE cùng lớp, môn, thành phần."
+                description="Số tiết dương tối đa 999.99 và không chồng lấn khoảng đang hiệu lực cùng lớp, môn, thành phần."
                 busy={saveDemandMutation.isPending}
             >
                 {createModal ? (
@@ -764,7 +766,10 @@ export function DemandsPage() {
                             <option value="">Chọn lớp…</option>
                             {yearClasses.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                    {c.class_code} ({c.status})
+                                    {c.class_code}
+                                    {c.status !== 'ACTIVE'
+                                        ? ' (Tạm ngưng)'
+                                        : ''}
                                 </option>
                             ))}
                         </SelectField>
@@ -1020,14 +1025,18 @@ export function DemandsPage() {
                         </div>
 
                         <div className="full mvp-table">
-                            <div
-                                className="table-scroll"
-                                style={{ maxHeight: 220 }}
-                            >
+                            <div className="table-scroll">
                                 <table className="data-table">
                                     <thead>
                                         <tr>
-                                            <th>CHỌN</th>
+                                            <th
+                                                style={{
+                                                    textAlign: 'center',
+                                                    width: 64,
+                                                }}
+                                            >
+                                                CHỌN
+                                            </th>
                                             <th>LỚP HỌC</th>
                                             <th>TIẾT / TUẦN</th>
                                         </tr>
@@ -1042,7 +1051,11 @@ export function DemandsPage() {
                                             };
                                             return (
                                                 <tr key={cls.id}>
-                                                    <td>
+                                                    <td
+                                                        style={{
+                                                            textAlign: 'center',
+                                                        }}
+                                                    >
                                                         <input
                                                             type="checkbox"
                                                             aria-label={`Chọn lớp ${cls.class_code}`}
@@ -1073,10 +1086,16 @@ export function DemandsPage() {
                                                     <td>
                                                         <strong>
                                                             {cls.class_code}
-                                                        </strong>{' '}
-                                                        <span className="muted">
-                                                            ({cls.status})
-                                                        </span>
+                                                        </strong>
+                                                        {cls.status !==
+                                                        'ACTIVE' ? (
+                                                            <>
+                                                                {' '}
+                                                                <span className="muted">
+                                                                    (Tạm ngưng)
+                                                                </span>
+                                                            </>
+                                                        ) : null}
                                                     </td>
                                                     <td>
                                                         <input
@@ -1122,10 +1141,7 @@ export function DemandsPage() {
 
                         {batchModal.preview ? (
                             <div className="full mvp-table">
-                                <div
-                                    className="table-scroll"
-                                    style={{ maxHeight: 190 }}
-                                >
+                                <div className="table-scroll">
                                     <table className="data-table">
                                         <thead>
                                             <tr>
@@ -1157,9 +1173,20 @@ export function DemandsPage() {
                                                                 item.status ===
                                                                 'OK'
                                                                     ? ''
-                                                                    : 'red'
+                                                                    : item.status ===
+                                                                        'WARNING'
+                                                                      ? 'amber'
+                                                                      : 'red'
                                                             }
-                                                            label={item.status}
+                                                            label={
+                                                                item.status ===
+                                                                'OK'
+                                                                    ? 'Hợp lệ'
+                                                                    : item.status ===
+                                                                        'WARNING'
+                                                                      ? 'Cần xem lại'
+                                                                      : 'Lỗi'
+                                                            }
                                                         />
                                                     </td>
                                                     <td className="demand-preview-message">
@@ -1227,7 +1254,7 @@ export function DemandsPage() {
                 }
                 subtitle={
                     drawerState
-                        ? `${DEMAND_TYPE_LABELS[drawerState.row.demand_type]} · #${drawerState.row.id}`
+                        ? DEMAND_TYPE_LABELS[drawerState.row.demand_type]
                         : undefined
                 }
                 footer={
@@ -1282,13 +1309,18 @@ export function DemandsPage() {
                             </div>
                             <div>
                                 <small>Đơn vị</small>
-                                <b>{drawerState.row.unit}</b>
+                                <b>
+                                    {drawerState.row.unit === 'PERIOD_PER_WEEK'
+                                        ? 'Tiết / tuần'
+                                        : drawerState.row.unit}
+                                </b>
                             </div>
                             <div>
                                 <small>Cập nhật gần nhất</small>
                                 <b>
-                                    {drawerState.row.updated_at?.slice(0, 10) ??
-                                        '—'}
+                                    {drawerState.row.updated_at
+                                        ? formatDate(drawerState.row.updated_at)
+                                        : '—'}
                                 </b>
                             </div>
                         </div>
@@ -1359,12 +1391,8 @@ export function DemandsPage() {
                                     })
                                 }
                             >
-                                <option value="ACTIVE">
-                                    Hiệu lực (ACTIVE)
-                                </option>
-                                <option value="INACTIVE">
-                                    Tạm ngưng (INACTIVE)
-                                </option>
+                                <option value="ACTIVE">Đang hiệu lực</option>
+                                <option value="INACTIVE">Tạm ngưng</option>
                             </SelectField>
                             <InputField
                                 label="Hiệu lực từ ngày"
@@ -1406,7 +1434,7 @@ export function DemandsPage() {
                         </form>
                         <div className="modal-note">
                             Thay đổi số tiết hoặc trạng thái sẽ tự động làm mới
-                            token nguồn và kết quả kiểm tra sẵn sàng của đợt
+                            dữ liệu nguồn và kết quả kiểm tra sẵn sàng của đợt
                             liên quan.
                         </div>
                     </>
@@ -1420,7 +1448,7 @@ export function DemandsPage() {
                     if (!open) setDeleteTarget(null);
                 }}
                 title="Xác nhận bỏ nhu cầu giảng dạy"
-                description="Nhu cầu này sẽ bị xóa khỏi học kỳ. Nếu có thành phần bắt buộc đang liên kết, hệ thống sẽ chuyển demand_id về null để bước tiền kiểm cảnh báo bổ sung lại."
+                description="Nhu cầu này sẽ bị xóa khỏi học kỳ. Nếu có thành phần bắt buộc đang liên kết, hệ thống sẽ tách liên kết khỏi thành phần bắt buộc để bước kiểm tra nhắc bổ sung lại."
                 confirmLabel="Bỏ nhu cầu"
                 destructive
                 busy={deleteDemandMutation.isPending}

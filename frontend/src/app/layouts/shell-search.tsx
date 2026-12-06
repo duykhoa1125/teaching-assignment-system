@@ -27,8 +27,9 @@ export function ShellSearch({
         normalize(item.label).includes(normalize(query.trim())),
     );
     return (
-        <div className="modal-body">
+        <div className="modal-body shell-search-body">
             <div className="input-wrap">
+                <Icon name="search" />
                 <input
                     data-initial-focus
                     role="combobox"

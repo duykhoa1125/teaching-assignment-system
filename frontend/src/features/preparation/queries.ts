@@ -145,7 +145,10 @@ export function useRuleSetVersionsQuery(
         ),
         queryFn: ({ signal }) =>
             preparationApi.listRuleSetVersions(
-                { confirmed_only: confirmedOnly, institution_type: institutionType },
+                {
+                    confirmed_only: confirmedOnly,
+                    institution_type: institutionType,
+                },
                 signal,
             ),
         enabled,

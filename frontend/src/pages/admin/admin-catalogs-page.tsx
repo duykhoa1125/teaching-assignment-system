@@ -50,7 +50,9 @@ import {
     PillBadge,
 } from '@/features/session/role-ui';
 import { ConfirmDialog, Dialog } from '@/shared/ui/dialog';
+import { DatePicker } from '@/shared/ui/date-picker';
 import { InputField, SelectField } from '@/shared/ui/fields';
+import { formatDate } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { SubjectIdentity } from '@/shared/ui/subject-identity';
 import { DataTable, Pagination, type Column } from '@/shared/ui/table';
@@ -112,7 +114,6 @@ export function AdminCatalogsPage() {
 
     // Subject filters + pagination
     const [subjectSearch, setSubjectSearch] = useState('');
-    const [subjectCodeFilter, setSubjectCodeFilter] = useState('');
     const [subjectAsOf, setSubjectAsOf] = useState('');
     const [subjectOffset, setSubjectOffset] = useState(0);
 
@@ -143,12 +144,11 @@ export function AdminCatalogsPage() {
         () =>
             buildSubjectFilters({
                 q: subjectSearch,
-                subjectCode: subjectCodeFilter,
                 asOf: subjectAsOf,
                 offset: subjectOffset,
                 limit: CATALOG_PAGE_SIZE,
             }),
-        [subjectSearch, subjectCodeFilter, subjectAsOf, subjectOffset],
+        [subjectSearch, subjectAsOf, subjectOffset],
     );
     const subjectsQuery = useSubjectsQuery(subjectFilters);
 
@@ -493,8 +493,12 @@ export function AdminCatalogsPage() {
             title: 'HIỆU LỰC',
             render: (row) => (
                 <span>
-                    {row.valid_from}
-                    <small>{row.valid_to ?? 'Vô thời hạn'}</small>
+                    {formatDate(row.valid_from)}
+                    <small>
+                        {row.valid_to
+                            ? formatDate(row.valid_to)
+                            : 'Vô thời hạn'}
+                    </small>
                 </span>
             ),
         },
@@ -557,7 +561,7 @@ export function AdminCatalogsPage() {
         },
         {
             key: 'year',
-            title: 'NĂM HỌC',
+            title: 'NĂM HỌC / TRƯỜNG',
             render: (row) => yearLabel(row.academic_year_id),
         },
         {
@@ -583,7 +587,7 @@ export function AdminCatalogsPage() {
                     <button
                         type="button"
                         title="Sửa"
-                        aria-label="Sửa"
+                        aria-label={`Sửa lớp ${row.class_code}`}
                         className="icon-btn"
                         onClick={() =>
                             setClassModal({
@@ -605,8 +609,17 @@ export function AdminCatalogsPage() {
                     </button>
                     <button
                         type="button"
-                        title="Xóa"
-                        aria-label="Xóa"
+                        title={
+                            row.status === 'ACTIVE'
+                                ? 'Chuyển sang Ngưng sử dụng trước khi xóa'
+                                : 'Xóa'
+                        }
+                        aria-label={
+                            row.status === 'ACTIVE'
+                                ? `Không thể xóa lớp ${row.class_code} đang hoạt động; hãy chuyển sang Ngưng sử dụng trước`
+                                : `Xóa lớp ${row.class_code}`
+                        }
+                        disabled={row.status === 'ACTIVE'}
                         className="icon-btn catalog-delete-action"
                         onClick={() => setDeleteTarget({ kind: 'class', row })}
                     >
@@ -626,7 +639,7 @@ export function AdminCatalogsPage() {
         {
             key: 'code',
             title: 'MÃ KHỐI',
-            render: (row) => <code className="mvp-code">{row.grade_code}</code>,
+            render: (row) => <strong>{row.grade_code}</strong>,
         },
         {
             key: 'level',
@@ -647,7 +660,7 @@ export function AdminCatalogsPage() {
                     <button
                         type="button"
                         title="Sửa"
-                        aria-label="Sửa"
+                        aria-label={`Sửa khối ${row.name}`}
                         className="icon-btn"
                         onClick={() =>
                             setGradeModal({
@@ -669,7 +682,7 @@ export function AdminCatalogsPage() {
                     <button
                         type="button"
                         title="Xóa"
-                        aria-label="Xóa"
+                        aria-label={`Xóa khối ${row.name}`}
                         className="icon-btn catalog-delete-action"
                         onClick={() => setDeleteTarget({ kind: 'grade', row })}
                     >
@@ -689,7 +702,9 @@ export function AdminCatalogsPage() {
         {
             key: 'code',
             title: 'MÃ CẤP HỌC',
-            render: (row) => <code className="mvp-code">{row.level_code}</code>,
+            render: (row) => (
+                <strong className="catalog-level-code">{row.level_code}</strong>
+            ),
         },
         {
             key: 'actions',
@@ -703,7 +718,7 @@ export function AdminCatalogsPage() {
                     <button
                         type="button"
                         title="Sửa"
-                        aria-label="Sửa"
+                        aria-label={`Sửa cấp học ${row.name}`}
                         className="icon-btn"
                         onClick={() =>
                             setLevelModal({
@@ -722,7 +737,7 @@ export function AdminCatalogsPage() {
                     <button
                         type="button"
                         title="Xóa"
-                        aria-label="Xóa"
+                        aria-label={`Xóa cấp học ${row.name}`}
                         className="icon-btn catalog-delete-action"
                         onClick={() => setDeleteTarget({ kind: 'level', row })}
                     >
@@ -752,7 +767,7 @@ export function AdminCatalogsPage() {
         <div className="admin-overview fe05-page">
             <div className="page-toolbar">
                 <RolePageHeader
-                    title="Một bộ danh mục nhất quán."
+                    title="Danh mục nhà trường"
                     description="Mã duy nhất, hiệu lực rõ ràng; ngừng sử dụng thay vì xóa lịch sử."
                     actions={
                         <button
@@ -796,43 +811,37 @@ export function AdminCatalogsPage() {
             </div>
 
             {tab === 'subjects' ? (
-                <div className="mvp-filter section-gap">
-                    <input
-                        type="search"
-                        aria-label="Tìm môn học"
-                        placeholder="Tìm theo tên hoặc mã môn…"
-                        value={subjectSearch}
-                        onChange={(e) => {
-                            setSubjectSearch(e.target.value);
-                            setSubjectOffset(0);
-                        }}
-                    />
-                    <input
-                        type="text"
-                        aria-label="Lọc theo mã môn chính xác"
-                        placeholder="Mã môn chính xác (vd: TOAN)"
-                        value={subjectCodeFilter}
-                        onChange={(e) => {
-                            setSubjectCodeFilter(e.target.value);
-                            setSubjectOffset(0);
-                        }}
-                    />
-                    <input
-                        type="date"
-                        aria-label="Hiệu lực tại ngày"
-                        value={subjectAsOf}
-                        onChange={(e) => {
-                            setSubjectAsOf(e.target.value);
-                            setSubjectOffset(0);
-                        }}
-                    />
-                    {subjectSearch || subjectCodeFilter || subjectAsOf ? (
+                <div className="mvp-filter section-gap catalog-subject-filters">
+                    <div className="input-wrap">
+                        <Icon name="search" />
+                        <input
+                            type="search"
+                            aria-label="Tìm môn học"
+                            placeholder="Tìm theo tên hoặc mã môn…"
+                            value={subjectSearch}
+                            onChange={(e) => {
+                                setSubjectSearch(e.target.value);
+                                setSubjectOffset(0);
+                            }}
+                        />
+                    </div>
+                    <div className="catalog-subject-date-filter">
+                        <DatePicker
+                            name="subject_as_of"
+                            label="Hiệu lực tại ngày"
+                            value={subjectAsOf}
+                            onChange={(nextValue) => {
+                                setSubjectAsOf(nextValue);
+                                setSubjectOffset(0);
+                            }}
+                        />
+                    </div>
+                    {subjectSearch || subjectAsOf ? (
                         <button
                             type="button"
                             className="btn small"
                             onClick={() => {
                                 setSubjectSearch('');
-                                setSubjectCodeFilter('');
                                 setSubjectAsOf('');
                                 setSubjectOffset(0);
                             }}
@@ -889,6 +898,22 @@ export function AdminCatalogsPage() {
                         <option value="ACTIVE">Đang hoạt động</option>
                         <option value="INACTIVE">Ngưng sử dụng</option>
                     </Select>
+                    {classYearFilter ||
+                    classGradeFilter ||
+                    classStatusFilter ? (
+                        <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => {
+                                setClassYearFilter('');
+                                setClassGradeFilter('');
+                                setClassStatusFilter('');
+                                setClassOffset(0);
+                            }}
+                        >
+                            Xóa bộ lọc
+                        </button>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -909,6 +934,18 @@ export function AdminCatalogsPage() {
                             </option>
                         ))}
                     </Select>
+                    {gradeLevelFilter ? (
+                        <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => {
+                                setGradeLevelFilter('');
+                                setGradeOffset(0);
+                            }}
+                        >
+                            Xóa bộ lọc
+                        </button>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -955,9 +992,7 @@ export function AdminCatalogsPage() {
                             ) : (
                                 <RoleStateCard
                                     kind={
-                                        subjectSearch ||
-                                        subjectCodeFilter ||
-                                        subjectAsOf
+                                        subjectSearch || subjectAsOf
                                             ? 'search'
                                             : 'empty'
                                     }
@@ -1147,37 +1182,86 @@ export function AdminCatalogsPage() {
                                 })
                             }
                         />
-                        <InputField
-                            label="Hiệu lực từ ngày"
-                            type="date"
-                            required
-                            value={subjectModal.draft.valid_from}
-                            error={subjectModal.errors.valid_from}
-                            onChange={(e) =>
-                                setSubjectModal({
-                                    ...subjectModal,
-                                    draft: {
-                                        ...subjectModal.draft,
-                                        valid_from: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <InputField
-                            label="Hiệu lực đến ngày (bỏ trống nếu còn dùng)"
-                            type="date"
-                            value={subjectModal.draft.valid_to}
-                            error={subjectModal.errors.valid_to}
-                            onChange={(e) =>
-                                setSubjectModal({
-                                    ...subjectModal,
-                                    draft: {
-                                        ...subjectModal.draft,
-                                        valid_to: e.target.value,
-                                    },
-                                })
-                            }
-                        />
+                        <div className="field">
+                            <label htmlFor="subject-valid-from">
+                                Hiệu lực từ ngày
+                                <span
+                                    className="required-marker"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
+                            </label>
+                            <DatePicker
+                                id="subject-valid-from"
+                                name="valid_from"
+                                label="Hiệu lực từ ngày"
+                                value={subjectModal.draft.valid_from}
+                                ariaInvalid={Boolean(
+                                    subjectModal.errors.valid_from,
+                                )}
+                                ariaDescribedBy={
+                                    subjectModal.errors.valid_from
+                                        ? 'subject-valid-from-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setSubjectModal({
+                                        ...subjectModal,
+                                        draft: {
+                                            ...subjectModal.draft,
+                                            valid_from: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {subjectModal.errors.valid_from ? (
+                                <p
+                                    id="subject-valid-from-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {subjectModal.errors.valid_from}
+                                </p>
+                            ) : null}
+                        </div>
+                        <div className="field">
+                            <label htmlFor="subject-valid-to">
+                                Hiệu lực đến ngày (tùy chọn)
+                            </label>
+                            <DatePicker
+                                id="subject-valid-to"
+                                name="valid_to"
+                                label="Hiệu lực đến ngày (tùy chọn)"
+                                value={subjectModal.draft.valid_to}
+                                ariaInvalid={Boolean(
+                                    subjectModal.errors.valid_to,
+                                )}
+                                ariaDescribedBy={
+                                    subjectModal.errors.valid_to
+                                        ? 'subject-valid-to-error'
+                                        : undefined
+                                }
+                                onChange={(nextValue) =>
+                                    setSubjectModal({
+                                        ...subjectModal,
+                                        draft: {
+                                            ...subjectModal.draft,
+                                            valid_to: nextValue,
+                                        },
+                                    })
+                                }
+                            />
+                            {subjectModal.errors.valid_to ? (
+                                <p
+                                    id="subject-valid-to-error"
+                                    className="catalog-field-error"
+                                    role="alert"
+                                >
+                                    {subjectModal.errors.valid_to}
+                                </p>
+                            ) : null}
+                        </div>
                         {subjectModal.submitError ? (
                             <p className="mvp-error full" role="alert">
                                 {subjectModal.submitError}
@@ -1296,12 +1380,8 @@ export function AdminCatalogsPage() {
                                 })
                             }
                         >
-                            <option value="ACTIVE">
-                                Đang hoạt động (ACTIVE)
-                            </option>
-                            <option value="INACTIVE">
-                                Ngưng sử dụng (INACTIVE)
-                            </option>
+                            <option value="ACTIVE">Đang hoạt động</option>
+                            <option value="INACTIVE">Ngưng sử dụng</option>
                         </SelectField>
                         {classModal.submitError ? (
                             <p className="mvp-error full" role="alert">
@@ -1416,7 +1496,9 @@ export function AdminCatalogsPage() {
                                 className="btn primary"
                                 disabled={saveGradeMutation.isPending}
                             >
-                                Lưu khối lớp
+                                {saveGradeMutation.isPending
+                                    ? 'Đang lưu…'
+                                    : 'Lưu khối lớp'}
                             </button>
                         </div>
                     </form>
@@ -1485,7 +1567,9 @@ export function AdminCatalogsPage() {
                                 className="btn primary"
                                 disabled={saveLevelMutation.isPending}
                             >
-                                Lưu cấp học
+                                {saveLevelMutation.isPending
+                                    ? 'Đang lưu…'
+                                    : 'Lưu cấp học'}
                             </button>
                         </div>
                     </form>
@@ -1499,7 +1583,7 @@ export function AdminCatalogsPage() {
                     if (!open) setDeleteTarget(null);
                 }}
                 title="Xác nhận xóa bản ghi danh mục"
-                description="Nếu bản ghi đang được tham chiếu bởi dữ liệu giảng dạy hoặc phạm vi đợt, hệ thống sẽ từ chối xóa cứng (409) và bạn nên chuyển trạng thái hoặc cập nhật hiệu lực."
+                description="Nếu bản ghi đang được tham chiếu bởi dữ liệu giảng dạy hoặc phạm vi đợt, hệ thống sẽ từ chối xóa cứng và bạn nên chuyển trạng thái hoặc cập nhật hiệu lực."
                 confirmLabel="Xác nhận xóa"
                 destructive
                 busy={deleteBusy}

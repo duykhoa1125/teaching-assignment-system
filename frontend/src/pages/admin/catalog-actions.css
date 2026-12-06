@@ -11,14 +11,50 @@
     color: var(--danger);
 }
 
+.tass-shell .catalog-delete-action:disabled {
+    opacity: 0.38;
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
 .tass-shell .round-code-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     white-space: nowrap;
 }
 
-.tass-shell .round-selected-mark {
-    display: inline-flex;
-    color: var(--aqua);
+.tass-shell .data-table td .catalog-level-code {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tass-shell .catalog-field-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+}
+
+.tass-shell .datetime-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 10px;
+    align-items: center;
+}
+
+@media (max-width: 520px) {
+    .tass-shell .datetime-pair {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .tass-shell
+        .mvp-filter.catalog-subject-filters
+        > .catalog-subject-date-filter {
+        flex: 1 1 100%;
+        min-width: 100%;
+        width: 100%;
+    }
 }

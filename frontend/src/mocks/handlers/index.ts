@@ -216,6 +216,8 @@ function buildAdminOverview(contextId: string) {
     };
     const isThcs = contextId === 'thcs-demo';
     const gov = governanceStore.overview(contextId, mockStore.list());
+    const rules = governanceStore.listRules();
+    const sourcesBundle = governanceStore.listSources();
     return {
         context_id: overview.context_id,
         context_title: overview.context_title,
@@ -236,6 +238,9 @@ function buildAdminOverview(contextId: string) {
             departments_count: isThcs ? 3 : 5,
             classes_count: isThcs ? 2 : 7,
             periods_count: layoutPreview.contexts.length,
+            rules_count: rules.length,
+            sources_count: sourcesBundle.sources.length,
+            aliases_count: sourcesBundle.aliases.length,
         },
         role_counts: roleCounts,
         recent_audit: governanceStore
@@ -628,7 +633,7 @@ export const handlers = [
                         item.status === 'pending'
                             ? ('PENDING' as const)
                             : ('RESOLVED' as const),
-                    updated_at: item.created_label,
+                    updated_at: item.created_at || item.created_label,
                     feedback_type: item.type,
                     version_no: item.version_no,
                     subject: item.subject,
@@ -661,6 +666,20 @@ export const handlers = [
                     (item) => item.status === 'RESOLVED',
                 ).length,
             });
+        }),
+    ),
+    http.post(
+        '*/api/mock/teacher/open-sample-release',
+        guarded(async ({ request }) => {
+            const body = (await request.json().catch(() => ({}))) as {
+                context_id?: string;
+            };
+            const contextId = body.context_id || 'hk1';
+            const result = governanceStore.openSampleRelease(
+                contextId,
+                mockStore.list(),
+            );
+            return HttpResponse.json(result);
         }),
     ),
     http.get(
@@ -702,7 +721,9 @@ export const handlers = [
             const q = optionalText(url, 'q')?.toLocaleLowerCase('vi');
             if (q)
                 rows = rows.filter((teacher) =>
-                    teacher.full_name.toLocaleLowerCase('vi').includes(q),
+                    `${teacher.full_name} ${teacher.teacher_code}`
+                        .toLocaleLowerCase('vi')
+                        .includes(q),
                 );
             return HttpResponse.json(
                 paginate(

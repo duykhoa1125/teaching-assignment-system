@@ -78,7 +78,10 @@ export function UiPreviewPage() {
     const rows = examples.slice(offset, offset + 2);
     return (
         <>
-            <PageHeadingContent>
+            <PageHeadingContent
+                pageTitle="Thư viện giao diện"
+                description="Các thành phần dùng chung của TASS. Trang này không xuất hiện trong bản triển khai API."
+            >
                 <div className="page-heading">
                     <p className="eyebrow">DÀNH CHO PHÁT TRIỂN</p>
                     <h1>Thư viện giao diện</h1>
@@ -132,6 +135,9 @@ export function UiPreviewPage() {
                         <span>02</span>
                         <h2 id="buttons-title">Nút và thông báo</h2>
                     </div>
+                    <h3 className={styles.controlGroupHeading}>
+                        Nút hành động
+                    </h3>
                     <div className={styles.row}>
                         <Button icon={Plus} onClick={() => setDialog('form')}>
                             Mở biểu mẫu
@@ -169,6 +175,9 @@ export function UiPreviewPage() {
                             Thử xác nhận
                         </Button>
                     </div>
+                    <h3 className={styles.controlGroupHeading}>
+                        Trạng thái nút
+                    </h3>
                     <div className={styles.row}>
                         <Button
                             size="sm"

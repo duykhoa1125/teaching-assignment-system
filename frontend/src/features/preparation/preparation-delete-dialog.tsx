@@ -26,7 +26,7 @@ export function PreparationDeleteDialog({
             description={
                 deleteTarget?.kind === 'component'
                     ? 'Xóa thành phần bắt buộc sẽ tự động đặt lại trạng thái xác nhận tập thành phần của cặp lớp–môn cha.'
-                    : 'Nếu đã có dữ liệu bước sau tham chiếu bản ghi này, hệ thống sẽ từ chối xóa cứng (409 REFERENCE_CONFLICT).'
+                    : 'Nếu đã có dữ liệu bước sau tham chiếu bản ghi này, hệ thống sẽ từ chối xóa cứng để giữ toàn vẹn dữ liệu.'
             }
             confirmLabel="Xác nhận xóa"
             destructive

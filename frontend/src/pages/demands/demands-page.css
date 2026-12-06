@@ -4,14 +4,19 @@
     overflow-wrap: anywhere;
 }
 
+.tass-shell .fe05-page .mvp-table td.demand-preview-message {
+    width: auto;
+    white-space: normal;
+}
+
 .tass-shell .demand-filters {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     width: 100%;
 }
 
 .tass-shell .demand-filters > :is(select, input) {
-    flex: 1 1 0;
+    flex: 1 1 160px;
     min-width: 0;
     max-width: none;
 }

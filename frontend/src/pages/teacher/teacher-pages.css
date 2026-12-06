@@ -1,3 +1,18 @@
+.tass-shell .teacher-feedback-control-row {
+    align-items: center;
+}
+
+.tass-shell .teacher-feedback-control-row .mvp-release-select {
+    margin-bottom: 0;
+}
+
+.tass-shell
+    .teacher-feedback-control-row:has(> .page-heading:empty):not(
+        :has(.mvp-release-select)
+    ) {
+    display: none;
+}
+
 .tass-shell .teacher-profile-semester-wrap {
     min-width: 0;
     max-width: 100%;
@@ -6,6 +21,47 @@
 .tass-shell .teacher-profile-semester-wrap > select {
     max-width: 100%;
     min-width: 0;
+}
+
+.tass-shell .personal-formula-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 19px;
+    padding-top: 19px;
+    border-top: 1px solid var(--line);
+}
+
+.tass-shell .personal-formula-row .personal-formula {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tass-shell .personal-formula-help {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--muted);
+    font: 600 13px/1 var(--body);
+    cursor: pointer;
+}
+
+.tass-shell .personal-formula-help:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.tass-shell .personal-formula-help:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 /* Avoid squeezing a full teacher name between the portrait and release badge. */

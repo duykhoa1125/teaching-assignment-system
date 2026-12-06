@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type {
     EducationLevel,
     Grade,
@@ -13,6 +14,7 @@ import type {
     TeacherRecordKind,
     TeacherRecordTarget,
 } from '@/features/teachers/types';
+import { formatDate, formatDateRange } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
 import styles from './teacher-profile-sections.module.css';
@@ -78,10 +80,61 @@ function verificationLabel(status: string): string {
 }
 
 function dutyTypeLabel(dutyType: string): string {
-    if (dutyType.toUpperCase() === 'HOMEROOM') {
-        return 'Chủ nhiệm lớp';
+    const normalized = dutyType.toUpperCase();
+    if (normalized === 'HOMEROOM') return 'Chủ nhiệm lớp';
+    if (normalized === 'HEAD_OF_DEPARTMENT') return 'Tổ trưởng chuyên môn';
+    return 'Nhiệm vụ kiêm nhiệm';
+}
+
+function positionCodeLabel(
+    code: string | null | undefined,
+    fallback = 'Giáo viên',
+): string {
+    if (!code) return fallback;
+    switch (code.toUpperCase()) {
+        case 'TEACHER':
+            return 'Giáo viên';
+        case 'HOMEROOM':
+            return 'Giáo viên chủ nhiệm';
+        case 'HEAD_OF_DEPARTMENT':
+        case 'TCM':
+            return 'Tổ trưởng chuyên môn';
+        default:
+            return fallback;
     }
-    return dutyType;
+}
+
+function sourceKindLabel(kind: string): string {
+    switch (kind.toUpperCase()) {
+        case 'EXTERNAL_RECORD':
+            return 'Hồ sơ ngoài hệ thống';
+        case 'MANUAL':
+            return 'Nhập thủ công';
+        case 'IMPORT':
+            return 'Nhập từ tệp';
+        case 'PLAN_RELEASE':
+            return 'Phát hành phân công';
+        default:
+            return 'Hồ sơ hệ thống';
+    }
+}
+
+function ruleCodeLabel(code: string): string {
+    switch (code.toUpperCase()) {
+        case 'DEMO_BASE':
+        case 'DEMO_BASE_THCS':
+        case 'FE09_BASE_THPT':
+            return 'Định mức chuẩn';
+        case 'DEMO_HOMEROOM':
+        case 'DEMO_HOMEROOM_THCS':
+            return 'Giảm trừ chủ nhiệm';
+        case 'DEMO_PERSONAL':
+            return 'Định mức cá nhân';
+        default:
+            return code.startsWith('DEMO_') || code.startsWith('FE09_')
+                ? 'Quy tắc định mức'
+                : code;
+    }
 }
 
 function RecordActions({
@@ -100,19 +153,21 @@ function RecordActions({
         <>
             <button
                 type="button"
-                className={`btn small ${styles.rowActionBtn}`}
+                className={`icon-btn ${styles.rowIconBtn}`}
+                title="Sửa"
                 aria-label={`Sửa ${label}`}
                 onClick={onEdit}
             >
-                Sửa
+                <Icon name="edit" size={16} />
             </button>
             <button
                 type="button"
-                className={`btn small danger ${styles.rowActionBtn}`}
+                className={`icon-btn ${styles.rowIconBtn} ${styles.rowDeleteIconBtn}`}
+                title="Xóa"
                 aria-label={`Xóa ${label}`}
                 onClick={onDelete}
             >
-                Xóa
+                <Icon name="trash" size={16} />
             </button>
         </>
     );
@@ -151,6 +206,9 @@ export function TeacherProfileSections({
     onEdit?: (target: TeacherRecordTarget) => void;
     onDelete?: (target: TeacherRecordTarget) => void;
 }) {
+    const [activeTab, setActiveTab] = useState<'profile' | 'workload'>(
+        'profile',
+    );
     if (isPending) {
         return (
             <div className={styles.profileWrap} role="status" aria-busy="true">
@@ -203,279 +261,551 @@ export function TeacherProfileSections({
         id
             ? (departmentsById?.get(id)?.name ?? `Tổ #${id}`)
             : 'Chưa gắn tổ chuyên môn';
-    const ruleLabel = (id: number | null) =>
-        id ? (ruleDefinitionsById?.get(id)?.rule_code ?? `Quy tắc #${id}`) : '';
+    const ruleLabel = (id: number | null) => {
+        if (!id) return '';
+        const found = ruleDefinitionsById?.get(id);
+        return found ? ruleCodeLabel(found.rule_code) : `Quy tắc #${id}`;
+    };
 
     return (
         <div className={styles.profileWrap}>
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="user" size={16} />
-                        Công tác &amp; vị trí
-                    </h4>
-                    <div className={styles.sectionHeaderRight}>
-                        <span className={styles.sectionCount}>
-                            {profile.employments.length}
-                        </span>
-                        {editable ? (
-                            <button
-                                type="button"
-                                className={`btn small ${styles.sectionAddBtn}`}
-                                onClick={() => onCreate?.('employment')}
-                            >
-                                + Thêm
-                            </button>
-                        ) : null}
-                    </div>
-                </header>
-                {profile.employments.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.employments.map((item) => (
-                            <div key={item.id} className={styles.itemRow}>
-                                <div className={styles.itemMain}>
-                                    <strong>
-                                        {item.position_code ?? 'Giáo viên'} ·{' '}
-                                        {departmentLabel(item.department_id)}
-                                    </strong>
-                                    <span className={styles.itemMeta}>
-                                        {item.valid_from} →{' '}
-                                        {item.valid_to ?? 'Không xác định'}
-                                    </span>
-                                </div>
-                                <div className={styles.itemActionsWrap}>
-                                    <PillBadge
-                                        label={verificationLabel(
-                                            item.employment_status,
-                                        )}
-                                        tone={verificationTone(
-                                            item.employment_status,
-                                        )}
-                                    />
-                                    <RecordActions
-                                        canManage={editable}
-                                        label={`công tác ${item.position_code ?? item.id}`}
-                                        onEdit={() =>
-                                            onEdit?.({
-                                                kind: 'employment',
-                                                item,
-                                            })
-                                        }
-                                        onDelete={() =>
-                                            onDelete?.({
-                                                kind: 'employment',
-                                                item,
-                                            })
-                                        }
-                                    />
-                                </div>
+            <div
+                className="mvp-tabs"
+                role="tablist"
+                aria-label="Nhóm thông tin hồ sơ giáo viên"
+                style={{ marginBlock: 0 }}
+            >
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'profile'}
+                    className={activeTab === 'profile' ? 'active' : ''}
+                    onClick={() => setActiveTab('profile')}
+                >
+                    Hồ sơ &amp; Chuyên môn
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'workload'}
+                    className={activeTab === 'workload' ? 'active' : ''}
+                    onClick={() => setActiveTab('workload')}
+                >
+                    Định mức &amp; Lịch sử
+                </button>
+            </div>
+            {activeTab === 'profile' ? (
+                <>
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="user" size={16} />
+                                Công tác &amp; vị trí
+                            </h4>
+                            <div className={styles.sectionHeaderRight}>
+                                <span className={styles.sectionCount}>
+                                    {profile.employments.length}
+                                </span>
+                                {editable ? (
+                                    <button
+                                        type="button"
+                                        className={`btn small ${styles.sectionAddBtn}`}
+                                        onClick={() => onCreate?.('employment')}
+                                    >
+                                        + Thêm
+                                    </button>
+                                ) : null}
                             </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Chưa có bản ghi công tác trong học kỳ này.
-                    </p>
-                )}
-            </section>
-
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="book" size={16} />
-                        Chuyên môn giảng dạy
-                    </h4>
-                    <div className={styles.sectionHeaderRight}>
-                        <span className={styles.sectionCount}>
-                            {profile.qualifications.length}
-                        </span>
-                        {editable ? (
-                            <button
-                                type="button"
-                                className={`btn small ${styles.sectionAddBtn}`}
-                                onClick={() => onCreate?.('qualification')}
-                            >
-                                + Thêm
-                            </button>
-                        ) : null}
-                    </div>
-                </header>
-                {profile.qualifications.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.qualifications.map((item) => (
-                            <div key={item.id} className={styles.itemRow}>
-                                <div className={styles.itemMain}>
-                                    <strong>
-                                        {subjectName(item.subject_id)} ·{' '}
-                                        {levelName(item.education_level_id)}
-                                    </strong>
-                                    <span className={styles.itemMeta}>
-                                        {item.valid_from} →{' '}
-                                        {item.valid_to ?? 'Không giới hạn'}
-                                        {item.evidence_ref
-                                            ? ` · Minh chứng: ${item.evidence_ref}`
-                                            : ''}
-                                    </span>
-                                </div>
-                                <div className={styles.itemActionsWrap}>
-                                    <PillBadge
-                                        label={verificationLabel(
-                                            item.verification_status,
-                                        )}
-                                        tone={verificationTone(
-                                            item.verification_status,
-                                        )}
-                                    />
-                                    <RecordActions
-                                        canManage={editable}
-                                        label={`chuyên môn ${subjectName(item.subject_id)}`}
-                                        onEdit={() =>
-                                            onEdit?.({
-                                                kind: 'qualification',
-                                                item,
-                                            })
-                                        }
-                                        onDelete={() =>
-                                            onDelete?.({
-                                                kind: 'qualification',
-                                                item,
-                                            })
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Chưa khai báo năng lực môn học theo cấp.
-                    </p>
-                )}
-            </section>
-
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="layers" size={16} />
-                        Kinh nghiệm theo khối
-                    </h4>
-                    <div className={styles.sectionHeaderRight}>
-                        <span className={styles.sectionCount}>
-                            {profile.experiences.length}
-                        </span>
-                        {editable ? (
-                            <button
-                                type="button"
-                                className={`btn small ${styles.sectionAddBtn}`}
-                                onClick={() => onCreate?.('experience')}
-                            >
-                                + Thêm
-                            </button>
-                        ) : null}
-                    </div>
-                </header>
-                {profile.experiences.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.experiences.map((item) => (
-                            <div key={item.id} className={styles.itemRow}>
-                                <div className={styles.itemMain}>
-                                    <strong>
-                                        {subjectName(item.subject_id)} ·{' '}
-                                        {gradeName(item.grade_id)}
-                                    </strong>
-                                    <span className={styles.itemMeta}>
-                                        {item.years_of_experience !== null
-                                            ? `${item.years_of_experience} năm kinh nghiệm`
-                                            : 'Chưa ghi số năm'}
-                                        {item.as_of_date
-                                            ? ` · Tính đến ${item.as_of_date}`
-                                            : ''}
-                                        {item.evidence_ref
-                                            ? ` · Minh chứng: ${item.evidence_ref}`
-                                            : ''}
-                                    </span>
-                                </div>
-                                <div className={styles.itemActionsWrap}>
-                                    <PillBadge
-                                        label={verificationLabel(
-                                            item.experience_status,
-                                        )}
-                                        tone={verificationTone(
-                                            item.experience_status,
-                                        )}
-                                    />
-                                    <RecordActions
-                                        canManage={editable}
-                                        label={`kinh nghiệm ${subjectName(item.subject_id)}`}
-                                        onEdit={() =>
-                                            onEdit?.({
-                                                kind: 'experience',
-                                                item,
-                                            })
-                                        }
-                                        onDelete={() =>
-                                            onDelete?.({
-                                                kind: 'experience',
-                                                item,
-                                            })
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Chưa ghi nhận kinh nghiệm theo khối.
-                    </p>
-                )}
-            </section>
-
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="balance" size={16} />
-                        Cơ sở định mức tải
-                    </h4>
-                    <div className={styles.sectionHeaderRight}>
-                        <span className={styles.sectionCount}>
-                            {profile.workload_bases.length}
-                        </span>
-                        {editable ? (
-                            <button
-                                type="button"
-                                className={`btn small ${styles.sectionAddBtn}`}
-                                onClick={() => onCreate?.('workload_basis')}
-                            >
-                                + Thêm
-                            </button>
-                        ) : null}
-                    </div>
-                </header>
-                {profile.workload_bases.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.workload_bases.map((item) => {
-                            const rule = ruleLabel(item.rule_definition_id);
-                            return (
-                                <div key={item.id} className={styles.itemRow}>
-                                    <div className={styles.itemMain}>
-                                        <strong>
-                                            {item.base_periods_per_week}{' '}
-                                            tiết/tuần ·{' '}
-                                            {levelName(item.education_level_id)}
-                                        </strong>
-                                        <span className={styles.itemMeta}>
-                                            {item.position_code ??
-                                                'Định mức chuẩn'}{' '}
-                                            · {item.valid_from} →{' '}
-                                            {item.valid_to ?? 'Cuối kỳ'}
-                                            {rule ? ` · ${rule}` : ''}
-                                            {item.profile_ref
-                                                ? ` · ${item.profile_ref}`
-                                                : ''}
-                                        </span>
+                        </header>
+                        {profile.employments.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.employments.map((item) => (
+                                    <div
+                                        key={item.id}
+                                        className={styles.itemRow}
+                                    >
+                                        <div className={styles.itemMain}>
+                                            <strong>
+                                                {positionCodeLabel(
+                                                    item.position_code,
+                                                )}{' '}
+                                                ·{' '}
+                                                {departmentLabel(
+                                                    item.department_id,
+                                                )}
+                                            </strong>
+                                            <span className={styles.itemMeta}>
+                                                {formatDateRange(
+                                                    item.valid_from,
+                                                    item.valid_to,
+                                                    'Không xác định',
+                                                )}
+                                            </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.employment_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.employment_status,
+                                                    )}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className={styles.itemActionsWrap}>
+                                            <RecordActions
+                                                canManage={editable}
+                                                label={`công tác ${positionCodeLabel(item.position_code)}`}
+                                                onEdit={() =>
+                                                    onEdit?.({
+                                                        kind: 'employment',
+                                                        item,
+                                                    })
+                                                }
+                                                onDelete={() =>
+                                                    onDelete?.({
+                                                        kind: 'employment',
+                                                        item,
+                                                    })
+                                                }
+                                            />
+                                        </div>
                                     </div>
-                                    <div className={styles.itemActionsWrap}>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Chưa có bản ghi công tác trong học kỳ này.
+                            </p>
+                        )}
+                    </section>
+
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="book" size={16} />
+                                Chuyên môn giảng dạy
+                            </h4>
+                            <div className={styles.sectionHeaderRight}>
+                                <span className={styles.sectionCount}>
+                                    {profile.qualifications.length}
+                                </span>
+                                {editable ? (
+                                    <button
+                                        type="button"
+                                        className={`btn small ${styles.sectionAddBtn}`}
+                                        onClick={() =>
+                                            onCreate?.('qualification')
+                                        }
+                                    >
+                                        + Thêm
+                                    </button>
+                                ) : null}
+                            </div>
+                        </header>
+                        {profile.qualifications.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.qualifications.map((item) => (
+                                    <div
+                                        key={item.id}
+                                        className={styles.itemRow}
+                                    >
+                                        <div className={styles.itemMain}>
+                                            <strong>
+                                                {subjectName(item.subject_id)} ·{' '}
+                                                {levelName(
+                                                    item.education_level_id,
+                                                )}
+                                            </strong>
+                                            <span className={styles.itemMeta}>
+                                                {formatDateRange(
+                                                    item.valid_from,
+                                                    item.valid_to,
+                                                    'Không giới hạn',
+                                                )}
+                                                {item.evidence_ref
+                                                    ? ` · Minh chứng: ${item.evidence_ref}`
+                                                    : ''}
+                                            </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.verification_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.verification_status,
+                                                    )}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className={styles.itemActionsWrap}>
+                                            <RecordActions
+                                                canManage={editable}
+                                                label={`chuyên môn ${subjectName(item.subject_id)}`}
+                                                onEdit={() =>
+                                                    onEdit?.({
+                                                        kind: 'qualification',
+                                                        item,
+                                                    })
+                                                }
+                                                onDelete={() =>
+                                                    onDelete?.({
+                                                        kind: 'qualification',
+                                                        item,
+                                                    })
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Chưa khai báo năng lực môn học theo cấp.
+                            </p>
+                        )}
+                    </section>
+
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="layers" size={16} />
+                                Kinh nghiệm theo khối
+                            </h4>
+                            <div className={styles.sectionHeaderRight}>
+                                <span className={styles.sectionCount}>
+                                    {profile.experiences.length}
+                                </span>
+                                {editable ? (
+                                    <button
+                                        type="button"
+                                        className={`btn small ${styles.sectionAddBtn}`}
+                                        onClick={() => onCreate?.('experience')}
+                                    >
+                                        + Thêm
+                                    </button>
+                                ) : null}
+                            </div>
+                        </header>
+                        {profile.experiences.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.experiences.map((item) => (
+                                    <div
+                                        key={item.id}
+                                        className={styles.itemRow}
+                                    >
+                                        <div className={styles.itemMain}>
+                                            <strong>
+                                                {subjectName(item.subject_id)} ·{' '}
+                                                {gradeName(item.grade_id)}
+                                            </strong>
+                                            <span className={styles.itemMeta}>
+                                                {item.years_of_experience !==
+                                                null
+                                                    ? `${item.years_of_experience} năm kinh nghiệm`
+                                                    : 'Chưa ghi số năm'}
+                                                {item.as_of_date
+                                                    ? ` · Tính đến ${formatDate(item.as_of_date)}`
+                                                    : ''}
+                                                {item.evidence_ref
+                                                    ? ` · Minh chứng: ${item.evidence_ref}`
+                                                    : ''}
+                                            </span>
+                                            <div
+                                                className={styles.itemBadgeWrap}
+                                            >
+                                                <PillBadge
+                                                    label={verificationLabel(
+                                                        item.experience_status,
+                                                    )}
+                                                    tone={verificationTone(
+                                                        item.experience_status,
+                                                    )}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className={styles.itemActionsWrap}>
+                                            <RecordActions
+                                                canManage={editable}
+                                                label={`kinh nghiệm ${subjectName(item.subject_id)}`}
+                                                onEdit={() =>
+                                                    onEdit?.({
+                                                        kind: 'experience',
+                                                        item,
+                                                    })
+                                                }
+                                                onDelete={() =>
+                                                    onDelete?.({
+                                                        kind: 'experience',
+                                                        item,
+                                                    })
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Chưa ghi nhận kinh nghiệm theo khối.
+                            </p>
+                        )}
+                    </section>
+                </>
+            ) : (
+                <>
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="balance" size={16} />
+                                Cơ sở định mức tải
+                            </h4>
+                            <div className={styles.sectionHeaderRight}>
+                                <span className={styles.sectionCount}>
+                                    {profile.workload_bases.length}
+                                </span>
+                                {editable ? (
+                                    <button
+                                        type="button"
+                                        className={`btn small ${styles.sectionAddBtn}`}
+                                        onClick={() =>
+                                            onCreate?.('workload_basis')
+                                        }
+                                    >
+                                        + Thêm
+                                    </button>
+                                ) : null}
+                            </div>
+                        </header>
+                        {profile.workload_bases.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.workload_bases.map((item) => {
+                                    const rule = ruleLabel(
+                                        item.rule_definition_id,
+                                    );
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className={styles.itemRow}
+                                        >
+                                            <div className={styles.itemMain}>
+                                                <strong>
+                                                    {item.base_periods_per_week}{' '}
+                                                    tiết/tuần ·{' '}
+                                                    {levelName(
+                                                        item.education_level_id,
+                                                    )}
+                                                </strong>
+                                                <span
+                                                    className={styles.itemMeta}
+                                                >
+                                                    {positionCodeLabel(
+                                                        item.position_code,
+                                                        'Định mức chuẩn',
+                                                    )}{' '}
+                                                    ·{' '}
+                                                    {formatDateRange(
+                                                        item.valid_from,
+                                                        item.valid_to,
+                                                        'Cuối kỳ',
+                                                    )}
+                                                    {rule ? ` · ${rule}` : ''}
+                                                    {item.profile_ref
+                                                        ? ` · ${item.profile_ref}`
+                                                        : ''}
+                                                </span>
+                                                <div
+                                                    className={
+                                                        styles.itemBadgeWrap
+                                                    }
+                                                >
+                                                    <PillBadge
+                                                        label={verificationLabel(
+                                                            item.verification_status,
+                                                        )}
+                                                        tone={verificationTone(
+                                                            item.verification_status,
+                                                        )}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div
+                                                className={
+                                                    styles.itemActionsWrap
+                                                }
+                                            >
+                                                <RecordActions
+                                                    canManage={editable}
+                                                    label={`định mức ${item.base_periods_per_week} tiết`}
+                                                    onEdit={() =>
+                                                        onEdit?.({
+                                                            kind: 'workload_basis',
+                                                            item,
+                                                        })
+                                                    }
+                                                    onDelete={() =>
+                                                        onDelete?.({
+                                                            kind: 'workload_basis',
+                                                            item,
+                                                        })
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Chưa khai báo cơ sở định mức cho học kỳ này.
+                            </p>
+                        )}
+                    </section>
+
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="shield" size={16} />
+                                Nhiệm vụ kiêm nhiệm &amp; giảm trừ
+                            </h4>
+                            <div className={styles.sectionHeaderRight}>
+                                <span className={styles.sectionCount}>
+                                    {profile.duties.length}
+                                </span>
+                                {editable ? (
+                                    <button
+                                        type="button"
+                                        className={`btn small ${styles.sectionAddBtn}`}
+                                        onClick={() => onCreate?.('duty')}
+                                    >
+                                        + Thêm
+                                    </button>
+                                ) : null}
+                            </div>
+                        </header>
+                        {profile.duties.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.duties.map((item) => {
+                                    const rule = ruleLabel(
+                                        item.rule_definition_id,
+                                    );
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className={styles.itemRow}
+                                        >
+                                            <div className={styles.itemMain}>
+                                                <strong>
+                                                    {dutyTypeLabel(
+                                                        item.duty_type,
+                                                    )}{' '}
+                                                    · Giảm{' '}
+                                                    {item.reduction_value}{' '}
+                                                    tiết/tuần
+                                                </strong>
+                                                <span
+                                                    className={styles.itemMeta}
+                                                >
+                                                    {item.scope_description ??
+                                                        className(
+                                                            item.class_id,
+                                                        )}{' '}
+                                                    ·{' '}
+                                                    {formatDateRange(
+                                                        item.valid_from,
+                                                        item.valid_to,
+                                                        'Cuối kỳ',
+                                                    )}
+                                                    {rule ? ` · ${rule}` : ''}
+                                                </span>
+                                                <div
+                                                    className={
+                                                        styles.itemBadgeWrap
+                                                    }
+                                                >
+                                                    <PillBadge
+                                                        label={verificationLabel(
+                                                            item.verification_status,
+                                                        )}
+                                                        tone={verificationTone(
+                                                            item.verification_status,
+                                                        )}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div
+                                                className={
+                                                    styles.itemActionsWrap
+                                                }
+                                            >
+                                                <RecordActions
+                                                    canManage={editable}
+                                                    label={`nhiệm vụ ${dutyTypeLabel(item.duty_type)}`}
+                                                    onEdit={() =>
+                                                        onEdit?.({
+                                                            kind: 'duty',
+                                                            item,
+                                                        })
+                                                    }
+                                                    onDelete={() =>
+                                                        onDelete?.({
+                                                            kind: 'duty',
+                                                            item,
+                                                        })
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Không có nhiệm vụ kiêm nhiệm trong học kỳ này.
+                            </p>
+                        )}
+                    </section>
+
+                    <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <h4 className={styles.sectionTitle}>
+                                <Icon name="history" size={16} />
+                                Lịch sử giảng dạy
+                            </h4>
+                            <span className={styles.sectionCount}>
+                                {profile.teaching_histories.length}
+                            </span>
+                        </header>
+                        {profile.teaching_histories.length > 0 ? (
+                            <div className={styles.itemList}>
+                                {profile.teaching_histories.map((item) => (
+                                    <div
+                                        key={item.id}
+                                        className={styles.itemRow}
+                                    >
+                                        <div className={styles.itemMain}>
+                                            <strong>
+                                                {subjectName(item.subject_id)} ·{' '}
+                                                {className(item.class_id)}
+                                            </strong>
+                                            <span className={styles.itemMeta}>
+                                                {formatDateRange(
+                                                    item.taught_from,
+                                                    item.taught_to,
+                                                    '—',
+                                                )}{' '}
+                                                ·{' '}
+                                                <span title={item.source_kind}>
+                                                    {sourceKindLabel(
+                                                        item.source_kind,
+                                                    )}
+                                                </span>
+                                            </span>
+                                        </div>
                                         <PillBadge
                                             label={verificationLabel(
                                                 item.verification_status,
@@ -484,153 +814,17 @@ export function TeacherProfileSections({
                                                 item.verification_status,
                                             )}
                                         />
-                                        <RecordActions
-                                            canManage={editable}
-                                            label={`định mức ${item.base_periods_per_week} tiết`}
-                                            onEdit={() =>
-                                                onEdit?.({
-                                                    kind: 'workload_basis',
-                                                    item,
-                                                })
-                                            }
-                                            onDelete={() =>
-                                                onDelete?.({
-                                                    kind: 'workload_basis',
-                                                    item,
-                                                })
-                                            }
-                                        />
                                     </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Chưa khai báo cơ sở định mức cho học kỳ này.
-                    </p>
-                )}
-            </section>
-
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="shield" size={16} />
-                        Nhiệm vụ kiêm nhiệm &amp; giảm trừ
-                    </h4>
-                    <div className={styles.sectionHeaderRight}>
-                        <span className={styles.sectionCount}>
-                            {profile.duties.length}
-                        </span>
-                        {editable ? (
-                            <button
-                                type="button"
-                                className={`btn small ${styles.sectionAddBtn}`}
-                                onClick={() => onCreate?.('duty')}
-                            >
-                                + Thêm
-                            </button>
-                        ) : null}
-                    </div>
-                </header>
-                {profile.duties.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.duties.map((item) => {
-                            const rule = ruleLabel(item.rule_definition_id);
-                            return (
-                                <div key={item.id} className={styles.itemRow}>
-                                    <div className={styles.itemMain}>
-                                        <strong>
-                                            {dutyTypeLabel(item.duty_type)} ·
-                                            Giảm {item.reduction_value}{' '}
-                                            tiết/tuần
-                                        </strong>
-                                        <span className={styles.itemMeta}>
-                                            {item.scope_description ??
-                                                className(item.class_id)}{' '}
-                                            · {item.valid_from} →{' '}
-                                            {item.valid_to ?? 'Cuối kỳ'}
-                                            {rule ? ` · ${rule}` : ''}
-                                        </span>
-                                    </div>
-                                    <div className={styles.itemActionsWrap}>
-                                        <PillBadge
-                                            label={verificationLabel(
-                                                item.verification_status,
-                                            )}
-                                            tone={verificationTone(
-                                                item.verification_status,
-                                            )}
-                                        />
-                                        <RecordActions
-                                            canManage={editable}
-                                            label={`nhiệm vụ ${item.duty_type}`}
-                                            onEdit={() =>
-                                                onEdit?.({
-                                                    kind: 'duty',
-                                                    item,
-                                                })
-                                            }
-                                            onDelete={() =>
-                                                onDelete?.({
-                                                    kind: 'duty',
-                                                    item,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Không có nhiệm vụ kiêm nhiệm trong học kỳ này.
-                    </p>
-                )}
-            </section>
-
-            <section className={styles.sectionCard}>
-                <header className={styles.sectionHeader}>
-                    <h4 className={styles.sectionTitle}>
-                        <Icon name="history" size={16} />
-                        Lịch sử giảng dạy
-                    </h4>
-                    <span className={styles.sectionCount}>
-                        {profile.teaching_histories.length}
-                    </span>
-                </header>
-                {profile.teaching_histories.length > 0 ? (
-                    <div className={styles.itemList}>
-                        {profile.teaching_histories.map((item) => (
-                            <div key={item.id} className={styles.itemRow}>
-                                <div className={styles.itemMain}>
-                                    <strong>
-                                        {subjectName(item.subject_id)} ·{' '}
-                                        {className(item.class_id)}
-                                    </strong>
-                                    <span className={styles.itemMeta}>
-                                        {item.taught_from} → {item.taught_to} ·{' '}
-                                        {item.source_kind}
-                                    </span>
-                                </div>
-                                <PillBadge
-                                    label={verificationLabel(
-                                        item.verification_status,
-                                    )}
-                                    tone={verificationTone(
-                                        item.verification_status,
-                                    )}
-                                />
+                                ))}
                             </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className={styles.emptyRow}>
-                        Chưa có lịch sử giảng dạy ghi nhận.
-                    </p>
-                )}
-            </section>
+                        ) : (
+                            <p className={styles.emptyRow}>
+                                Chưa có lịch sử giảng dạy ghi nhận.
+                            </p>
+                        )}
+                    </section>
+                </>
+            )}
         </div>
     );
 }

@@ -103,7 +103,12 @@ export function EditAccountRolesDialog({
                 ) : null}
 
                 <div className={`${styles.field} ${styles.full}`}>
-                    <span>Danh sách vai trò</span>
+                    <span>
+                        Danh sách vai trò{' '}
+                        <em className={styles.requiredMark} aria-hidden="true">
+                            *
+                        </em>
+                    </span>
                     <div className={styles.checkboxGroup}>
                         {ALL_AUTH_ROLES.map((roleCode) => {
                             const def = roleDefinitions[roleCode];
@@ -124,9 +129,7 @@ export function EditAccountRolesDialog({
                                         onChange={() => toggleRole(roleCode)}
                                     />
                                     <span>
-                                        <strong>
-                                            {def.label} ({def.name})
-                                        </strong>
+                                        <strong>{def.label}</strong>
                                         <small>{def.description}</small>
                                     </span>
                                 </label>
