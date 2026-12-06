@@ -6,13 +6,14 @@ import type {
     OverviewPlanPhase,
 } from '@/features/overview/types';
 import { Icon } from '@/shared/ui/icon';
+import { KpiStrip } from '@/shared/ui/kpi-strip';
 import {
     APPLY_OUTCOME_LABELS,
     SOLVER_STATUS_LABELS,
 } from '@/features/results/model';
 import { PortraitAvatar } from '@/shared/ui/portrait-avatar';
 import { formatValidationStatus } from '@/shared/ui/format';
-import { PHASE_LABELS, clampPercent, formatPeriods } from './formatters';
+import { PHASE_LABELS, formatPeriods } from './formatters';
 import styles from './overview-page.module.css';
 
 export type WorkflowActionKind = 'open-feedback' | 'close-feedback' | 'ready';
@@ -34,29 +35,6 @@ function deadlineLabel(
     return remainingDays > 0
         ? `Còn ${Math.max(1, remainingDays)} ngày nhận phản hồi`
         : 'Đã hết hạn nhận phản hồi';
-}
-
-function MicroSegments({
-    parts,
-}: {
-    parts: ReadonlyArray<{ key: string; value: number; color: string }>;
-}) {
-    const total = parts.reduce((sum, part) => sum + part.value, 0);
-    return (
-        <div className={styles.metricMicro} aria-hidden="true">
-            {parts
-                .filter((part) => part.value > 0)
-                .map((part) => (
-                    <i
-                        key={part.key}
-                        style={{
-                            width: `${clampPercent(part.value, total)}%`,
-                            background: part.color,
-                        }}
-                    />
-                ))}
-        </div>
-    );
 }
 
 export function CompletionBanner({
@@ -325,12 +303,6 @@ export function PhaseStrip({
     );
 }
 
-const GRADE_SEGMENT_COLORS = [
-    'var(--fixed)',
-    'var(--aqua)',
-    'var(--reduced)',
-] as const;
-
 export function DashboardMetrics({
     summary,
 }: {
@@ -342,25 +314,17 @@ export function DashboardMetrics({
         summary.pending_feedback_count;
 
     return (
-        <div className={styles.metrics}>
-            <article className={`${styles.panel} ${styles.metric}`}>
-                <div className={styles.metricTop}>
-                    <span>Đội ngũ giáo viên</span>
-                    <span className={styles.metricIcon}>
-                        <Icon name="teachers" />
-                    </span>
-                </div>
-                <div className={styles.metricValue}>
-                    {summary.teachers_count}
-                    <span>người</span>
-                </div>
-                <div className={styles.metricFoot}>
-                    <span>
-                        {`${summary.balanced_teachers_count} đạt · ${summary.under_norm_teachers_count} dưới · ${summary.over_norm_teachers_count} vượt định mức`}
-                    </span>
-                </div>
-                <MicroSegments
-                    parts={[
+        <KpiStrip
+            ariaLabel="Chỉ số tổng quan điều phối"
+            items={[
+                {
+                    key: 'teachers',
+                    label: 'Đội ngũ giáo viên',
+                    iconName: 'teachers',
+                    value: summary.teachers_count,
+                    unit: 'người',
+                    foot: `${summary.balanced_teachers_count} đạt · ${summary.under_norm_teachers_count} dưới · ${summary.over_norm_teachers_count} vượt định mức`,
+                    segments: [
                         {
                             key: 'balanced',
                             value: summary.balanced_teachers_count,
@@ -376,89 +340,51 @@ export function DashboardMetrics({
                             value: summary.over_norm_teachers_count,
                             color: 'var(--chart-over)',
                         },
-                    ]}
-                />
-            </article>
-
-            <article className={`${styles.panel} ${styles.metric}`}>
-                <div className={styles.metricTop}>
-                    <span>Nhu cầu giảng dạy</span>
-                    <span className={styles.metricIcon}>
-                        <Icon name="book" />
-                    </span>
-                </div>
-                <div className={styles.metricValue}>
-                    {formatPeriods(summary.total_periods)}
-                    <span>tiết / tuần</span>
-                </div>
-                <div className={styles.metricFoot}>
-                    <span>{`${summary.total_demands} thành phần · ${summary.class_count} lớp học`}</span>
-                </div>
-                <MicroSegments
-                    parts={summary.demands_by_grade.map((gradeItem, index) => ({
-                        key: gradeItem.grade,
-                        value: gradeItem.periods,
-                        color:
-                            GRADE_SEGMENT_COLORS[
-                                index % GRADE_SEGMENT_COLORS.length
-                            ] ?? 'var(--fixed)',
-                    }))}
-                />
-            </article>
-
-            <article className={`${styles.panel} ${styles.metric}`}>
-                <div className={styles.metricTop}>
-                    <span>Độ phủ phân công</span>
-                    <span className={styles.metricIcon}>
-                        <Icon name="assignment" />
-                    </span>
-                </div>
-                <div className={styles.metricValue}>
-                    {summary.coverage_percent}
-                    <span>%</span>
-                </div>
-                <div className={styles.metricFoot}>
-                    <strong>{summary.assigned_demands}</strong>
-                    <span>{`trên ${summary.total_demands} nhu cầu đã gán`}</span>
-                </div>
-                <MicroSegments
-                    parts={[
+                    ],
+                },
+                {
+                    key: 'demands',
+                    label: 'Nhu cầu giảng dạy',
+                    iconName: 'book',
+                    value: formatPeriods(summary.total_periods),
+                    unit: 'tiết / tuần',
+                    foot: `${summary.total_demands} thành phần · ${summary.class_count} lớp học`,
+                },
+                {
+                    key: 'coverage',
+                    label: 'Độ phủ phân công',
+                    iconName: 'assignment',
+                    value: summary.coverage_percent,
+                    unit: '%',
+                    compactUnit: true,
+                    foot: (
+                        <>
+                            <strong>{summary.assigned_demands}</strong>
+                            {` trên ${summary.total_demands} nhu cầu đã gán`}
+                        </>
+                    ),
+                    segments: [
                         {
                             key: 'assigned',
                             value: summary.assigned_demands,
-                            color: 'var(--primary)',
+                            color: 'var(--aqua)',
                         },
                         {
                             key: 'unassigned',
                             value: summary.unassigned_demands,
                             color: 'var(--soft)',
                         },
-                    ]}
-                />
-            </article>
-
-            <article
-                className={`${styles.panel} ${styles.metric} ${styles.metricAccent}`}
-            >
-                <div className={styles.metricTop}>
-                    <span>Cần bạn xử lý</span>
-                    <span className={styles.metricIcon}>
-                        <Icon name="warning" />
-                    </span>
-                </div>
-                <div className={styles.metricValue}>
-                    {attentionTotal}
-                    <span>mục</span>
-                </div>
-                <div
-                    className={`${styles.metricFoot} ${styles.metricFootWarn}`}
-                >
-                    <span>
-                        {`${summary.unassigned_demands} chưa gán · ${summary.pending_feedback_count} phản hồi`}
-                    </span>
-                </div>
-                <MicroSegments
-                    parts={[
+                    ],
+                },
+                {
+                    key: 'attention',
+                    label: 'Cần bạn xử lý',
+                    iconName: 'warning',
+                    value: attentionTotal,
+                    unit: 'mục',
+                    footTone: 'warn',
+                    foot: `${summary.unassigned_demands} chưa gán · ${summary.over_norm_teachers_count} vượt định mức · ${summary.pending_feedback_count} phản hồi`,
+                    segments: [
                         {
                             key: 'unassigned',
                             value: summary.unassigned_demands,
@@ -472,12 +398,12 @@ export function DashboardMetrics({
                         {
                             key: 'pending',
                             value: summary.pending_feedback_count,
-                            color: 'var(--aqua)',
+                            color: 'var(--purple)',
                         },
-                    ]}
-                />
-            </article>
-        </div>
+                    ],
+                },
+            ]}
+        />
     );
 }
 

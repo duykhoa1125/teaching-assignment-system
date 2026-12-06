@@ -1,18 +1,6 @@
-/* Operational dashboard layout for AdminHomePage (KPI top accent, 60/40 row 2, compact row 3). */
-.tass-shell .admin-overview .mvp-kpis {
+/* Operational dashboard layout for AdminHomePage (unified KPI strip, 60/40 row 2, compact row 3). */
+.tass-shell .admin-overview .admin-kpi-strip {
     margin: 4px 0 18px;
-    gap: 14px;
-}
-
-.tass-shell .admin-overview .mvp-kpi {
-    min-height: 122px;
-    padding: 18px 20px;
-    border-top: 2px solid color-mix(in srgb, var(--kpi-accent) 44%, var(--line));
-}
-
-.tass-shell .admin-overview .mvp-kpi::after {
-    content: none;
-    display: none;
 }
 
 .tass-shell .admin-overview .admin-ops-grid {
@@ -203,12 +191,8 @@
 }
 
 @media (max-width: 760px) {
-    .tass-shell .admin-overview .mvp-kpis {
-        gap: 10px;
-    }
-    .tass-shell .admin-overview .mvp-kpi {
-        min-height: 112px;
-        padding: 15px 16px;
+    .tass-shell .admin-overview .admin-kpi-strip {
+        margin-bottom: 14px;
     }
     .tass-shell .admin-overview .admin-period-card,
     .tass-shell .admin-overview .admin-identity {

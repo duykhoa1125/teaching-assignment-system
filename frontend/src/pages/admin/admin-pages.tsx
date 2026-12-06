@@ -17,35 +17,9 @@ import type { AuthRole } from '@/features/session/types';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { formatDateTime } from '@/shared/ui/format';
 import { Icon } from '@/shared/ui/icon';
+import { KpiStrip } from '@/shared/ui/kpi-strip';
 import type { PrototypeIconName } from '@/shared/ui/prototype-glyphs';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
-
-function AdminKpiCard({
-    label,
-    value,
-    foot,
-    iconName,
-    tone,
-}: {
-    label: string;
-    value: string | number;
-    foot: string;
-    iconName: PrototypeIconName;
-    tone: 'sage' | 'clay' | 'brass' | 'neutral';
-}) {
-    return (
-        <div className={`mvp-kpi kpi-${tone}`}>
-            <span className="mvp-kpi-label">
-                {label}
-                <i aria-hidden="true">
-                    <Icon name={iconName} />
-                </i>
-            </span>
-            <strong>{value}</strong>
-            <small>{foot}</small>
-        </div>
-    );
-}
 
 function AdminDirectoryRow({
     to,
@@ -171,36 +145,62 @@ export function AdminHomePage() {
                 description="Quản trị danh tính, hồ sơ và các dữ liệu dùng chung."
             />
             <div className="admin-overview">
-                <div className="mvp-kpis">
-                    <AdminKpiCard
-                        label="Tài khoản"
-                        iconName="user"
-                        tone="sage"
-                        value={data.stats.accounts_total}
-                        foot={`${data.stats.accounts_active} hoạt động · ${data.stats.accounts_locked} tạm khóa`}
-                    />
-                    <AdminKpiCard
-                        label="Hồ sơ giáo viên"
-                        iconName="teachers"
-                        tone="sage"
-                        value={data.stats.teachers_count}
-                        foot="Trong học kỳ đang chọn"
-                    />
-                    <AdminKpiCard
-                        label="Môn học"
-                        iconName="book"
-                        tone="clay"
-                        value={data.stats.subjects_count}
-                        foot={`${data.stats.departments_count} tổ chuyên môn`}
-                    />
-                    <AdminKpiCard
-                        label="Học kỳ / đợt"
-                        iconName="calendar"
-                        tone="brass"
-                        value={data.stats.periods_count}
-                        foot="Mỗi đợt có bộ quy tắc riêng"
-                    />
-                </div>
+                <KpiStrip
+                    className="admin-kpi-strip"
+                    ariaLabel="Chỉ số tổng quan quản trị"
+                    items={[
+                        {
+                            key: 'accounts',
+                            label: 'Tài khoản',
+                            iconName: 'user',
+                            value: data.stats.accounts_total,
+                            foot: `${data.stats.accounts_active} hoạt động · ${data.stats.accounts_locked} tạm khóa`,
+                            segments: [
+                                {
+                                    key: 'active',
+                                    value: data.stats.accounts_active,
+                                    color: 'var(--aqua)',
+                                },
+                                {
+                                    key: 'locked',
+                                    value: data.stats.accounts_locked,
+                                    color: 'var(--chart-over)',
+                                },
+                                {
+                                    key: 'other',
+                                    value: Math.max(
+                                        0,
+                                        data.stats.accounts_total -
+                                            data.stats.accounts_active -
+                                            data.stats.accounts_locked,
+                                    ),
+                                    color: 'var(--line-strong)',
+                                },
+                            ],
+                        },
+                        {
+                            key: 'teachers',
+                            label: 'Hồ sơ giáo viên',
+                            iconName: 'teachers',
+                            value: data.stats.teachers_count,
+                            foot: 'Trong học kỳ đang chọn',
+                        },
+                        {
+                            key: 'subjects',
+                            label: 'Môn học',
+                            iconName: 'book',
+                            value: data.stats.subjects_count,
+                            foot: `${data.stats.departments_count} tổ chuyên môn`,
+                        },
+                        {
+                            key: 'periods',
+                            label: 'Học kỳ / đợt',
+                            iconName: 'calendar',
+                            value: data.stats.periods_count,
+                            foot: 'Mỗi đợt có bộ quy tắc riêng',
+                        },
+                    ]}
+                />
 
                 <div className="admin-ops-grid">
                     <section className="panel admin-period-card">
