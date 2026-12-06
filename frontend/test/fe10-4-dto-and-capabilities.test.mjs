@@ -154,7 +154,7 @@ test('DTO-01 / DTO-03 / DTO-04 / DTO-07 pure helpers align with backend contract
         {
             id: 9,
             code: 'RULE_THCS_2027',
-            name: 'RULE_THCS_2027 v1 (THCS)',
+            name: 'RULE_THCS_2027 v1',
             detail: 'ACTIVE · 2026-08-01 → Không giới hạn',
         },
     ]);

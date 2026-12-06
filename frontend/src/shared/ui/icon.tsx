@@ -6,6 +6,7 @@ import {
     ChevronRight,
     CircleAlert,
     CircleCheck,
+    EyeOff,
     Inbox,
     Info,
     LayoutDashboard,
@@ -27,6 +28,7 @@ const actionGlyphs = {
     unlink: Unlink,
     unconfirm: BadgeX,
     schoolBuilding: School,
+    eyeOff: EyeOff,
 };
 
 const originalByGlyph = new Map<LucideIcon, PrototypeIconName>([

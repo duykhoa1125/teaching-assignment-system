@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icon';
 import {
@@ -140,7 +139,7 @@ export function ResetAccountPasswordDialog({
                                 setShowNewPassword((shown) => !shown)
                             }
                         >
-                            <Icon glyph={showNewPassword ? EyeOff : Eye} />
+                            <Icon name={showNewPassword ? 'eyeOff' : 'eye'} />
                         </button>
                     </span>
                     {errors.newPassword ? (
@@ -189,7 +188,9 @@ export function ResetAccountPasswordDialog({
                                 setShowConfirmPassword((shown) => !shown)
                             }
                         >
-                            <Icon glyph={showConfirmPassword ? EyeOff : Eye} />
+                            <Icon
+                                name={showConfirmPassword ? 'eyeOff' : 'eye'}
+                            />
                         </button>
                     </span>
                     {errors.confirmPassword ? (
