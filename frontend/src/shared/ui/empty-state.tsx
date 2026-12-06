@@ -12,15 +12,17 @@ type EmptyStateProps = {
     children: ReactNode;
     action?: ReactNode;
     illustration?: StateIllustrationKind;
+    embedded?: boolean;
 };
 export function EmptyState({
     title,
     children,
     action,
     illustration,
+    embedded = false,
 }: EmptyStateProps) {
-    return (
-        <section className={styles.panel}>
+    const content = (
+        <>
             {illustration ? (
                 <StateIllustration kind={illustration} />
             ) : (
@@ -31,9 +33,15 @@ export function EmptyState({
                     <Icon glyph={Inbox} size={24} />
                 </div>
             )}
-            <h2>{title}</h2>
+            {embedded ? <h3>{title}</h3> : <h2>{title}</h2>}
             <div className={styles.description}>{children}</div>
             {action && <div className={styles.action}>{action}</div>}
-        </section>
+        </>
     );
+
+    if (embedded) {
+        return <div className={styles.embedded}>{content}</div>;
+    }
+
+    return <section className={styles.panel}>{content}</section>;
 }

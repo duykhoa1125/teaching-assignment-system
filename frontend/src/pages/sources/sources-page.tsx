@@ -26,6 +26,7 @@ import { useSession } from '@/features/session/use-session';
 import { ApiError } from '@/shared/api/http';
 import { APP_CAPABILITIES } from '@/shared/config/capabilities';
 import { Dialog } from '@/shared/ui/dialog';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { Stage2Placeholder } from '@/shared/ui/stage2-placeholder';
 import { useToast } from '@/shared/ui/toast-context';
@@ -245,63 +246,92 @@ export function SourcesPage() {
                 <div className="panel-head">
                     <h2>Nguồn và bằng chứng</h2>
                 </div>
-                <div className="table-scroll">
-                    <table className="data-table mvp-table">
-                        <thead>
-                            <tr>
-                                <th>TỆP / NGUỒN</th>
-                                <th>SHEET / Ô</th>
-                                <th>GIÁ TRỊ GỐC → CHUẨN</th>
-                                <th>XÁC NHẬN</th>
-                                <th style={{ textAlign: 'right' }}>THAO TÁC</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {sources.map((item) => (
-                                <tr key={item.id}>
-                                    <td>{item.file}</td>
-                                    <td>
-                                        {item.sheet}
-                                        <small>{item.cell}</small>
-                                    </td>
-                                    <td>
-                                        <span className="mvp-source-cell">
-                                            {item.raw}
-                                            <small>→ {item.canonical}</small>
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span
-                                            className={`mvp-status ${item.status === 'CONFIRMED' ? 'PASS' : 'INSUFFICIENT_DATA'}`}
-                                        >
-                                            {item.status === 'CONFIRMED'
-                                                ? 'Đã đối soát'
-                                                : 'Chưa xác nhận'}
-                                        </span>
-                                        {item.confirmed_by ? (
-                                            <div className="identity-subline">
-                                                <ActorIdentity
-                                                    actor={item.confirmed_by}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </td>
-                                    <td style={{ textAlign: 'right' }}>
-                                        <button
-                                            type="button"
-                                            className="btn small"
-                                            onClick={() =>
-                                                setDetailSource(item)
-                                            }
-                                        >
-                                            Bằng chứng
-                                        </button>
-                                    </td>
+                {sources.length > 0 ? (
+                    <div className="table-scroll">
+                        <table className="data-table mvp-table">
+                            <thead>
+                                <tr>
+                                    <th>TỆP / NGUỒN</th>
+                                    <th>SHEET / Ô</th>
+                                    <th>GIÁ TRỊ GỐC → CHUẨN</th>
+                                    <th>XÁC NHẬN</th>
+                                    <th style={{ textAlign: 'right' }}>
+                                        THAO TÁC
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {sources.map((item) => (
+                                    <tr key={item.id}>
+                                        <td>{item.file}</td>
+                                        <td>
+                                            {item.sheet}
+                                            <small>{item.cell}</small>
+                                        </td>
+                                        <td>
+                                            <span className="mvp-source-cell">
+                                                {item.raw}
+                                                <small>
+                                                    → {item.canonical}
+                                                </small>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                className={`mvp-status ${item.status === 'CONFIRMED' ? 'PASS' : 'INSUFFICIENT_DATA'}`}
+                                            >
+                                                {item.status === 'CONFIRMED'
+                                                    ? 'Đã đối soát'
+                                                    : 'Chưa xác nhận'}
+                                            </span>
+                                            {item.confirmed_by ? (
+                                                <div className="identity-subline">
+                                                    <ActorIdentity
+                                                        actor={
+                                                            item.confirmed_by
+                                                        }
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <button
+                                                type="button"
+                                                className="btn small"
+                                                onClick={() =>
+                                                    setDetailSource(item)
+                                                }
+                                            >
+                                                Bằng chứng
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <EmptyState
+                        embedded
+                        illustration="documents"
+                        title="Chưa có nguồn và bằng chứng nào"
+                        action={
+                            <button
+                                type="button"
+                                className="btn primary"
+                                onClick={() => openSourceEditor()}
+                            >
+                                <Icon name="plus" />
+                                Thêm nguồn
+                            </button>
+                        }
+                    >
+                        <p>
+                            Ghi nhận tệp, sheet, ô dữ liệu và giá trị đối soát
+                            để lưu vết nguồn nhập liệu.
+                        </p>
+                    </EmptyState>
+                )}
             </section>
 
             <section className="panel section-gap">
@@ -332,7 +362,26 @@ export function SourcesPage() {
                         </table>
                     </div>
                 ) : (
-                    <div className="mvp-empty">Chưa có ánh xạ bí danh nào.</div>
+                    <EmptyState
+                        embedded
+                        illustration="documents"
+                        title="Chưa có ánh xạ bí danh nào"
+                        action={
+                            <button
+                                type="button"
+                                className="btn"
+                                onClick={openAliasCreator}
+                            >
+                                <Icon name="plus" />
+                                Thêm bí danh
+                            </button>
+                        }
+                    >
+                        <p>
+                            Ánh xạ tên viết tắt hoặc tên cũ từ tệp nguồn sang mã
+                            chuẩn của trường, giáo viên, lớp học hoặc môn học.
+                        </p>
+                    </EmptyState>
                 )}
             </section>
 

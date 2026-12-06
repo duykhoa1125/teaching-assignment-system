@@ -35,3 +35,17 @@
 .action {
     margin-top: 24px;
 }
+.embedded {
+    text-align: center;
+    padding: 36px 24px;
+    background: linear-gradient(180deg, var(--surface), var(--surface2));
+    border-top: 1px solid var(--line);
+}
+.embedded h3 {
+    font-size: 16px;
+    letter-spacing: -0.3px;
+    margin: 0 0 8px;
+}
+.embedded .action {
+    margin-top: 18px;
+}
