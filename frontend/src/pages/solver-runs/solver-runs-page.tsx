@@ -60,7 +60,17 @@ function readSolverErrorMessage(error: unknown): string {
 
 const PRESERVE_POLICY_LABELS: Record<string, string> = {
     PENALIZE_CHANGES: 'Ưu tiên giữ phân công hiện tại',
+    REOPTIMIZE: 'Tối ưu lại toàn bộ',
     KEEP_LOCKED: 'Chỉ giữ dòng đã khóa',
+};
+
+const ADVANCED_VALUE_LABELS: Record<string, string> = {
+    MAX_COVERAGE: 'Phủ tối đa nhu cầu',
+    COMPONENTS: 'Theo từng thành phần',
+    BASE_NORM: 'Định mức cơ sở',
+    'T-B': 'Tổng tải trừ định mức (T − B)',
+    KEEP_LOCKED: 'Chỉ giữ dòng đã khóa',
+    DRAFT_ONLY: 'Chỉ ghi nhận trên bản nháp',
 };
 
 const SOLVER_REASON_LABELS: Record<string, string> = {
@@ -74,11 +84,31 @@ const SOLVER_REASON_LABELS: Record<string, string> = {
 const ADVANCED_CONFIG_LABELS: Record<string, string> = {
     optimization_config_id: 'Cấu hình tối ưu',
     rule_set_version_id: 'Bộ quy tắc',
+    contract_version: 'Phiên bản cấu trúc',
     time_limit_seconds: 'Giới hạn thời gian',
+    total_seconds: 'Tổng thời gian giải',
+    non_solver_budget_seconds: 'Thời gian chuẩn bị dữ liệu',
+    coverage_mode: 'Chế độ phủ nhu cầu',
+    deviation_basis: 'Cơ sở tính độ lệch',
+    load_basis: 'Công thức tính độ lệch tải',
     preserve_policy: 'Chính sách giữ phân công',
+    lock_policy: 'Chính sách khóa phân công',
+    unassigned_policy: 'Chính sách thành phần chưa gán',
+    load_weight: 'Trọng số cân bằng tải',
+    experience_weight: 'Trọng số kinh nghiệm',
+    change_weight: 'Trọng số ổn định',
+    workers: 'Số luồng xử lý',
+    max_workers: 'Số luồng tối đa',
+    seed: 'Hạt giống ngẫu nhiên',
+    random_seed: 'Hạt giống ngẫu nhiên',
     demo_only: 'Chế độ mô phỏng',
+    objective_order: 'Thứ tự mục tiêu tối ưu',
     stage_seconds: 'Ngân sách từng giai đoạn',
+    stage_budgets: 'Ngân sách từng giai đoạn',
     grade_weights: 'Trọng số khối lớp',
+    experience: 'Cấu hình kinh nghiệm',
+    workload_policy: 'Quy tắc định mức áp dụng',
+    hard_limits: 'Giới hạn cứng tuần',
 };
 
 function solverStatusTone(
@@ -110,11 +140,44 @@ function solverStatusTone(
 function formatAdvancedConfigValue(key: string, value: unknown): string {
     if (value === null || value === undefined) return 'Không có';
     if (typeof value === 'boolean') return value ? 'Có' : 'Không';
-    if (key === 'time_limit_seconds' && typeof value === 'number') {
+    if (
+        (key === 'time_limit_seconds' ||
+            key === 'total_seconds' ||
+            key === 'non_solver_budget_seconds') &&
+        typeof value === 'number'
+    ) {
         return `${value} giây`;
     }
     if (key === 'preserve_policy' && typeof value === 'string') {
         return PRESERVE_POLICY_LABELS[value] ?? value;
+    }
+    if (typeof value === 'string') {
+        return ADVANCED_VALUE_LABELS[value] ?? value;
+    }
+    if (Array.isArray(value)) {
+        if (key === 'objective_order') {
+            return value
+                .map((stage) => {
+                    const s = String(stage);
+                    return SOLVER_STAGE_META[s]?.shortLabel ?? s;
+                })
+                .join(' → ');
+        }
+        if (key === 'stage_budgets') {
+            return value
+                .map((entry) => {
+                    if (typeof entry === 'object' && entry !== null) {
+                        const item = entry as Record<string, unknown>;
+                        const stage = String(item.name ?? '');
+                        const label =
+                            SOLVER_STAGE_META[stage]?.shortLabel ?? stage;
+                        return `${label}: ${String(item.seconds ?? '—')}s`;
+                    }
+                    return String(entry);
+                })
+                .join(' · ');
+        }
+        return value.map((item) => String(item)).join(', ');
     }
     if (key === 'stage_seconds' && typeof value === 'object') {
         return Object.entries(value as Record<string, unknown>)
@@ -133,9 +196,25 @@ function formatAdvancedConfigValue(key: string, value: unknown): string {
             )
             .join(' · ');
     }
+    if (key === 'hard_limits' && typeof value === 'object') {
+        const obj = value as Record<string, unknown>;
+        if (typeof obj.max_total_weekly === 'number') {
+            return `Tối đa ${obj.max_total_weekly} tiết / tuần`;
+        }
+    }
+    if (key === 'experience' && typeof value === 'object') {
+        const obj = value as Record<string, unknown>;
+        return `Hệ số ${String(obj.beta ?? 1)} · Ưu tiên khối 9/12`;
+    }
+    if (key === 'workload_policy' && typeof value === 'object') {
+        return 'Định mức chuẩn và trần tuần theo quy tắc';
+    }
     if (typeof value === 'object') {
         return Object.entries(value as Record<string, unknown>)
-            .map(([k, v]) => `${k}: ${String(v)}`)
+            .map(
+                ([k, v]) =>
+                    `${ADVANCED_CONFIG_LABELS[k] ?? k}: ${formatAdvancedConfigValue(k, v)}`,
+            )
             .join(' · ');
     }
     return String(value);

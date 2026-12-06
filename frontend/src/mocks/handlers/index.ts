@@ -633,7 +633,7 @@ export const handlers = [
                         item.status === 'pending'
                             ? ('PENDING' as const)
                             : ('RESOLVED' as const),
-                    updated_at: item.created_label,
+                    updated_at: item.created_at || item.created_label,
                     feedback_type: item.type,
                     version_no: item.version_no,
                     subject: item.subject,

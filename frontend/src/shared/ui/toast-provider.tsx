@@ -5,6 +5,7 @@ import {
     useState,
     type PropsWithChildren,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     ChevronDown,
     ChevronUp,
@@ -188,10 +189,19 @@ function ToastItem({
     );
 }
 
+function resolveToastPortalTarget(): Element | null {
+    if (typeof document === 'undefined') return null;
+    const openDialogs = document.querySelectorAll('dialog[open]');
+    return openDialogs[openDialogs.length - 1] ?? document.body;
+}
+
 export function ToastProvider({ children }: PropsWithChildren) {
     const [messages, setMessages] = useState<ActiveToast[]>([]);
     const nextId = useRef(0);
     const stackRef = useRef<HTMLDivElement>(null);
+    const [portalTarget, setPortalTarget] = useState<Element | null>(() =>
+        resolveToastPortalTarget(),
+    );
     const clearAll = useCallback(() => setMessages([]), []);
     useEffect(() => subscribeToastClear(clearAll), [clearAll]);
     const dismiss = useCallback((id: number) => {
@@ -200,6 +210,29 @@ export function ToastProvider({ children }: PropsWithChildren) {
     const notify = useCallback((message: ToastMessage) => {
         const id = ++nextId.current;
         setMessages((current) => [...current.slice(-3), { ...message, id }]);
+    }, []);
+
+    useEffect(() => {
+        if (
+            typeof document === 'undefined' ||
+            typeof MutationObserver === 'undefined' ||
+            !document.body
+        ) {
+            return;
+        }
+        const syncTarget = () => {
+            const next = resolveToastPortalTarget();
+            setPortalTarget((prev) => (prev === next ? prev : next));
+        };
+        syncTarget();
+        const observer = new MutationObserver(syncTarget);
+        observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['open'],
+        });
+        return () => observer.disconnect();
     }, []);
 
     const hasMessages = messages.length > 0;
@@ -237,25 +270,29 @@ export function ToastProvider({ children }: PropsWithChildren) {
                 // Ignore unsupported popover API in test DOMs.
             }
         }
-    }, [hasMessages, latestId]);
+    }, [hasMessages, latestId, portalTarget]);
+
+    const stackNode = (
+        <div
+            ref={stackRef}
+            popover="manual"
+            className={styles.stack}
+            aria-label="Thông báo"
+        >
+            {messages.map((message) => (
+                <ToastItem
+                    key={message.id}
+                    message={message}
+                    dismiss={dismiss}
+                />
+            ))}
+        </div>
+    );
 
     return (
         <ToastContext value={notify}>
             {children}
-            <div
-                ref={stackRef}
-                popover="manual"
-                className={styles.stack}
-                aria-label="Thông báo"
-            >
-                {messages.map((message) => (
-                    <ToastItem
-                        key={message.id}
-                        message={message}
-                        dismiss={dismiss}
-                    />
-                ))}
-            </div>
+            {portalTarget ? createPortal(stackNode, portalTarget) : stackNode}
         </ToastContext>
     );
 }

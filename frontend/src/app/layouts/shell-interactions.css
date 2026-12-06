@@ -92,28 +92,23 @@
 }
 
 .tass-shell .prototype-dialog:has(.scope-dialog-form) .modal-body {
-    display: flex;
-    min-height: 0;
+    display: block;
+    overflow-y: auto;
     flex: 1 1 auto;
-    overflow: hidden;
+    min-height: 0;
 }
 
 .tass-shell .scope-dialog-form {
     display: flex;
-    min-height: 0;
-    flex: 1 1 auto;
     flex-direction: column;
     gap: 14px;
 }
 
-.tass-shell .scope-dialog-form > .scope-editor {
-    min-height: 0;
-    flex: 1 1 auto;
-}
-
 .tass-shell .scope-dialog-form > .scope-dialog-footer {
     flex: 0 0 auto;
-    margin-top: auto;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
 }
 
 @media print {

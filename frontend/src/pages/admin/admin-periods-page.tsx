@@ -61,7 +61,9 @@ type RoundDraft = {
     round_code: string;
     status: AssignmentRoundStatus;
     opens_at: string;
+    opens_time: string;
     closes_at: string;
+    closes_time: string;
 };
 
 type SemesterDraft = {
@@ -105,6 +107,8 @@ function splitIsoDateTimeLocal(isoValue: string): {
     const [date = '', time = ''] = local.split('T');
     return { date, time };
 }
+
+const TIME_24H_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function AdminPeriodsPage() {
     const toast = useToast();
@@ -252,7 +256,9 @@ export function AdminPeriodsPage() {
                     round_code: '',
                     status: 'DRAFT',
                     opens_at: '',
+                    opens_time: '',
                     closes_at: '',
+                    closes_time: '',
                 },
                 errors: {},
                 submitError: null,
@@ -291,7 +297,41 @@ export function AdminPeriodsPage() {
     const handleSaveRound = async (event: FormEvent) => {
         event.preventDefault();
         if (!roundModal) return;
-        const errors = validateAssignmentRoundForm(roundModal.draft);
+        const opensParts = splitIsoDateTimeLocal(roundModal.draft.opens_at);
+        const closesParts = splitIsoDateTimeLocal(roundModal.draft.closes_at);
+        const opensTimeTrimmed = roundModal.draft.opens_time.trim();
+        const closesTimeTrimmed = roundModal.draft.closes_time.trim();
+        const normalizedOpensAt = opensParts.date
+            ? toIsoDateTimeValue(
+                  `${opensParts.date}T${TIME_24H_PATTERN.test(opensTimeTrimmed) ? opensTimeTrimmed : '00:00'}`,
+              )
+            : '';
+        const normalizedClosesAt = closesParts.date
+            ? toIsoDateTimeValue(
+                  `${closesParts.date}T${TIME_24H_PATTERN.test(closesTimeTrimmed) ? closesTimeTrimmed : '00:00'}`,
+              )
+            : '';
+        const errors = validateAssignmentRoundForm({
+            ...roundModal.draft,
+            opens_at: normalizedOpensAt,
+            closes_at: normalizedClosesAt,
+        });
+        if (
+            opensParts.date &&
+            opensTimeTrimmed &&
+            !TIME_24H_PATTERN.test(opensTimeTrimmed)
+        ) {
+            errors.opens_at =
+                'Giờ mở đợt phải đúng định dạng 24 giờ HH:mm (ví dụ 08:00).';
+        }
+        if (
+            closesParts.date &&
+            closesTimeTrimmed &&
+            !TIME_24H_PATTERN.test(closesTimeTrimmed)
+        ) {
+            errors.closes_at =
+                'Giờ đóng đợt phải đúng định dạng 24 giờ HH:mm (ví dụ 17:30).';
+        }
         if (Object.keys(errors).length > 0) {
             setRoundModal({ ...roundModal, errors, submitError: null });
             return;
@@ -301,6 +341,8 @@ export function AdminPeriodsPage() {
                 id: roundModal.editing?.id,
                 payload: toAssignmentRoundRequest({
                     ...roundModal.draft,
+                    opens_at: normalizedOpensAt,
+                    closes_at: normalizedClosesAt,
                     scope_confirmed_by:
                         roundModal.editing?.scope_confirmed_by ?? null,
                     scope_confirmed_at:
@@ -517,7 +559,13 @@ export function AdminPeriodsPage() {
                             aria-label="Sửa"
                             title="Sửa"
                             className="icon-btn"
-                            onClick={() =>
+                            onClick={() => {
+                                const opensParts = splitIsoDateTimeLocal(
+                                    row.opens_at ?? '',
+                                );
+                                const closesParts = splitIsoDateTimeLocal(
+                                    row.closes_at ?? '',
+                                );
                                 setRoundModal({
                                     editing: row,
                                     draft: {
@@ -525,12 +573,14 @@ export function AdminPeriodsPage() {
                                         round_code: row.round_code,
                                         status: row.status,
                                         opens_at: row.opens_at ?? '',
+                                        opens_time: opensParts.time,
                                         closes_at: row.closes_at ?? '',
+                                        closes_time: closesParts.time,
                                     },
                                     errors: {},
                                     submitError: null,
-                                })
-                            }
+                                });
+                            }}
                         >
                             <Icon name="edit" />
                         </button>
@@ -1069,7 +1119,7 @@ export function AdminPeriodsPage() {
                             );
                             return (
                                 <>
-                                    <div className="field">
+                                    <div className="field full">
                                         <label htmlFor="round-opens-date">
                                             Mở đợt lúc (tùy chọn)
                                         </label>
@@ -1087,41 +1137,72 @@ export function AdminPeriodsPage() {
                                                         ? 'round-opens-error'
                                                         : undefined
                                                 }
-                                                onChange={(nextDate) =>
+                                                onChange={(nextDate) => {
+                                                    const currentTime =
+                                                        roundModal.draft.opens_time.trim();
+                                                    const nextTime = nextDate
+                                                        ? currentTime || '00:00'
+                                                        : '';
+                                                    const validTime =
+                                                        TIME_24H_PATTERN.test(
+                                                            nextTime,
+                                                        )
+                                                            ? nextTime
+                                                            : '00:00';
                                                     setRoundModal({
                                                         ...roundModal,
                                                         draft: {
                                                             ...roundModal.draft,
                                                             opens_at: nextDate
                                                                 ? toIsoDateTimeValue(
-                                                                      `${nextDate}T${opensParts.time || '00:00'}`,
+                                                                      `${nextDate}T${validTime}`,
                                                                   )
                                                                 : '',
+                                                            opens_time:
+                                                                nextTime,
                                                         },
-                                                    })
-                                                }
+                                                    });
+                                                }}
                                             />
                                             <input
-                                                type="time"
-                                                aria-label="Giờ mở đợt (24 giờ)"
-                                                value={opensParts.time}
+                                                type="text"
+                                                inputMode="numeric"
+                                                maxLength={5}
+                                                placeholder="08:00"
+                                                aria-label="Giờ mở đợt (24 giờ HH:mm)"
+                                                value={
+                                                    roundModal.draft.opens_time
+                                                }
                                                 disabled={!opensParts.date}
+                                                aria-invalid={Boolean(
+                                                    roundModal.errors.opens_at,
+                                                )}
                                                 title={
                                                     opensParts.date
-                                                        ? 'Giờ mở đợt (24 giờ)'
-                                                        : 'Chọn ngày trước khi chọn giờ'
+                                                        ? 'Nhập giờ 24h theo định dạng HH:mm (ví dụ 08:00)'
+                                                        : 'Chọn ngày trước khi nhập giờ'
                                                 }
                                                 onChange={(e) => {
-                                                    if (!opensParts.date)
-                                                        return;
+                                                    const nextRaw =
+                                                        e.target.value;
+                                                    const trimmed =
+                                                        nextRaw.trim();
                                                     setRoundModal({
                                                         ...roundModal,
                                                         draft: {
                                                             ...roundModal.draft,
+                                                            opens_time: nextRaw,
                                                             opens_at:
-                                                                toIsoDateTimeValue(
-                                                                    `${opensParts.date}T${e.target.value || '00:00'}`,
-                                                                ),
+                                                                opensParts.date &&
+                                                                TIME_24H_PATTERN.test(
+                                                                    trimmed,
+                                                                )
+                                                                    ? toIsoDateTimeValue(
+                                                                          `${opensParts.date}T${trimmed}`,
+                                                                      )
+                                                                    : roundModal
+                                                                          .draft
+                                                                          .opens_at,
                                                         },
                                                     });
                                                 }}
@@ -1155,41 +1236,73 @@ export function AdminPeriodsPage() {
                                                         ? 'round-closes-error'
                                                         : undefined
                                                 }
-                                                onChange={(nextDate) =>
+                                                onChange={(nextDate) => {
+                                                    const currentTime =
+                                                        roundModal.draft.closes_time.trim();
+                                                    const nextTime = nextDate
+                                                        ? currentTime || '00:00'
+                                                        : '';
+                                                    const validTime =
+                                                        TIME_24H_PATTERN.test(
+                                                            nextTime,
+                                                        )
+                                                            ? nextTime
+                                                            : '00:00';
                                                     setRoundModal({
                                                         ...roundModal,
                                                         draft: {
                                                             ...roundModal.draft,
                                                             closes_at: nextDate
                                                                 ? toIsoDateTimeValue(
-                                                                      `${nextDate}T${closesParts.time || '00:00'}`,
+                                                                      `${nextDate}T${validTime}`,
                                                                   )
                                                                 : '',
+                                                            closes_time:
+                                                                nextTime,
                                                         },
-                                                    })
-                                                }
+                                                    });
+                                                }}
                                             />
                                             <input
-                                                type="time"
-                                                aria-label="Giờ đóng đợt (24 giờ)"
-                                                value={closesParts.time}
+                                                type="text"
+                                                inputMode="numeric"
+                                                maxLength={5}
+                                                placeholder="17:30"
+                                                aria-label="Giờ đóng đợt (24 giờ HH:mm)"
+                                                value={
+                                                    roundModal.draft.closes_time
+                                                }
                                                 disabled={!closesParts.date}
+                                                aria-invalid={Boolean(
+                                                    roundModal.errors.closes_at,
+                                                )}
                                                 title={
                                                     closesParts.date
-                                                        ? 'Giờ đóng đợt (24 giờ)'
-                                                        : 'Chọn ngày trước khi chọn giờ'
+                                                        ? 'Nhập giờ 24h theo định dạng HH:mm (ví dụ 17:30)'
+                                                        : 'Chọn ngày trước khi nhập giờ'
                                                 }
                                                 onChange={(e) => {
-                                                    if (!closesParts.date)
-                                                        return;
+                                                    const nextRaw =
+                                                        e.target.value;
+                                                    const trimmed =
+                                                        nextRaw.trim();
                                                     setRoundModal({
                                                         ...roundModal,
                                                         draft: {
                                                             ...roundModal.draft,
+                                                            closes_time:
+                                                                nextRaw,
                                                             closes_at:
-                                                                toIsoDateTimeValue(
-                                                                    `${closesParts.date}T${e.target.value || '00:00'}`,
-                                                                ),
+                                                                closesParts.date &&
+                                                                TIME_24H_PATTERN.test(
+                                                                    trimmed,
+                                                                )
+                                                                    ? toIsoDateTimeValue(
+                                                                          `${closesParts.date}T${trimmed}`,
+                                                                      )
+                                                                    : roundModal
+                                                                          .draft
+                                                                          .closes_at,
                                                         },
                                                     });
                                                 }}
