@@ -26,11 +26,23 @@ try {
 
     $compose = @('compose', '-p', 'tass-dev', '-f', (Join-Path $repoRoot 'compose.yaml'), '--env-file', $envPath)
     $sqlPath = Join-Path $PSScriptRoot 'seed-fe10-uniform.sql'
-    $sqlContent = Get-Content -LiteralPath $sqlPath -Raw -Encoding UTF8
+    $cid = (& docker @compose ps -q postgres).Trim()
+    if (!$cid) {
+        throw 'PostgreSQL container is not running. Start Docker first (.\scripts\docker-dev.ps1 up).'
+    }
 
-    $outputLines = $sqlContent | & docker @compose exec -T postgres psql -U $pgUser -d $pgDb -v ON_ERROR_STOP=1 -t -A -q
+    # Copy UTF-8 SQL directly into container to avoid Windows PowerShell 5.1 ASCII pipe corruption
+    & docker cp $sqlPath "${cid}:/tmp/seed-fe10-uniform.sql"
     if ($LASTEXITCODE -ne 0) {
-        throw 'Failed to load FE09_UNIFORM_V1 dataset into Docker PostgreSQL.'
+        throw 'Failed to copy FE09_UNIFORM_V1 SQL into PostgreSQL container.'
+    }
+    try {
+        $outputLines = & docker @compose exec -T postgres psql -U $pgUser -d $pgDb -v ON_ERROR_STOP=1 -t -A -q -f /tmp/seed-fe10-uniform.sql
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Failed to load FE09_UNIFORM_V1 dataset into Docker PostgreSQL.'
+        }
+    } finally {
+        & docker @compose exec -T postgres rm -f /tmp/seed-fe10-uniform.sql *> $null
     }
 
     $manifestLine = ($outputLines | Where-Object { $_ -and $_.Trim().StartsWith('{') } | Select-Object -Last 1)
