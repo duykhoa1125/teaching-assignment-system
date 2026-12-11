@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="820" viewBox="0 0 1560 820">
+        <defs><style>
+          .hdr { font: 700 17px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .stereo { font: 400 11px "Segoe UI", Arial, sans-serif; fill: #333; }
+          .ctitle { font: 700 14.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .csub { font: 400 11px "Segoe UI", Arial, sans-serif; fill: #444; }
+          .cstereo { font: 400 9.5px "Segoe UI", Arial, sans-serif; fill: #444; }
+          .cname { font: 700 11.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .iflbl { font: 600 10.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+        </style></defs>
+        <rect width="1560" height="820" fill="#fff"/>
+<text x="780.0" y="32" text-anchor="middle" class="hdr">Component Diagram — Administrator Space (Layered Architecture)</text>
+<rect x="28" y="56" width="295" height="735" fill="#ffffff" stroke="#111" stroke-width="1.6"/>
+<rect x="301.0" y="66.0" width="13.7" height="16.8" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="297.5" y="68.6" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="297.5" y="76.0" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="455" y="56" width="515" height="735" fill="#ffffff" stroke="#111" stroke-width="1.6"/>
+<rect x="948.0" y="66.0" width="13.7" height="16.8" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="944.5" y="68.6" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="944.5" y="76.0" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="1102" y="56" width="430" height="735" fill="#ffffff" stroke="#111" stroke-width="1.6"/>
+<rect x="1510.0" y="66.0" width="13.7" height="16.8" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1506.5" y="68.6" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1506.5" y="76.0" width="6.3" height="3.7" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<line x1="297" y1="171.0" x2="379.0" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<line x1="394.5" y1="171.0" x2="480" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<line x1="665" y1="171.0" x2="700.5" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<line x1="716.0" y1="171.0" x2="755" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<line x1="945" y1="171.0" x2="1026.0" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<line x1="1041.5" y1="171.0" x2="1126" y2="171.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1301.0,171.0 1320.5,171.0 1320.5,147.0 1340,147.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,171.0 1320.5,171.0 1320.5,195.0 1340,195.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<line x1="297" y1="299.0" x2="379.0" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<line x1="394.5" y1="299.0" x2="480" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<line x1="665" y1="299.0" x2="700.5" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<line x1="716.0" y1="299.0" x2="755" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<line x1="945" y1="299.0" x2="1026.0" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<line x1="1041.5" y1="299.0" x2="1126" y2="299.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1301.0,299.0 1320.5,299.0 1320.5,275.0 1340,275.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,299.0 1320.5,299.0 1320.5,323.0 1340,323.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<line x1="297" y1="427.0" x2="379.0" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<line x1="394.5" y1="427.0" x2="480" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<line x1="665" y1="427.0" x2="700.5" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<line x1="716.0" y1="427.0" x2="755" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<line x1="945" y1="427.0" x2="1026.0" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<line x1="1041.5" y1="427.0" x2="1126" y2="427.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1301.0,427.0 1320.5,427.0 1320.5,387.0 1340,387.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,427.0 1320.5,427.0 1320.5,427.0 1340,427.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,427.0 1320.5,427.0 1320.5,467.0 1340,467.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<line x1="297" y1="555.0" x2="379.0" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<line x1="394.5" y1="555.0" x2="480" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<line x1="665" y1="555.0" x2="700.5" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<line x1="716.0" y1="555.0" x2="755" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<line x1="945" y1="555.0" x2="1026.0" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<line x1="1041.5" y1="555.0" x2="1126" y2="555.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1301.0,555.0 1320.5,555.0 1320.5,515.0 1340,515.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,555.0 1320.5,555.0 1320.5,555.0 1340,555.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,555.0 1320.5,555.0 1320.5,595.0 1340,595.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<line x1="297" y1="683.0" x2="379.0" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<line x1="394.5" y1="683.0" x2="480" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<line x1="665" y1="683.0" x2="700.5" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<line x1="716.0" y1="683.0" x2="755" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<line x1="945" y1="683.0" x2="1026.0" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<line x1="1041.5" y1="683.0" x2="1126" y2="683.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1301.0,683.0 1320.5,683.0 1320.5,643.0 1340,643.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,683.0 1320.5,683.0 1320.5,683.0 1340,683.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<polyline points="1301.0,683.0 1320.5,683.0 1320.5,723.0 1340,723.0" fill="none" stroke="#111" stroke-width="1.15"/>
+<rect x="52" y="140" width="245" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="279.0" y="147.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="276.3" y="149.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="276.3" y="154.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="480" y="140" width="185" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="647.0" y="147.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="644.3" y="149.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="644.3" y="154.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="755" y="140" width="190" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="927.0" y="147.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="924.3" y="149.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="924.3" y="154.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 388.5,161.5 A 9.5,9.5 0 0 0 388.5,180.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="388.5" cy="171.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="318" y="166.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="450" y="166.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M 710.0,161.5 A 9.5,9.5 0 0 0 710.0,180.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="710.0" cy="171.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="1126" y="140" width="162" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="1270.0" y="147.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1267.3" y="149.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1267.3" y="154.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 1035.5,161.5 A 9.5,9.5 0 0 0 1035.5,180.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="1035.5" cy="171.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="965" y="166.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1097" y="166.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1340" y="127.0" width="172" height="40" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="131.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="132.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="137.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,171.0 1294.5,166.8 1301.0,171.0 1294.5,175.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="175.0" width="172" height="40" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="179.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="180.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="185.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,171.0 1294.5,166.8 1301.0,171.0 1294.5,175.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="52" y="268" width="245" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="279.0" y="275.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="276.3" y="277.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="276.3" y="282.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="480" y="268" width="185" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="647.0" y="275.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="644.3" y="277.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="644.3" y="282.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="755" y="268" width="190" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="927.0" y="275.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="924.3" y="277.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="924.3" y="282.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 388.5,289.5 A 9.5,9.5 0 0 0 388.5,308.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="388.5" cy="299.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="318" y="294.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="450" y="294.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M 710.0,289.5 A 9.5,9.5 0 0 0 710.0,308.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="710.0" cy="299.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="1126" y="268" width="162" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="1270.0" y="275.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1267.3" y="277.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1267.3" y="282.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 1035.5,289.5 A 9.5,9.5 0 0 0 1035.5,308.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="1035.5" cy="299.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="965" y="294.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1097" y="294.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1340" y="255.0" width="172" height="40" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="259.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="260.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="265.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,299.0 1294.5,294.8 1301.0,299.0 1294.5,303.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="303.0" width="172" height="40" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="307.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="308.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="313.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,299.0 1294.5,294.8 1301.0,299.0 1294.5,303.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="52" y="396" width="245" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="279.0" y="403.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="276.3" y="405.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="276.3" y="410.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="480" y="396" width="185" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="647.0" y="403.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="644.3" y="405.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="644.3" y="410.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="755" y="396" width="190" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="927.0" y="403.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="924.3" y="405.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="924.3" y="410.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 388.5,417.5 A 9.5,9.5 0 0 0 388.5,436.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="388.5" cy="427.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="318" y="422.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="450" y="422.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M 710.0,417.5 A 9.5,9.5 0 0 0 710.0,436.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="710.0" cy="427.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="1126" y="396" width="162" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="1270.0" y="403.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1267.3" y="405.1" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1267.3" y="410.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 1035.5,417.5 A 9.5,9.5 0 0 0 1035.5,436.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="1035.5" cy="427.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="965" y="422.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1097" y="422.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1340" y="371.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="375.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="376.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="381.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,427.0 1294.5,422.8 1301.0,427.0 1294.5,431.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="411.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="415.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="416.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="421.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,427.0 1294.5,422.8 1301.0,427.0 1294.5,431.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="451.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="455.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="456.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="461.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,427.0 1294.5,422.8 1301.0,427.0 1294.5,431.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="52" y="524" width="245" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="279.0" y="531.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="276.3" y="533.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="276.3" y="538.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="480" y="524" width="185" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="647.0" y="531.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="644.3" y="533.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="644.3" y="538.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="755" y="524" width="190" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="927.0" y="531.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="924.3" y="533.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="924.3" y="538.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 388.5,545.5 A 9.5,9.5 0 0 0 388.5,564.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="388.5" cy="555.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="318" y="550.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="450" y="550.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M 710.0,545.5 A 9.5,9.5 0 0 0 710.0,564.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="710.0" cy="555.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="1126" y="524" width="162" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="1270.0" y="531.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1267.3" y="533.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1267.3" y="538.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 1035.5,545.5 A 9.5,9.5 0 0 0 1035.5,564.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="1035.5" cy="555.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="965" y="550.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1097" y="550.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1340" y="499.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="503.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="504.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="509.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,555.0 1294.5,550.8 1301.0,555.0 1294.5,559.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="539.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="543.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="544.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="549.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,555.0 1294.5,550.8 1301.0,555.0 1294.5,559.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="579.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="583.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="584.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="589.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,555.0 1294.5,550.8 1301.0,555.0 1294.5,559.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="52" y="652" width="245" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="279.0" y="659.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="276.3" y="661.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="276.3" y="666.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="480" y="652" width="185" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="647.0" y="659.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="644.3" y="661.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="644.3" y="666.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<rect x="755" y="652" width="190" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="927.0" y="659.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="924.3" y="661.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="924.3" y="666.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 388.5,673.5 A 9.5,9.5 0 0 0 388.5,692.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="388.5" cy="683.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="318" y="678.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="450" y="678.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M 710.0,673.5 A 9.5,9.5 0 0 0 710.0,692.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="710.0" cy="683.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="1126" y="652" width="162" height="62" fill="#ffffff" stroke="#111" stroke-width="1.35"/>
+<rect x="1270.0" y="659.0" width="10.7" height="13.1" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1267.3" y="661.0" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1267.3" y="666.8" width="4.9" height="2.9" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<path d="M 1035.5,673.5 A 9.5,9.5 0 0 0 1035.5,692.5" fill="none" stroke="#111" stroke-width="1.35"/>
+<circle cx="1035.5" cy="683.0" r="6.0" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<rect x="965" y="678.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1097" y="678.0" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1340" y="627.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="631.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="632.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="637.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,683.0 1294.5,678.8 1301.0,683.0 1294.5,687.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="667.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="671.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="672.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="677.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,683.0 1294.5,678.8 1301.0,683.0 1294.5,687.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<rect x="1340" y="707.0" width="172" height="32" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<rect x="1497.0" y="711.0" width="8.5" height="10.4" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="1494.9" y="712.6" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/><rect x="1494.9" y="717.2" width="3.9" height="2.3" fill="#fff" stroke="#111" stroke-width="1.0"/>
+<polygon points="1288,683.0 1294.5,678.8 1301.0,683.0 1294.5,687.2" fill="#111" stroke="#111" stroke-width="1.1"/>
+<text x="175.5" y="77" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="175.5" y="95" text-anchor="middle" class="ctitle">Presentation Layer</text>
+<text x="175.5" y="111" text-anchor="middle" class="csub">(Administrator UI — React SPA)</text>
+<text x="712.5" y="77" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="712.5" y="95" text-anchor="middle" class="ctitle">Application &amp; API Layer</text>
+<text x="712.5" y="111" text-anchor="middle" class="csub">(Spring Boot Controllers &amp; Services)</text>
+<text x="1317.0" y="77" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1317.0" y="95" text-anchor="middle" class="ctitle">Persistence &amp; Domain Layer</text>
+<text x="1317.0" y="111" text-anchor="middle" class="csub">(Repositories &amp; PostgreSQL 16)</text>
+<text x="167.5" y="156" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="167.5" y="173" text-anchor="middle" class="cname">Login &amp;</text>
+<text x="167.5" y="188" text-anchor="middle" class="cname">Session View</text>
+<text x="565.5" y="156" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="565.5" y="173" text-anchor="middle" class="cname">Auth</text>
+<text x="565.5" y="188" text-anchor="middle" class="cname">Controller</text>
+<text x="843.0" y="156" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="843.0" y="173" text-anchor="middle" class="cname">Auth &amp;</text>
+<text x="843.0" y="188" text-anchor="middle" class="cname">Session Service</text>
+<text x="388.5" y="157.0" text-anchor="middle" class="iflbl">Login / CSRF</text>
+<text x="710.0" y="157.0" text-anchor="middle" class="iflbl">Auth Flow</text>
+<text x="1200.0" y="159" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1200.0" y="177" text-anchor="middle" class="cname">UserAccount</text>
+<text x="1035.5" y="147.0" text-anchor="middle" class="iflbl">Session &amp;</text>
+<text x="1035.5" y="159.0" text-anchor="middle" class="iflbl">Auth Store</text>
+<text x="1418" y="151.0" text-anchor="middle" class="cname">Role</text>
+<text x="1418" y="199.0" text-anchor="middle" class="cname">UserRole</text>
+<text x="167.5" y="284" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="167.5" y="301" text-anchor="middle" class="cname">Account &amp;</text>
+<text x="167.5" y="316" text-anchor="middle" class="cname">RBAC View</text>
+<text x="565.5" y="284" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="565.5" y="301" text-anchor="middle" class="cname">Account</text>
+<text x="565.5" y="316" text-anchor="middle" class="cname">Controller</text>
+<text x="843.0" y="284" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="843.0" y="301" text-anchor="middle" class="cname">Account &amp;</text>
+<text x="843.0" y="316" text-anchor="middle" class="cname">RBAC Service</text>
+<text x="388.5" y="285.0" text-anchor="middle" class="iflbl">Account CRUD</text>
+<text x="710.0" y="285.0" text-anchor="middle" class="iflbl">RBAC Ops</text>
+<text x="1200.0" y="287" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1200.0" y="305" text-anchor="middle" class="cname">AccountScope</text>
+<text x="1035.5" y="275.0" text-anchor="middle" class="iflbl">Account &amp;</text>
+<text x="1035.5" y="287.0" text-anchor="middle" class="iflbl">Scope Data</text>
+<text x="1418" y="279.0" text-anchor="middle" class="cname">ManagerScope</text>
+<text x="1418" y="327.0" text-anchor="middle" class="cname">AuditLog</text>
+<text x="167.5" y="412" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="167.5" y="429" text-anchor="middle" class="cname">Academic</text>
+<text x="167.5" y="444" text-anchor="middle" class="cname">Catalog View</text>
+<text x="565.5" y="412" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="565.5" y="429" text-anchor="middle" class="cname">Catalog</text>
+<text x="565.5" y="444" text-anchor="middle" class="cname">Controller</text>
+<text x="843.0" y="412" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="843.0" y="429" text-anchor="middle" class="cname">Catalog</text>
+<text x="843.0" y="444" text-anchor="middle" class="cname">Service</text>
+<text x="388.5" y="413.0" text-anchor="middle" class="iflbl">Catalog CRUD</text>
+<text x="710.0" y="413.0" text-anchor="middle" class="iflbl">Catalog Ops</text>
+<text x="1200.0" y="415" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1200.0" y="433" text-anchor="middle" class="cname">AcademicCatalog</text>
+<text x="1035.5" y="403.0" text-anchor="middle" class="iflbl">Catalog</text>
+<text x="1035.5" y="415.0" text-anchor="middle" class="iflbl">Entities</text>
+<text x="1418" y="391.0" text-anchor="middle" class="cname">School</text>
+<text x="1418" y="431.0" text-anchor="middle" class="cname">Department</text>
+<text x="1418" y="471.0" text-anchor="middle" class="cname">Class &amp; Subject</text>
+<text x="167.5" y="540" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="167.5" y="557" text-anchor="middle" class="cname">Period &amp;</text>
+<text x="167.5" y="572" text-anchor="middle" class="cname">Round View</text>
+<text x="565.5" y="540" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="565.5" y="557" text-anchor="middle" class="cname">Period &amp; Round</text>
+<text x="565.5" y="572" text-anchor="middle" class="cname">Controller</text>
+<text x="843.0" y="540" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="843.0" y="557" text-anchor="middle" class="cname">Period &amp; Round</text>
+<text x="843.0" y="572" text-anchor="middle" class="cname">Service</text>
+<text x="388.5" y="541.0" text-anchor="middle" class="iflbl">Round Setup</text>
+<text x="710.0" y="541.0" text-anchor="middle" class="iflbl">Period Ops</text>
+<text x="1200.0" y="543" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1200.0" y="561" text-anchor="middle" class="cname">AcademicPeriod</text>
+<text x="1035.5" y="531.0" text-anchor="middle" class="iflbl">Period &amp;</text>
+<text x="1035.5" y="543.0" text-anchor="middle" class="iflbl">Round Data</text>
+<text x="1418" y="519.0" text-anchor="middle" class="cname">AcademicYear</text>
+<text x="1418" y="559.0" text-anchor="middle" class="cname">Semester</text>
+<text x="1418" y="599.0" text-anchor="middle" class="cname">AssignmentRound</text>
+<text x="167.5" y="668" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="167.5" y="685" text-anchor="middle" class="cname">Teacher</text>
+<text x="167.5" y="700" text-anchor="middle" class="cname">Profile View</text>
+<text x="565.5" y="668" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="565.5" y="685" text-anchor="middle" class="cname">Teacher</text>
+<text x="565.5" y="700" text-anchor="middle" class="cname">Controller</text>
+<text x="843.0" y="668" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="843.0" y="685" text-anchor="middle" class="cname">Teacher Profile</text>
+<text x="843.0" y="700" text-anchor="middle" class="cname">Service</text>
+<text x="388.5" y="669.0" text-anchor="middle" class="iflbl">Profile CRUD</text>
+<text x="710.0" y="669.0" text-anchor="middle" class="iflbl">5-Tab Ops</text>
+<text x="1200.0" y="671" text-anchor="middle" class="cstereo">&lt;&lt;component&gt;&gt;</text>
+<text x="1200.0" y="689" text-anchor="middle" class="cname">TeacherProfile</text>
+<text x="1035.5" y="659.0" text-anchor="middle" class="iflbl">Teacher</text>
+<text x="1035.5" y="671.0" text-anchor="middle" class="iflbl">Profile Data</text>
+<text x="1418" y="647.0" text-anchor="middle" class="cname">Employment &amp; Qual</text>
+<text x="1418" y="687.0" text-anchor="middle" class="cname">Experience &amp; Duty</text>
+<text x="1418" y="727.0" text-anchor="middle" class="cname">WorkloadBasis</text>
+</svg>

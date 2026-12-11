@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1805" viewBox="0 0 1380 1805">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"/>
+          </marker>
+          <style>
+            .lane { font: 700 17px "Segoe UI", Arial, sans-serif; fill: #111; letter-spacing: 0.4px; }
+            .act { font: 600 15px "Segoe UI", Arial, sans-serif; fill: #111; }
+            .dec { font: 700 13.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+            .lbl { font: 600 13.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          </style>
+        </defs>
+        <rect width="1380" height="1805" fill="#fff"/>
+<rect x="20" y="20" width="1340" height="1765" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="20" y="20" width="1340" height="44" fill="#f2f2f2" stroke="#111" stroke-width="1.6"/>
+<line x1="440" y1="20" x2="440" y2="1785" stroke="#111" stroke-width="1.5"/>
+<line x1="940" y1="20" x2="940" y2="1785" stroke="#111" stroke-width="1.5"/>
+<polyline points="230,104 230,137" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,193 230,227" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,283 230,324" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="400,355 510,355" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,383 690,424" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="742,450 905,450 905,306 290,306 290,324" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="174,255 46,255 46,550 60,550" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,476 690,498 230,498 230,519" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="400,550 510,550" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,578 690,619" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="638,645 230,645 230,581" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="742,645 975,645" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,676 1150,727" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="975,755 870,755" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,783 690,815 1150,815 1150,833" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,897 1150,922 690,922 690,936" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,994 690,1034" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="742,1060 975,1060" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,1032 1150,965 870,965" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1086 690,1170 1088,1170" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1212,1170 1344,1170 1344,755 1325,755" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,1202 1150,1252" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="975,1280 885,1280" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1314 690,1363" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1427 690,1472" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="632,1500 400,1500" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="748,1500 975,1500" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,1531 230,1605 500,1605" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,1531 1150,1605 880,1605" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="500,1590 465,1590 465,1280 495,1280" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="756,1395 915,1395 915,1695 900,1695" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1723 690,1735" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<circle cx="230" cy="92" r="12" fill="#111"/>
+<rect x="60.0" y="137.0" width="340" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="230,227 286,255 230,283 174,255" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="60.0" y="324.0" width="340" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="510.0" y="327.0" width="360" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,424 742,450 690,476 638,450" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="60.0" y="519.0" width="340" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="510.0" y="522.0" width="360" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,619 742,645 690,671 638,645" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="614.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="727.0" width="350" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="510.0" y="727.0" width="360" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="833.0" width="350" height="64" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="510.0" y="936.0" width="360" height="58" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,1034 742,1060 690,1086 638,1060" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="1032.0" width="350" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="1150,1138 1212,1170 1150,1202 1088,1170" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="1252.0" width="350" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="495.0" y="1246.0" width="390" height="68" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,1363 756,1395 690,1427 624,1395" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,1472 748,1500 690,1528 632,1500" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="60.0" y="1469.0" width="340" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="1469.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="500.0" y="1577.0" width="380" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="480.0" y="1667.0" width="420" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="690" cy="1748" r="13" fill="#fff" stroke="#111" stroke-width="2.0"/>
+<circle cx="690" cy="1748" r="8" fill="#111"/>
+<text x="230.0" y="48" text-anchor="middle" class="lane">ADMINISTRATOR</text>
+<text x="690.0" y="48" text-anchor="middle" class="lane">TASS SYSTEM</text>
+<text x="1150.0" y="48" text-anchor="middle" class="lane">ACADEMIC MANAGER</text>
+<text x="230" y="160.0" text-anchor="middle" class="act">Review existing master data</text>
+<text x="230" y="180.0" text-anchor="middle" class="act">&amp; teacher catalog</text>
+<text x="230" y="260.0" text-anchor="middle" class="dec">Update?</text>
+<text x="230" y="350.0" text-anchor="middle" class="act">Update accounts, teachers,</text>
+<text x="230" y="370.0" text-anchor="middle" class="act">departments, grades &amp; classes</text>
+<rect x="252" y="292" width="51.0" height="19" fill="#fff"/>
+<text x="256" y="306" text-anchor="start" class="lbl">[Yes]</text>
+<text x="690" y="360.0" text-anchor="middle" class="act">Validate &amp; save master data</text>
+<text x="690" y="455.0" text-anchor="middle" class="dec">Valid?</text>
+<rect x="808.6" y="430" width="42.8" height="19" fill="#fff"/>
+<text x="830" y="444" text-anchor="middle" class="lbl">[No]</text>
+<text x="230" y="545.0" text-anchor="middle" class="act">Set up academic year, semester,</text>
+<text x="230" y="565.0" text-anchor="middle" class="act">assignment round &amp; rule set</text>
+<rect x="66.6" y="234" width="42.8" height="19" fill="#fff"/>
+<text x="88" y="248" text-anchor="middle" class="lbl">[No]</text>
+<rect x="539.5" y="478" width="51.0" height="19" fill="#fff"/>
+<text x="565" y="492" text-anchor="middle" class="lbl">[Yes]</text>
+<text x="690" y="555.0" text-anchor="middle" class="act">Validate round &amp; rule set config</text>
+<text x="690" y="650.0" text-anchor="middle" class="dec">Valid?</text>
+<rect x="458.6" y="624" width="42.8" height="19" fill="#fff"/>
+<text x="480" y="638" text-anchor="middle" class="lbl">[No]</text>
+<text x="1150" y="640.0" text-anchor="middle" class="act">Select assignment round &amp; verify</text>
+<text x="1150" y="660.0" text-anchor="middle" class="act">qualifications / workload records</text>
+<rect x="809.5" y="624" width="51.0" height="19" fill="#fff"/>
+<text x="835" y="638" text-anchor="middle" class="lbl">[Yes]</text>
+<text x="1150" y="760.0" text-anchor="middle" class="act">Confirm subject-grade scope</text>
+<text x="690" y="760.0" text-anchor="middle" class="act">List classes &amp; applicability matrix</text>
+<text x="1150" y="860.0" text-anchor="middle" class="act">Classify class-subject applicability</text>
+<text x="1150" y="880.0" text-anchor="middle" class="act">&amp; enter weekly component periods</text>
+<text x="690" y="960.0" text-anchor="middle" class="act">Validate &amp; save applicability</text>
+<text x="690" y="980.0" text-anchor="middle" class="act">and teaching demands</text>
+<text x="690" y="1065.0" text-anchor="middle" class="dec">Valid?</text>
+<text x="1150" y="1065.0" text-anchor="middle" class="act">Correct applicability or periods</text>
+<rect x="813.6" y="1039" width="42.8" height="19" fill="#fff"/>
+<text x="835" y="1053" text-anchor="middle" class="lbl">[No]</text>
+<rect x="876.3" y="944" width="67.39999999999999" height="19" fill="#fff"/>
+<text x="910" y="958" text-anchor="middle" class="lbl">[Retry]</text>
+<text x="1150" y="1166.5" text-anchor="middle" class="dec">More</text>
+<text x="1150" y="1183.5" text-anchor="middle" class="dec">scopes?</text>
+<rect x="814.5" y="1149" width="51.0" height="19" fill="#fff"/>
+<text x="840" y="1163" text-anchor="middle" class="lbl">[Yes]</text>
+<rect x="1252.5" y="1149" width="51.0" height="19" fill="#fff"/>
+<text x="1278" y="1163" text-anchor="middle" class="lbl">[Yes]</text>
+<text x="1150" y="1285.0" text-anchor="middle" class="act">Request data readiness check</text>
+<rect x="1172" y="1216" width="42.8" height="19" fill="#fff"/>
+<text x="1176" y="1230" text-anchor="start" class="lbl">[No]</text>
+<text x="690" y="1275.0" text-anchor="middle" class="act">Check scopes, demands, rules &amp;</text>
+<text x="690" y="1295.0" text-anchor="middle" class="act">compute net quota Q = max(0, B - R)</text>
+<text x="690" y="1391.5" text-anchor="middle" class="dec">Blocking</text>
+<text x="690" y="1408.5" text-anchor="middle" class="dec">issues?</text>
+<text x="690" y="1505.0" text-anchor="middle" class="dec">Owner?</text>
+<rect x="712" y="1439" width="51.0" height="19" fill="#fff"/>
+<text x="716" y="1453" text-anchor="start" class="lbl">[Yes]</text>
+<text x="230" y="1495.0" text-anchor="middle" class="act">Correct master data,</text>
+<text x="230" y="1515.0" text-anchor="middle" class="act">teachers or round setup</text>
+<rect x="481.3" y="1479" width="67.39999999999999" height="19" fill="#fff"/>
+<text x="515" y="1493" text-anchor="middle" class="lbl">[Admin]</text>
+<text x="1150" y="1495.0" text-anchor="middle" class="act">Correct demands, qualifications</text>
+<text x="1150" y="1515.0" text-anchor="middle" class="act">or workload records</text>
+<rect x="823.1" y="1479" width="83.8" height="19" fill="#fff"/>
+<text x="865" y="1493" text-anchor="middle" class="lbl">[Manager]</text>
+<text x="690" y="1610.0" text-anchor="middle" class="act">Revalidate corrections &amp; recompute</text>
+<rect x="498" y="1421" width="83.8" height="19" fill="#fff"/>
+<text x="502" y="1435" text-anchor="start" class="lbl">[Recheck]</text>
+<text x="690" y="1700.0" text-anchor="middle" class="act">Mark READY, capture InputSnapshot &amp; init DRAFT</text>
+<rect x="795.8" y="1374" width="108.39999999999999" height="19" fill="#fff"/>
+<text x="850" y="1388" text-anchor="middle" class="lbl">[No (READY)]</text>
+</svg>

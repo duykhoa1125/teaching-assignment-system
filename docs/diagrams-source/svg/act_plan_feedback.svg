@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1810" viewBox="0 0 1380 1810">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"/>
+          </marker>
+          <style>
+            .lane { font: 700 17px "Segoe UI", Arial, sans-serif; fill: #111; letter-spacing: 0.4px; }
+            .act { font: 600 15px "Segoe UI", Arial, sans-serif; fill: #111; }
+            .dec { font: 700 13.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+            .lbl { font: 600 13.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          </style>
+        </defs>
+        <rect width="1380" height="1810" fill="#fff"/>
+<rect x="20" y="20" width="1340" height="1770" fill="#fff" stroke="#111" stroke-width="1.8"/>
+<rect x="20" y="20" width="1340" height="44" fill="#f2f2f2" stroke="#111" stroke-width="1.6"/>
+<line x1="440" y1="20" x2="440" y2="1790" stroke="#111" stroke-width="1.5"/>
+<line x1="940" y1="20" x2="940" y2="1790" stroke="#111" stroke-width="1.5"/>
+<polyline points="230,104 230,134" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="400,162 510,162" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,190 690,225" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="624,255 560,255 560,318" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="756,255 820,255 820,318" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="560,382 560,435 672,435" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="820,382 820,435 708,435" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="672,435 248,435" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,451 230,489" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,551 230,585" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,645 230,684" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="405,715 495,715" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,746 690,781" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="640,805 560,805 560,862" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="740,805 820,805 820,862" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="560,928 560,975 672,975" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="820,928 820,975 708,975" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,991 690,1020" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1070 690,1099" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="750,1125 922,1125 922,465 248,465 248,451" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="630,1125 296,1125" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="172,615 42,615 42,1093 202,1093 202,1106" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,1157 230,1207" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="400,1235 500,1235" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="880,1235 975,1235" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,1266 1150,1310" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1150,1370 1150,1414" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="975,1445 888,1445" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1214,1340 1342,1340 1342,1510 830,1510 830,1475" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="492,1445 400,1445" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,1476 230,1525" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="292,1555 495,1555" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="885,1555 930,1555 930,405 230,405 230,419" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="230,1585 230,1648 672,1648" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="164,1125 36,1125 36,1664 672,1664" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1664 690,1688" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="690,1736 690,1744" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+<circle cx="230" cy="92" r="12" fill="#111"/>
+<rect x="60.0" y="134.0" width="340" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="510.0" y="134.0" width="360" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,225 756,255 690,285 624,255" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="452.5" y="318.0" width="215" height="64" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="712.5" y="318.0" width="215" height="64" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,419 708,435 690,451 672,435" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="230,419 248,435 230,451 212,435" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="55.0" y="489.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="230,585 288,615 230,645 172,615" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="55.0" y="684.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="495.0" y="684.0" width="390" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,781 740,805 690,829 640,805" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="452.5" y="862.0" width="215" height="66" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="712.5" y="862.0" width="215" height="66" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,959 708,975 690,991 672,975" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="520.0" y="1020.0" width="340" height="50" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,1099 750,1125 690,1151 630,1125" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="230,1093 296,1125 230,1157 164,1125" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="60.0" y="1207.0" width="340" height="56" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="500.0" y="1204.0" width="380" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="1204.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="1150,1310 1214,1340 1150,1370 1086,1340" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="975.0" y="1414.0" width="350" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="492.0" y="1415.0" width="396" height="60" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="60.0" y="1414.0" width="340" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="230,1525 292,1555 230,1585 168,1555" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="495.0" y="1524.0" width="390" height="62" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="690,1632 708,1648 690,1664 672,1648" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<rect x="520.0" y="1688.0" width="340" height="48" rx="12" ry="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="690" cy="1756" r="12" fill="#fff" stroke="#111" stroke-width="2.0"/>
+<circle cx="690" cy="1756" r="7" fill="#111"/>
+<text x="230.0" y="48" text-anchor="middle" class="lane">ACADEMIC MANAGER</text>
+<text x="690.0" y="48" text-anchor="middle" class="lane">TASS SYSTEM</text>
+<text x="1150.0" y="48" text-anchor="middle" class="lane">TEACHER</text>
+<text x="230" y="157.0" text-anchor="middle" class="act">Request automated CP-SAT</text>
+<text x="230" y="177.0" text-anchor="middle" class="act">proposal on DRAFT</text>
+<text x="690" y="157.0" text-anchor="middle" class="act">Run OR-Tools CP-SAT solver</text>
+<text x="690" y="177.0" text-anchor="middle" class="act">(5-step lexicographic)</text>
+<text x="690" y="251.5" text-anchor="middle" class="dec">All</text>
+<text x="690" y="268.5" text-anchor="middle" class="dec">assigned?</text>
+<text x="560" y="335.0" text-anchor="middle" class="act">Save full valid</text>
+<text x="560" y="355.0" text-anchor="middle" class="act">assignments</text>
+<text x="560" y="375.0" text-anchor="middle" class="act">into DRAFT</text>
+<text x="820" y="335.0" text-anchor="middle" class="act">Save partial DRAFT</text>
+<text x="820" y="355.0" text-anchor="middle" class="act">+ unassigned</text>
+<text x="820" y="375.0" text-anchor="middle" class="act">reason codes</text>
+<rect x="555.4" y="234" width="59.199999999999996" height="19" fill="#fff"/>
+<text x="585" y="248" text-anchor="middle" class="lbl">[Full]</text>
+<rect x="753.1" y="234" width="83.8" height="19" fill="#fff"/>
+<text x="795" y="248" text-anchor="middle" class="lbl">[Partial]</text>
+<text x="230" y="515.0" text-anchor="middle" class="act">Review assignment matrix,</text>
+<text x="230" y="535.0" text-anchor="middle" class="act">BR violations &amp; unassigned rows</text>
+<text x="230" y="611.5" text-anchor="middle" class="dec">Manual</text>
+<text x="230" y="628.5" text-anchor="middle" class="dec">edit?</text>
+<text x="230" y="710.0" text-anchor="middle" class="act">Assign / Reassign / Unassign</text>
+<text x="230" y="730.0" text-anchor="middle" class="act">or Lock row (with reason)</text>
+<rect x="254" y="654" width="51.0" height="19" fill="#fff"/>
+<text x="258" y="668" text-anchor="start" class="lbl">[Yes]</text>
+<text x="690" y="710.0" text-anchor="middle" class="act">Verify expected_revision &amp;</text>
+<text x="690" y="730.0" text-anchor="middle" class="act">hard constraints (FOR UPDATE)</text>
+<text x="690" y="810.0" text-anchor="middle" class="dec">Valid?</text>
+<text x="560" y="880.0" text-anchor="middle" class="act">Save changes,</text>
+<text x="560" y="900.0" text-anchor="middle" class="act">recompute T, W, Q,</text>
+<text x="560" y="920.0" text-anchor="middle" class="act">revision_no++</text>
+<text x="820" y="880.0" text-anchor="middle" class="act">Reject mutation &amp;</text>
+<text x="820" y="900.0" text-anchor="middle" class="act">return API error</text>
+<text x="820" y="920.0" text-anchor="middle" class="act">(409 / 422)</text>
+<rect x="555.4" y="784" width="59.199999999999996" height="19" fill="#fff"/>
+<text x="585" y="798" text-anchor="middle" class="lbl">[Pass]</text>
+<rect x="761.3" y="784" width="67.39999999999999" height="19" fill="#fff"/>
+<text x="795" y="798" text-anchor="middle" class="lbl">[Error]</text>
+<text x="690" y="1050.0" text-anchor="middle" class="act">Validate plan against BR-01..BR-09</text>
+<text x="690" y="1130.0" text-anchor="middle" class="dec">Eligible?</text>
+<rect x="817.2" y="1104" width="75.6" height="19" fill="#fff"/>
+<text x="855" y="1118" text-anchor="middle" class="lbl">[Failed]</text>
+<text x="230" y="1121.5" text-anchor="middle" class="dec">Open for</text>
+<text x="230" y="1138.5" text-anchor="middle" class="dec">feedback?</text>
+<rect x="465.4" y="1104" width="59.199999999999996" height="19" fill="#fff"/>
+<text x="495" y="1118" text-anchor="middle" class="lbl">[Pass]</text>
+<rect x="62.6" y="594" width="42.8" height="19" fill="#fff"/>
+<text x="84" y="608" text-anchor="middle" class="lbl">[No]</text>
+<text x="230" y="1230.0" text-anchor="middle" class="act">Open plan for feedback</text>
+<text x="230" y="1250.0" text-anchor="middle" class="act">&amp; set review deadline</text>
+<rect x="254" y="1174" width="51.0" height="19" fill="#fff"/>
+<text x="258" y="1188" text-anchor="start" class="lbl">[Yes]</text>
+<text x="690" y="1230.0" text-anchor="middle" class="act">Transition to OPEN_FOR_FEEDBACK</text>
+<text x="690" y="1250.0" text-anchor="middle" class="act">&amp; expose personal teacher summary</text>
+<text x="1150" y="1230.0" text-anchor="middle" class="act">View assigned classes &amp;</text>
+<text x="1150" y="1250.0" text-anchor="middle" class="act">personal workload summary</text>
+<text x="1150" y="1336.5" text-anchor="middle" class="dec">Submit</text>
+<text x="1150" y="1353.5" text-anchor="middle" class="dec">feedback?</text>
+<text x="1150" y="1440.0" text-anchor="middle" class="act">Submit feedback or request</text>
+<text x="1150" y="1460.0" text-anchor="middle" class="act">additional teaching periods</text>
+<rect x="1172" y="1382" width="51.0" height="19" fill="#fff"/>
+<text x="1176" y="1396" text-anchor="start" class="lbl">[Yes]</text>
+<text x="690" y="1440.0" text-anchor="middle" class="act">Record read-only feedback</text>
+<text x="690" y="1460.0" text-anchor="middle" class="act">&amp; close window (FEEDBACK_PROCESSING)</text>
+<rect x="1258.6" y="1319" width="42.8" height="19" fill="#fff"/>
+<text x="1280" y="1333" text-anchor="middle" class="lbl">[No]</text>
+<text x="230" y="1440.0" text-anchor="middle" class="act">Review &amp; record resolution</text>
+<text x="230" y="1460.0" text-anchor="middle" class="act">rationale for each feedback</text>
+<text x="230" y="1551.5" text-anchor="middle" class="dec">Changes</text>
+<text x="230" y="1568.5" text-anchor="middle" class="dec">needed?</text>
+<text x="690" y="1550.0" text-anchor="middle" class="act">Create next DRAFT version &amp;</text>
+<text x="690" y="1570.0" text-anchor="middle" class="act">archive source version + feedbacks</text>
+<rect x="359.5" y="1534" width="51.0" height="19" fill="#fff"/>
+<text x="385" y="1548" text-anchor="middle" class="lbl">[Yes]</text>
+<rect x="423.6" y="1627" width="42.8" height="19" fill="#fff"/>
+<text x="445" y="1641" text-anchor="middle" class="lbl">[No]</text>
+<rect x="41.900000000000006" y="1104" width="100.19999999999999" height="19" fill="#fff"/>
+<text x="92" y="1118" text-anchor="middle" class="lbl">[No (Skip)]</text>
+<text x="690" y="1717.0" text-anchor="middle" class="act">Transition to READY_TO_EXPORT</text>
+</svg>

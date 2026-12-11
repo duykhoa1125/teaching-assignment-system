@@ -1,0 +1,339 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1940" height="1230" viewBox="0 0 1940 1230">
+        <defs><style>
+          .ent { font: 700 12.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .rel { font: 600 11px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .attr { font: 400 10.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .attr-pk { font: 700 10.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .card { font: 700 11.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .hdr { font: 700 15.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .grp { font: 600 11.5px "Segoe UI", Arial, sans-serif; fill: #444; }
+        </style></defs>
+        <rect width="1940" height="1230" fill="#fff"/>
+<text x="36" y="34" class="hdr">Overall EERD — Unified Conceptual Schema of TASS (Organization, Auth/RBAC, Teacher Profile, Rules &amp; CP-SAT Planning)</text>
+<rect x="24" y="54" width="656" height="516" rx="8" fill="none" stroke="#aaa" stroke-width="1.15" stroke-dasharray="6,4"/>
+<rect x="702" y="54" width="668" height="516" rx="8" fill="none" stroke="#aaa" stroke-width="1.15" stroke-dasharray="6,4"/>
+<rect x="1392" y="54" width="524" height="516" rx="8" fill="none" stroke="#aaa" stroke-width="1.15" stroke-dasharray="6,4"/>
+<rect x="24" y="672" width="1892" height="534" rx="8" fill="none" stroke="#aaa" stroke-width="1.15" stroke-dasharray="6,4"/>
+<polyline points="413.0,135.0 348.0,135.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="192.0" y1="137.1" x2="252.0" y2="137.1" stroke="#111" stroke-width="1.15"/>
+<line x1="192.0" y1="132.9" x2="252.0" y2="132.9" stroke="#111" stroke-width="1.15"/>
+<polyline points="432.0,152.0 318.7,210.4" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="169.0" y1="289.9" x2="282.2" y2="231.5" stroke="#111" stroke-width="1.15"/>
+<line x1="167.0" y1="286.1" x2="280.3" y2="227.8" stroke="#111" stroke-width="1.15"/>
+<polyline points="135.0,322.0 135.0,380.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="137.1" y1="478.0" x2="137.1" y2="420.0" stroke="#111" stroke-width="1.15"/>
+<line x1="132.9" y1="478.0" x2="132.9" y2="420.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="538.0,305.0 529.0,305.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="418.0" y1="307.1" x2="441.0" y2="307.1" stroke="#111" stroke-width="1.15"/>
+<line x1="418.0" y1="302.9" x2="441.0" y2="302.9" stroke="#111" stroke-width="1.15"/>
+<polyline points="370.0,322.0 370.0,381.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="372.1" y1="478.0" x2="372.1" y2="419.0" stroke="#111" stroke-width="1.15"/>
+<line x1="367.9" y1="478.0" x2="367.9" y2="419.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="155.9,322.0 237.5,388.2" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="350.2" y1="476.4" x2="267.9" y2="410.1" stroke="#111" stroke-width="1.15"/>
+<line x1="347.6" y1="479.6" x2="265.2" y2="413.4" stroke="#111" stroke-width="1.15"/>
+<polyline points="427.0,495.0 439.0,495.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="551.0,495.0 531.0,495.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="977.7,297.0 899.5,233.7" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="811.1" y1="153.5" x2="870.6" y2="211.0" stroke="#111" stroke-width="1.15"/>
+<line x1="814.0" y1="150.5" x2="873.5" y2="208.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1000.0,297.0 1000.0,241.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="997.9" y1="152.0" x2="997.9" y2="203.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1002.1" y1="152.0" x2="1002.1" y2="203.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1024.2,297.0 1109.1,233.8" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1204.1" y1="150.4" x2="1138.0" y2="207.9" stroke="#111" stroke-width="1.15"/>
+<line x1="1206.8" y1="153.6" x2="1140.7" y2="211.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="978.7,333.0 899.9,399.4" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="821.2" y1="489.4" x2="874.7" y2="427.2" stroke="#111" stroke-width="1.15"/>
+<line x1="818.0" y1="486.6" x2="871.5" y2="424.5" stroke="#111" stroke-width="1.15"/>
+<polyline points="1012.1,333.0 1056.0,398.5" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1103.7" y1="487.1" x2="1073.9" y2="425.6" stroke="#111" stroke-width="1.15"/>
+<line x1="1099.9" y1="488.9" x2="1070.1" y2="427.4" stroke="#111" stroke-width="1.15"/>
+<polyline points="1033.4,333.0 1160.4,401.5" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1259.1" y1="486.5" x2="1194.9" y2="423.7" stroke="#111" stroke-width="1.15"/>
+<line x1="1256.2" y1="489.5" x2="1192.0" y2="426.7" stroke="#111" stroke-width="1.15"/>
+<line x1="1597.0" y1="137.1" x2="1647.0" y2="137.1" stroke="#111" stroke-width="1.15"/>
+<line x1="1597.0" y1="132.9" x2="1647.0" y2="132.9" stroke="#111" stroke-width="1.15"/>
+<polyline points="1797.0,135.0 1743.0,135.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1535.0,152.0 1535.0,205.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1537.1" y1="298.0" x2="1537.1" y2="245.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1532.9" y1="298.0" x2="1532.9" y2="245.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1790.0,488.0 1790.0,430.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1787.9" y1="332.0" x2="1787.9" y2="390.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1792.1" y1="332.0" x2="1792.1" y2="390.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="509.2,152.0 667.2,212.8" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="942.6" y1="295.5" x2="718.1" y2="228.0" stroke="#111" stroke-width="1.15"/>
+<line x1="941.4" y1="299.6" x2="716.9" y2="232.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1058.0,300.3 1331.1,231.1" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1501.0,152.0 1373.0,216.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="135.0,512.0 135.0,601.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="137.1" y1="750.0" x2="137.1" y2="643.0" stroke="#111" stroke-width="1.15"/>
+<line x1="132.9" y1="750.0" x2="132.9" y2="643.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="388.7,512.0 492.2,605.9" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="588.0,512.0 522.9,603.7" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="512.1" y1="750.0" x2="512.1" y2="646.0" stroke="#111" stroke-width="1.15"/>
+<line x1="507.9" y1="750.0" x2="507.9" y2="646.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1000.0,333.0 1000.0,601.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1000.0,750.0 1000.0,643.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1505.6,522.0 1459.4,605.1" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1394.9" y1="750.9" x2="1444.1" y2="640.4" stroke="#111" stroke-width="1.15"/>
+<line x1="1391.1" y1="749.1" x2="1440.3" y2="638.7" stroke="#111" stroke-width="1.15"/>
+<polyline points="1790.0,522.0 1790.0,602.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1792.1" y1="750.0" x2="1792.1" y2="642.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1787.9" y1="750.0" x2="1787.9" y2="642.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="206.0,768.0 278.0,768.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="439.0" y1="765.9" x2="366.0" y2="765.9" stroke="#111" stroke-width="1.15"/>
+<line x1="439.0" y1="770.1" x2="366.0" y2="770.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="581.0,768.0 711.0,768.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="937.0" y1="765.9" x2="799.0" y2="765.9" stroke="#111" stroke-width="1.15"/>
+<line x1="937.0" y1="770.1" x2="799.0" y2="770.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="1321.0,768.0 1236.0,768.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1063.0" y1="770.1" x2="1148.0" y2="770.1" stroke="#111" stroke-width="1.15"/>
+<line x1="1063.0" y1="765.9" x2="1148.0" y2="765.9" stroke="#111" stroke-width="1.15"/>
+<polyline points="1449.0,768.0 1542.0,768.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1725.0" y1="765.9" x2="1634.0" y2="765.9" stroke="#111" stroke-width="1.15"/>
+<line x1="1725.0" y1="770.1" x2="1634.0" y2="770.1" stroke="#111" stroke-width="1.15"/>
+<line x1="507.9" y1="786.0" x2="507.9" y2="878.0" stroke="#111" stroke-width="1.15"/>
+<line x1="512.1" y1="786.0" x2="512.1" y2="878.0" stroke="#111" stroke-width="1.15"/>
+<line x1="510" y1="878" x2="414.2" y2="963.0" stroke="#111" stroke-width="1.25"/>
+<line x1="510" y1="878" x2="605.8" y2="963.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="1000.0,786.0 1000.0,858.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1000.0,963.0 1000.0,898.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1390.7,786.0 1414.1,859.5" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1422.1" y1="963.0" x2="1422.1" y2="899.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1417.9" y1="963.0" x2="1417.9" y2="899.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="1414.5,786.0 1546.6,866.8" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1594.2,963.0 1570.9,895.2" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1790.0,786.0 1790.0,857.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1792.1" y1="962.0" x2="1792.1" y2="899.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1787.9" y1="962.0" x2="1787.9" y2="899.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="135.0,786.0 135.0,945.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="137.1" y1="1127.0" x2="137.1" y2="985.0" stroke="#111" stroke-width="1.15"/>
+<line x1="132.9" y1="1127.0" x2="132.9" y2="985.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="203.0,1145.0 404.0,1145.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="690.0" y1="1142.9" x2="496.0" y2="1142.9" stroke="#111" stroke-width="1.15"/>
+<line x1="690.0" y1="1147.1" x2="496.0" y2="1147.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="830.0,1145.0 1083.0,1145.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1371.3" y1="784.8" x2="1144.2" y2="1127.3" stroke="#111" stroke-width="1.15"/>
+<line x1="1374.8" y1="787.2" x2="1147.7" y2="1129.6" stroke="#111" stroke-width="1.15"/>
+<rect x="78.0" y="118.0" width="114" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="413.0" y="118.0" width="104" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="71.0" y="288.0" width="128" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="322.0" y="288.0" width="96" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="538.0" y="288.0" width="124" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="79.0" y="478.0" width="112" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="313.0" y="478.0" width="114" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="551.0" y="478.0" width="98" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="942.0" y="297.0" width="116" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="720.0" y="118.0" width="150" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="921.0" y="118.0" width="158" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1150.0" y="118.0" width="150" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="725.0" y="488.0" width="160" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1053.0" y="488.0" width="114" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1194.0" y="488.0" width="162" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1473.0" y="118.0" width="124" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1797.0" y="118.0" width="96" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1471.0" y="298.0" width="128" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1475.0" y="302.0" width="120" height="26" fill="none" stroke="#111" stroke-width="1.15"/>
+<rect x="1724.0" y="298.0" width="132" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1439.0" y="488.0" width="152" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1721.0" y="488.0" width="138" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="64.0" y="750.0" width="142" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="439.0" y="750.0" width="142" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="937.0" y="750.0" width="126" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1321.0" y="750.0" width="128" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1725.0" y="750.0" width="130" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="326.0" y="963.0" width="138" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="555.0" y="963.0" width="140" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="944.0" y="963.0" width="112" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1361.0" y="963.0" width="118" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1537.0" y="963.0" width="126" height="34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1721.0" y="962.0" width="138" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1725.0" y="966.0" width="130" height="28" fill="none" stroke="#111" stroke-width="1.15"/>
+<rect x="67.0" y="1127.0" width="136" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="690.0" y="1127.0" width="140" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<polygon points="300,114 348,135 300,156 252,135" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="300,201 338,220 300,239 262,220" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="135,380 179,400 135,420 91,400" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="485,285 529,305 485,325 441,305" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="370,381 410,400 370,419 330,400" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="252,381 290,400 252,419 214,400" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="485,475 531,495 485,515 439,495" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="885,203 923,222 885,241 847,222" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1000,203 1044,222 1000,241 956,222" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1125,203 1167,222 1125,241 1083,222" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="885,393 929,412 885,431 841,412" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1065,394 1101,412 1065,430 1029,412" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1180,393 1224,412 1180,431 1136,412" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1695,114 1743,135 1695,156 1647,135" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1535,205 1579,225 1535,245 1491,225" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1535,209.5 1572.5,225 1535,240.5 1497.5,225" fill="none" stroke="#111" stroke-width="1.0"/>
+<polygon points="1790,390 1832,410 1790,430 1748,410" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="691,202 735,222 691,242 647,222" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1355,207 1391,225 1355,243 1319,225" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="135,601 183,622 135,643 87,622" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="510,598 564,622 510,646 456,622" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1000,601 1050,622 1000,643 950,622" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1450,601 1498,622 1450,643 1402,622" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1790,602 1834,622 1790,642 1746,622" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="322,748 366,768 322,788 278,768" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="755,748 799,768 755,788 711,768" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1192,748 1236,768 1192,788 1148,768" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1588,748 1634,768 1588,788 1542,768" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<circle cx="510" cy="878" r="14" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M -5,-7 A 7,7 0 0 0 -5,7" fill="none" stroke="#111" stroke-width="1.25" transform="translate(464.0,918.8) rotate(138.4)"/>
+<path d="M -5,-7 A 7,7 0 0 0 -5,7" fill="none" stroke="#111" stroke-width="1.25" transform="translate(556.0,918.8) rotate(41.6)"/>
+<polygon points="1000,858 1044,878 1000,898 956,878" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1420,857 1470,878 1420,899 1370,878" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1565,858 1607,878 1565,898 1523,878" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1790,857 1836,878 1790,899 1744,878" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1790,861.5 1829.5,878 1790,894.5 1750.5,878" fill="none" stroke="#111" stroke-width="1.0"/>
+<polygon points="135,945 179,965 135,985 91,965" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="450,1125 496,1145 450,1165 404,1145" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1135,1124 1187,1145 1135,1166 1083,1145" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<text x="40" y="75" class="grp">Cluster 1: Organization &amp; Academic Catalog</text>
+<text x="718" y="75" class="grp">Cluster 2: Teacher Profile (5 Sub-tables) &amp; Workload</text>
+<text x="1408" y="75" class="grp">Auth/RBAC (Flyway V2) &amp; Rule / Optimization Governance</text>
+<text x="1900" y="1194" text-anchor="end" class="grp">Cluster 3: Assignment Round, Teaching Demand (d), Input Snapshot, Plan Version, Validation &amp; CP-SAT Solver</text>
+<text x="135" y="139.5" text-anchor="middle" class="ent">department</text>
+<text x="465" y="139.5" text-anchor="middle" class="ent">school</text>
+<text x="135" y="309.5" text-anchor="middle" class="ent">academic_year</text>
+<text x="370" y="309.5" text-anchor="middle" class="ent">grade</text>
+<text x="600" y="309.5" text-anchor="middle" class="ent">education_level</text>
+<text x="135" y="499.5" text-anchor="middle" class="ent">semester</text>
+<text x="370" y="499.5" text-anchor="middle" class="ent">school_class</text>
+<text x="600" y="499.5" text-anchor="middle" class="ent">subject</text>
+<text x="1000" y="319.5" text-anchor="middle" class="ent">teacher</text>
+<text x="795" y="139.5" text-anchor="middle" class="ent">teacher_employment</text>
+<text x="1000" y="139.5" text-anchor="middle" class="ent">teaching_qualification</text>
+<text x="1225" y="139.5" text-anchor="middle" class="ent">teaching_experience</text>
+<text x="805" y="509.5" text-anchor="middle" class="ent">teacher_workload_basis</text>
+<text x="1110" y="509.5" text-anchor="middle" class="ent">teacher_duty</text>
+<text x="1275" y="509.5" text-anchor="middle" class="ent">teacher_period_workload</text>
+<text x="1535" y="139.5" text-anchor="middle" class="ent">user_account</text>
+<text x="1845" y="139.5" text-anchor="middle" class="ent">role</text>
+<text x="1535" y="319.5" text-anchor="middle" class="ent">manager_scope</text>
+<text x="1790" y="319.5" text-anchor="middle" class="ent">rule_definition</text>
+<text x="1515" y="509.5" text-anchor="middle" class="ent">optimization_config</text>
+<text x="1790" y="509.5" text-anchor="middle" class="ent">rule_set_version</text>
+<text x="135" y="772.5" text-anchor="middle" class="ent">assignment_round</text>
+<text x="510" y="772.5" text-anchor="middle" class="ent">teaching_demand</text>
+<text x="1000" y="772.5" text-anchor="middle" class="ent">plan_demand</text>
+<text x="1385" y="772.5" text-anchor="middle" class="ent">plan_version</text>
+<text x="1790" y="772.5" text-anchor="middle" class="ent">validation_run</text>
+<text x="395" y="984.5" text-anchor="middle" class="ent">standard_demand</text>
+<text x="625" y="984.5" text-anchor="middle" class="ent">intensive_demand</text>
+<text x="1000" y="984.5" text-anchor="middle" class="ent">feedback</text>
+<text x="1420" y="984.5" text-anchor="middle" class="ent">solver_run</text>
+<text x="1600" y="984.5" text-anchor="middle" class="ent">export_record</text>
+<text x="1790" y="984.5" text-anchor="middle" class="ent">validation_result</text>
+<text x="135" y="1149.5" text-anchor="middle" class="ent">input_snapshot</text>
+<text x="760" y="1149.5" text-anchor="middle" class="ent">assignment_plan</text>
+<text x="300" y="139" text-anchor="middle" class="rel">organizes</text>
+<text x="366.0" y="152.0" text-anchor="middle" class="card">1</text>
+<text x="234.0" y="152.0" text-anchor="middle" class="card">N</text>
+<text x="300" y="224" text-anchor="middle" class="rel">has</text>
+<text x="340.7" y="217.7" text-anchor="middle" class="card">1</text>
+<text x="271.2" y="253.4" text-anchor="middle" class="card">N</text>
+<text x="135" y="404" text-anchor="middle" class="rel">contains</text>
+<text x="148.0" y="366.0" text-anchor="middle" class="card">1</text>
+<text x="148.0" y="442.0" text-anchor="middle" class="card">N</text>
+<text x="485" y="309" text-anchor="middle" class="rel">includes</text>
+<text x="532.1" y="322.0" text-anchor="middle" class="card">1</text>
+<text x="432.9" y="322.0" text-anchor="middle" class="card">N</text>
+<text x="370" y="404" text-anchor="middle" class="rel">groups</text>
+<text x="383.0" y="367.0" text-anchor="middle" class="card">1</text>
+<text x="383.0" y="441.0" text-anchor="middle" class="card">N</text>
+<text x="252" y="404" text-anchor="middle" class="rel">opens</text>
+<text x="231.7" y="370.8" text-anchor="middle" class="card">1</text>
+<text x="288.7" y="416.9" text-anchor="middle" class="card">N</text>
+<text x="485" y="499" text-anchor="middle" class="rel">taught_in</text>
+<text x="434.8" y="512.0" text-anchor="middle" class="card">M</text>
+<text x="538.0" y="512.0" text-anchor="middle" class="card">N</text>
+<text x="885" y="226" text-anchor="middle" class="rel">holds</text>
+<text x="921.7" y="239.0" text-anchor="middle" class="card">1</text>
+<text x="868.1" y="191.6" text-anchor="middle" class="card">N</text>
+<text x="1000" y="226" text-anchor="middle" class="rel">certified</text>
+<text x="987.0" y="263.0" text-anchor="middle" class="card">1</text>
+<text x="987.0" y="189.2" text-anchor="middle" class="card">N</text>
+<text x="1125" y="226" text-anchor="middle" class="rel">records</text>
+<text x="1086.9" y="238.1" text-anchor="middle" class="card">1</text>
+<text x="1144.4" y="191.9" text-anchor="middle" class="card">N</text>
+<text x="885" y="416" text-anchor="middle" class="rel">has_basis</text>
+<text x="905.3" y="381.9" text-anchor="middle" class="card">1</text>
+<text x="851.5" y="435.0" text-anchor="middle" class="card">N</text>
+<text x="1065" y="416" text-anchor="middle" class="rel">duty</text>
+<text x="1056.7" y="380.3" text-anchor="middle" class="card">1</text>
+<text x="1091.6" y="441.0" text-anchor="middle" class="card">N</text>
+<text x="1180" y="416" text-anchor="middle" class="rel">workload</text>
+<text x="1150.7" y="385.5" text-anchor="middle" class="card">1</text>
+<text x="1215.4" y="432.5" text-anchor="middle" class="card">N</text>
+<text x="1695" y="139" text-anchor="middle" class="rel">user_role</text>
+<text x="1629.5" y="152.0" text-anchor="middle" class="card">M</text>
+<text x="1761.0" y="152.0" text-anchor="middle" class="card">N</text>
+<text x="1535" y="229" text-anchor="middle" class="rel">assigned</text>
+<text x="1548.0" y="191.0" text-anchor="middle" class="card">1</text>
+<text x="1548.0" y="267.0" text-anchor="middle" class="card">N</text>
+<text x="1790" y="414" text-anchor="middle" class="rel">defines</text>
+<text x="1777.0" y="452.0" text-anchor="middle" class="card">1</text>
+<text x="1777.0" y="376.0" text-anchor="middle" class="card">N</text>
+<text x="691" y="226" text-anchor="middle" class="rel">employs</text>
+<text x="645.7" y="222.5" text-anchor="middle" class="card">1</text>
+<text x="738.5" y="226.7" text-anchor="middle" class="card">N</text>
+<text x="1355" y="229" text-anchor="middle" class="rel">links</text>
+<text x="1310.5" y="226.9" text-anchor="middle" class="card">1</text>
+<text x="1383.3" y="200.3" text-anchor="middle" class="card">1</text>
+<text x="135" y="626" text-anchor="middle" class="rel">runs_round</text>
+<text x="148.0" y="587.0" text-anchor="middle" class="card">1</text>
+<text x="148.0" y="665.0" text-anchor="middle" class="card">N</text>
+<text x="510" y="620" text-anchor="middle" class="rel">for_class</text>
+<text x="510" y="633" text-anchor="middle" class="rel">&amp; subject</text>
+<text x="487.6" y="588.2" text-anchor="middle" class="card">1</text>
+<text x="522.7" y="585.5" text-anchor="middle" class="card">1</text>
+<text x="523.0" y="668.0" text-anchor="middle" class="card">N</text>
+<text x="1000" y="626" text-anchor="middle" class="rel">assigned_to</text>
+<text x="1013.0" y="587.0" text-anchor="middle" class="card">1</text>
+<text x="1013.0" y="665.0" text-anchor="middle" class="card">N</text>
+<text x="1450" y="626" text-anchor="middle" class="rel">configures</text>
+<text x="1479.5" y="599.7" text-anchor="middle" class="card">1</text>
+<text x="1446.7" y="665.3" text-anchor="middle" class="card">N</text>
+<text x="1790" y="626" text-anchor="middle" class="rel">governs</text>
+<text x="1803.0" y="588.0" text-anchor="middle" class="card">1</text>
+<text x="1803.0" y="664.0" text-anchor="middle" class="card">N</text>
+<text x="322" y="772" text-anchor="middle" class="rel">declares</text>
+<text x="260.0" y="785.0" text-anchor="middle" class="card">1</text>
+<text x="384.0" y="785.0" text-anchor="middle" class="card">N</text>
+<text x="755" y="772" text-anchor="middle" class="rel">maps_to</text>
+<text x="693.0" y="785.0" text-anchor="middle" class="card">1</text>
+<text x="817.0" y="785.0" text-anchor="middle" class="card">N</text>
+<text x="1192" y="772" text-anchor="middle" class="rel">contains</text>
+<text x="1254.0" y="785.0" text-anchor="middle" class="card">1</text>
+<text x="1130.0" y="785.0" text-anchor="middle" class="card">N</text>
+<text x="1588" y="772" text-anchor="middle" class="rel">validates</text>
+<text x="1524.0" y="785.0" text-anchor="middle" class="card">1</text>
+<text x="1652.0" y="785.0" text-anchor="middle" class="card">N</text>
+<text x="510" y="882.5" text-anchor="middle" class="ent">d</text>
+<text x="467.4" y="949.3" text-anchor="middle" class="attr">STANDARD</text>
+<text x="552.6" y="949.3" text-anchor="middle" class="attr">INTENSIVE</text>
+<text x="1000" y="882" text-anchor="middle" class="rel">receives</text>
+<text x="1013.0" y="844.0" text-anchor="middle" class="card">1</text>
+<text x="1013.0" y="920.0" text-anchor="middle" class="card">N</text>
+<text x="1420" y="882" text-anchor="middle" class="rel">runs_CPSAT</text>
+<text x="1421.0" y="842.4" text-anchor="middle" class="card">1</text>
+<text x="1433.0" y="921.0" text-anchor="middle" class="card">N</text>
+<text x="1565" y="882" text-anchor="middle" class="rel">exports</text>
+<text x="1538.0" y="850.3" text-anchor="middle" class="card">1</text>
+<text x="1564.4" y="920.4" text-anchor="middle" class="card">N</text>
+<text x="1790" y="882" text-anchor="middle" class="rel">produces</text>
+<text x="1803.0" y="843.0" text-anchor="middle" class="card">1</text>
+<text x="1803.0" y="921.0" text-anchor="middle" class="card">N</text>
+<text x="135" y="969" text-anchor="middle" class="rel">captures</text>
+<text x="148.0" y="931.0" text-anchor="middle" class="card">1</text>
+<text x="148.0" y="1007.0" text-anchor="middle" class="card">N</text>
+<text x="450" y="1149" text-anchor="middle" class="rel">bases_on</text>
+<text x="386.0" y="1162.0" text-anchor="middle" class="card">1</text>
+<text x="514.0" y="1162.0" text-anchor="middle" class="card">N</text>
+<text x="1135" y="1149" text-anchor="middle" class="rel">has_version</text>
+<text x="1065.0" y="1162.0" text-anchor="middle" class="card">1</text>
+<text x="1145.1" y="1110.3" text-anchor="middle" class="card">N</text>
+</svg>

@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="920" viewBox="0 0 1520 920">
+<defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"/>
+      </marker>
+      <style>
+        .title { font: 700 14px "Segoe UI", Arial, sans-serif; fill: #111; }
+        .stereo { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #222; }
+        .sub { font: 600 12.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+        .small { font: 400 11.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+        .note { font: 400 11px "Segoe UI", Arial, sans-serif; fill: #111; }
+        .line { fill: none; stroke: #111; stroke-width: 1.3; }
+        .dash { fill: none; stroke: #333; stroke-width: 1.2; stroke-dasharray: 4,3; }
+      </style>
+    </defs>
+<rect width="1520" height="920" fill="#fff"/>
+<polygon points="30,175 44,161 269,161 255,175" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="255,175 269,161 269,581 255,595" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="30" y="175" width="225" height="420" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="42" y="195" class="stereo">&lt;&lt;device&gt;&gt;</text>
+<text x="42" y="212" class="title">Client Workstation</text>
+<rect x="48" y="232" width="188" height="92" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="218" y="238" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="241" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="247" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="136.0" y="259.5" text-anchor="middle" class="stereo">&lt;&lt;browser&gt;&gt;</text>
+<text x="136.0" y="274.5" text-anchor="middle" class="sub">Web Browser</text>
+<text x="136.0" y="289.5" text-anchor="middle" class="small">TASS React 19 SPA</text>
+<text x="136.0" y="304.5" text-anchor="middle" class="small">TASS_SESSION + XSRF</text>
+<rect x="48" y="352" width="188" height="82" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="218" y="358" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="361" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="367" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="136.0" y="374.5" text-anchor="middle" class="stereo">&lt;&lt;browser&gt;&gt;</text>
+<text x="136.0" y="389.5" text-anchor="middle" class="sub">Swagger UI</text>
+<text x="136.0" y="404.5" text-anchor="middle" class="small">/swagger-ui.html</text>
+<text x="136.0" y="419.5" text-anchor="middle" class="small">(Dev OpenAPI Docs)</text>
+<rect x="48" y="462" width="188" height="92" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="218" y="468" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="471" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="214" y="477" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="136.0" y="489.5" text-anchor="middle" class="stereo">&lt;&lt;application&gt;&gt;</text>
+<text x="136.0" y="504.5" text-anchor="middle" class="sub">Excel / Spreadsheet</text>
+<text x="136.0" y="519.5" text-anchor="middle" class="small">Input E3 Workbooks</text>
+<text x="136.0" y="534.5" text-anchor="middle" class="small">(Pre-import Data)</text>
+<polygon points="330,48 344,34 1494,34 1480,48" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="1480,48 1494,34 1494,654 1480,668" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="330" y="48" width="1150" height="620" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="342" y="68" class="stereo">&lt;&lt;execution environment&gt;&gt;</text>
+<text x="342" y="85" class="title">Docker Host — Compose Project: tass-dev (Linux Engine, Bridge Network)</text>
+<polygon points="356,130 370,116 625,116 611,130" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="611,130 625,116 625,441 611,455" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="356" y="130" width="255" height="325" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="368" y="150" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="368" y="167" class="title">frontend (nginx:1.28)</text>
+<rect x="374" y="188" width="218" height="92" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="574" y="194" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="570" y="197" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="570" y="203" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="477.0" y="215.5" text-anchor="middle" class="stereo">&lt;&lt;router&gt;&gt;</text>
+<text x="477.0" y="230.5" text-anchor="middle" class="sub">Nginx Reverse Proxy</text>
+<text x="477.0" y="245.5" text-anchor="middle" class="small">Port :80 -&gt; 127.0.0.1:3000</text>
+<text x="477.0" y="260.5" text-anchor="middle" class="small">Proxy /api/* -&gt; backend:8080</text>
+<rect x="374" y="306" width="218" height="86" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="574" y="312" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="570" y="315" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="570" y="321" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="477.0" y="330.5" text-anchor="middle" class="stereo">&lt;&lt;artifact&gt;&gt;</text>
+<text x="477.0" y="345.5" text-anchor="middle" class="sub">Static SPA Bundle</text>
+<text x="477.0" y="360.5" text-anchor="middle" class="small">/usr/share/nginx/html</text>
+<text x="477.0" y="375.5" text-anchor="middle" class="small">HTML, JS, CSS (Vite 8)</text>
+<text x="483" y="428" text-anchor="middle" class="small">SPA fallback: try_files /index.html</text>
+<polygon points="365,500 618,500 630,512 630,612 365,612" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<polyline points="618,500 618,512 630,512" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="374" y="518" class="note">Same-Origin Proxy Policy:</text>
+<text x="374" y="533" class="note">- Serves static React 19 dist/ on :80.</text>
+<text x="374" y="548" class="note">- Forwards /api/*, /v3/api-docs,</text>
+<text x="374" y="563" class="note">  /swagger-ui/* to backend:8080.</text>
+<text x="374" y="578" class="note">- Preserves HttpOnly TASS_SESSION</text>
+<text x="374" y="593" class="note">  and XSRF-TOKEN cookies.</text>
+<line x1="483" y1="455" x2="483" y2="500" class="dash"/>
+<polygon points="680,130 694,116 1074,116 1060,130" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="1060,130 1074,116 1074,526 1060,540" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="680" y="130" width="380" height="410" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="692" y="150" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="692" y="167" class="title">backend (eclipse-temurin:17-jre)</text>
+<rect x="700" y="188" width="340" height="88" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1022" y="194" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="197" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="203" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="864.0" y="213.5" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="864.0" y="228.5" text-anchor="middle" class="sub">Spring Boot 3.5 REST API</text>
+<text x="864.0" y="243.5" text-anchor="middle" class="small">31 Controllers / 71 Endpoints</text>
+<text x="864.0" y="258.5" text-anchor="middle" class="small">Spring Security 6 + CSRF + RBAC</text>
+<rect x="700" y="298" width="340" height="88" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1022" y="304" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="307" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="313" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="864.0" y="323.5" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="864.0" y="338.5" text-anchor="middle" class="sub">Async Solver Worker &amp; Orchestrator</text>
+<text x="864.0" y="353.5" text-anchor="middle" class="small">SolverRunExecutor (queue=8, conc=1)</text>
+<text x="864.0" y="368.5" text-anchor="middle" class="small">Google OR-Tools CP-SAT (Native JNI)</text>
+<rect x="700" y="408" width="340" height="74" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1022" y="414" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="417" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1018" y="423" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="864.0" y="426.5" text-anchor="middle" class="stereo">&lt;&lt;component&gt;&gt;</text>
+<text x="864.0" y="441.5" text-anchor="middle" class="sub">Flyway &amp; Persistence Layer</text>
+<text x="864.0" y="456.5" text-anchor="middle" class="small">V1 (48 tables) + V2 (Auth Contract)</text>
+<text x="864.0" y="471.5" text-anchor="middle" class="small">JdbcTemplate + 30 Repositories</text>
+<text x="870" y="514" text-anchor="middle" class="small">read_only: true | tmpfs /tmp (exec for JNI)</text>
+<text x="870" y="530" text-anchor="middle" class="small">Limits: 2.0 CPU, 2 GiB RAM (MaxRAMPercentage=50)</text>
+<polygon points="685,560 1043,560 1055,572 1055,652 685,652" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<polyline points="1043,560 1043,572 1055,572" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="694" y="578" class="note">Solver Runtime Isolation:</text>
+<text x="694" y="593" class="note">- Root filesystem mounted read-only (non-root user).</text>
+<text x="694" y="608" class="note">- /tmp mounted with exec flag so OR-Tools JNI</text>
+<text x="694" y="623" class="note">  native shared libraries extract cleanly.</text>
+<text x="694" y="638" class="note">- 50% RAM headroom reserved for native C++ solver.</text>
+<line x1="870" y1="540" x2="870" y2="560" class="dash"/>
+<polygon points="1130,130 1144,116 1464,116 1450,130" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="1450,130 1464,116 1464,441 1450,455" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="1130" y="130" width="320" height="325" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="1142" y="150" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="1142" y="167" class="title">postgres (postgres:16-bookworm)</text>
+<rect x="1150" y="188" width="280" height="96" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1412" y="194" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1408" y="197" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1408" y="203" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="1284.0" y="217.5" text-anchor="middle" class="stereo">&lt;&lt;database&gt;&gt;</text>
+<text x="1284.0" y="232.5" text-anchor="middle" class="sub">PostgreSQL 16 RDBMS</text>
+<text x="1284.0" y="247.5" text-anchor="middle" class="small">Port :5432 -&gt; 127.0.0.1:5433</text>
+<text x="1284.0" y="262.5" text-anchor="middle" class="small">48 Tables, 120+ FKs, Triggers</text>
+<rect x="1150" y="310" width="280" height="84" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1412" y="316" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1408" y="319" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1408" y="325" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="1284.0" y="333.5" text-anchor="middle" class="stereo">&lt;&lt;artifact&gt;&gt;</text>
+<text x="1284.0" y="348.5" text-anchor="middle" class="sub">Named Volume: tass_pgdata</text>
+<text x="1284.0" y="363.5" text-anchor="middle" class="small">/var/lib/postgresql/data</text>
+<text x="1284.0" y="378.5" text-anchor="middle" class="small">Persistent Dev/Demo Storage</text>
+<text x="1290" y="428" text-anchor="middle" class="small">Healthcheck: pg_isready -U tass</text>
+<polygon points="1130,495 1438,495 1450,507 1450,613 1130,613" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<polyline points="1438,495 1438,507 1450,507" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1139" y="513" class="note">Database &amp; Migration Strategy:</text>
+<text x="1139" y="528" class="note">- Flyway runs V1 + V2 automatically on boot.</text>
+<text x="1139" y="543" class="note">- Optional seed: R__demo_seed.sql (DISABLED).</text>
+<text x="1139" y="558" class="note">- Dataset FE09_UNIFORM_V1 loaded via</text>
+<text x="1139" y="573" class="note">  scripts/load-fe10-dataset.ps1.</text>
+<text x="1139" y="588" class="note">- Bootstrap admin via env (never committed).</text>
+<line x1="1290" y1="455" x2="1290" y2="495" class="dash"/>
+<polygon points="330,725 344,711 764,711 750,725" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="750,725 764,711 764,861 750,875" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="330" y="725" width="420" height="150" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="342" y="745" class="stereo">&lt;&lt;profile: test&gt;&gt;</text>
+<text x="342" y="762" class="title">Isolated Verification Stack (docker-dev.ps1 test)</text>
+<rect x="348" y="782" width="180" height="72" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="510" y="788" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="506" y="791" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="506" y="797" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="432.0" y="807.0" text-anchor="middle" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="432.0" y="822.0" text-anchor="middle" class="sub">verify (Maven/JDK17)</text>
+<text x="432.0" y="837.0" text-anchor="middle" class="small">209 Backend + 175 Solver</text>
+<rect x="548" y="782" width="184" height="72" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="714" y="788" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="710" y="791" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="710" y="797" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="634.0" y="807.0" text-anchor="middle" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="634.0" y="822.0" text-anchor="middle" class="sub">postgres-test (tmpfs)</text>
+<text x="634.0" y="837.0" text-anchor="middle" class="small">22 PG CRUD Tests</text>
+<line x1="528" y1="818" x2="548" y2="818" class="line" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<polygon points="810,725 824,711 1154,711 1140,725" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="1140,725 1154,711 1154,861 1140,875" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="810" y="725" width="330" height="150" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="822" y="745" class="stereo">&lt;&lt;profile: tools&gt;&gt;</text>
+<text x="822" y="762" class="title">Backup Utility (docker-dev.ps1 backup)</text>
+<rect x="830" y="782" width="290" height="72" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1102" y="788" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1098" y="791" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1098" y="797" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="969.0" y="807.0" text-anchor="middle" class="stereo">&lt;&lt;container&gt;&gt;</text>
+<text x="969.0" y="822.0" text-anchor="middle" class="sub">backup (pg_dump custom format)</text>
+<text x="969.0" y="837.0" text-anchor="middle" class="small">Output: .runtime/docker-backups/*.dump</text>
+<polygon points="1200,725 1214,711 1494,711 1480,725" fill="#f5f5f5" stroke="#111" stroke-width="1.3"/>
+<polygon points="1480,725 1494,711 1494,861 1480,875" fill="#eaeaea" stroke="#111" stroke-width="1.3"/>
+<rect x="1200" y="725" width="280" height="150" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="1212" y="745" class="stereo">&lt;&lt;external&gt;&gt;</text>
+<text x="1212" y="762" class="title">Source Control &amp; Local CLI</text>
+<rect x="1220" y="782" width="240" height="72" fill="#fff" stroke="#111" stroke-width="1.3"/>
+<rect x="1442" y="788" width="12" height="15" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1438" y="791" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<rect x="1438" y="797" width="7" height="3.5" fill="#fff" stroke="#111" stroke-width="1.1"/>
+<text x="1334.0" y="807.0" text-anchor="middle" class="stereo">&lt;&lt;artifact&gt;&gt;</text>
+<text x="1334.0" y="822.0" text-anchor="middle" class="sub">GitHub Repository (dev)</text>
+<text x="1334.0" y="837.0" text-anchor="middle" class="small">scripts/docker-dev.ps1</text>
+<line x1="236" y1="276" x2="374" y2="234" class="line" marker-end="url(#arr)"/>
+<text x="298" y="242" text-anchor="middle" class="small">HTTP :3000</text>
+<line x1="236" y1="390" x2="374" y2="250" class="line" marker-end="url(#arr)"/>
+<rect x="258" y="335" width="78" height="17" fill="#fff"/>
+<text x="297" y="348" text-anchor="middle" class="small">HTTP /swagger</text>
+<line x1="592" y1="234" x2="700" y2="234" class="line" marker-end="url(#arr)"/>
+<text x="646" y="224" text-anchor="middle" class="small">HTTP :8080</text>
+<text x="646" y="250" text-anchor="middle" class="small">/api/*</text>
+<line x1="870" y1="276" x2="870" y2="298" class="line" marker-end="url(#arr)"/>
+<line x1="870" y1="386" x2="870" y2="408" class="line" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<line x1="1040" y1="442" x2="1150" y2="245" class="line" marker-end="url(#arr)"/>
+<rect x="1055" y="308" width="72" height="32" fill="#fff"/>
+<text x="1091" y="321" text-anchor="middle" class="small">TCP / JDBC</text>
+<text x="1091" y="336" text-anchor="middle" class="small">:5432</text>
+<polyline points="975,725 975,692 1290,692 1290,668" class="dash" marker-end="url(#arr)"/>
+<text x="1080" y="685" class="small">pg_dump (TCP :5432)</text>
+</svg>

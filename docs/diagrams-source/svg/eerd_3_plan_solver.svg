@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1020" viewBox="0 0 1720 1020">
+        <defs><style>
+          .ent { font: 700 12.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .rel { font: 600 11px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .attr { font: 400 10.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .attr-pk { font: 700 10.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .card { font: 700 11.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .hdr { font: 700 15.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+          .grp { font: 600 11.5px "Segoe UI", Arial, sans-serif; fill: #444; }
+        </style></defs>
+        <rect width="1720" height="1020" fill="#fff"/>
+<text x="36" y="34" class="hdr">EERD Cluster 3 — Assignment Round, Demand Specialization, Snapshot, Plan Version &amp; CP-SAT Solver</text>
+<line x1="285" y1="240" x2="170" y2="148" stroke="#111" stroke-width="1.05"/>
+<line x1="285" y1="240" x2="280" y2="134" stroke="#111" stroke-width="1.05"/>
+<line x1="285" y1="240" x2="390" y2="148" stroke="#111" stroke-width="1.05"/>
+<line x1="695" y1="240" x2="600" y2="145" stroke="#111" stroke-width="1.05"/>
+<line x1="695" y1="240" x2="700" y2="132" stroke="#111" stroke-width="1.05"/>
+<line x1="695" y1="240" x2="810" y2="145" stroke="#111" stroke-width="1.05"/>
+<line x1="1085" y1="240" x2="1010" y2="145" stroke="#111" stroke-width="1.05"/>
+<line x1="1085" y1="240" x2="1135" y2="142" stroke="#111" stroke-width="1.05"/>
+<line x1="1465" y1="240" x2="1355" y2="145" stroke="#111" stroke-width="1.05"/>
+<line x1="1465" y1="240" x2="1460" y2="132" stroke="#111" stroke-width="1.05"/>
+<line x1="1465" y1="240" x2="1570" y2="145" stroke="#111" stroke-width="1.05"/>
+<line x1="1465" y1="240" x2="1620" y2="215" stroke="#111" stroke-width="1.05"/>
+<line x1="285" y1="560" x2="125" y2="498" stroke="#111" stroke-width="1.05"/>
+<line x1="285" y1="560" x2="95" y2="560" stroke="#111" stroke-width="1.05"/>
+<line x1="285" y1="560" x2="112" y2="622" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="560" x2="620" y2="480" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="560" x2="720" y2="468" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="560" x2="620" y2="638" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="560" x2="850" y2="638" stroke="#111" stroke-width="1.05"/>
+<line x1="1045" y1="560" x2="980" y2="650" stroke="#111" stroke-width="1.05"/>
+<line x1="1045" y1="560" x2="1050" y2="682" stroke="#111" stroke-width="1.05"/>
+<line x1="1045" y1="560" x2="1130" y2="650" stroke="#111" stroke-width="1.05"/>
+<line x1="1315" y1="560" x2="1245" y2="650" stroke="#111" stroke-width="1.05"/>
+<line x1="1315" y1="560" x2="1320" y2="685" stroke="#111" stroke-width="1.05"/>
+<line x1="1315" y1="560" x2="1410" y2="648" stroke="#111" stroke-width="1.05"/>
+<line x1="1580" y1="560" x2="1495" y2="485" stroke="#111" stroke-width="1.05"/>
+<line x1="1580" y1="560" x2="1650" y2="495" stroke="#111" stroke-width="1.05"/>
+<line x1="1580" y1="845" x2="1455" y2="932" stroke="#111" stroke-width="1.05"/>
+<line x1="1580" y1="845" x2="1580" y2="942" stroke="#111" stroke-width="1.05"/>
+<line x1="1580" y1="845" x2="1667" y2="902" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="845" x2="630" y2="932" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="845" x2="735" y2="942" stroke="#111" stroke-width="1.05"/>
+<line x1="735" y1="845" x2="840" y2="932" stroke="#111" stroke-width="1.05"/>
+<polyline points="362.0,240.0 442.0,240.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="625.0" y1="237.9" x2="538.0" y2="237.9" stroke="#111" stroke-width="1.15"/>
+<line x1="625.0" y1="242.1" x2="538.0" y2="242.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="765.0,240.0 842.0,240.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1011.0" y1="237.9" x2="938.0" y2="237.9" stroke="#111" stroke-width="1.15"/>
+<line x1="1011.0" y1="242.1" x2="938.0" y2="242.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="1159.0,240.0 1221.0,240.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1397.0" y1="237.9" x2="1329.0" y2="237.9" stroke="#111" stroke-width="1.15"/>
+<line x1="1397.0" y1="242.1" x2="1329.0" y2="242.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="285.0,259.0 285.0,378.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="287.1" y1="541.0" x2="287.1" y2="422.0" stroke="#111" stroke-width="1.15"/>
+<line x1="282.9" y1="541.0" x2="282.9" y2="422.0" stroke="#111" stroke-width="1.15"/>
+<line x1="282.9" y1="579.0" x2="282.9" y2="710.0" stroke="#111" stroke-width="1.15"/>
+<line x1="287.1" y1="579.0" x2="287.1" y2="710.0" stroke="#111" stroke-width="1.15"/>
+<line x1="285" y1="710" x2="181.0" y2="827.0" stroke="#111" stroke-width="1.25"/>
+<line x1="285" y1="710" x2="384.7" y2="827.0" stroke="#111" stroke-width="1.25"/>
+<polyline points="360.0,560.0 462.0,560.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="669.0" y1="557.9" x2="558.0" y2="557.9" stroke="#111" stroke-width="1.15"/>
+<line x1="669.0" y1="562.1" x2="558.0" y2="562.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="1397.0,257.7 902.4,386.6" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="752.2" y1="542.3" x2="857.5" y2="413.6" stroke="#111" stroke-width="1.15"/>
+<line x1="748.9" y1="539.7" x2="854.3" y2="410.9" stroke="#111" stroke-width="1.15"/>
+<polyline points="1423.3,259.0 1148.6,384.3" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1054.2,541.0 1116.3,412.9" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1451.5,259.0 1367.8,376.9" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1321.6" y1="541.5" x2="1351.8" y2="417.1" stroke="#111" stroke-width="1.15"/>
+<line x1="1317.6" y1="540.5" x2="1347.7" y2="416.1" stroke="#111" stroke-width="1.15"/>
+<polyline points="1479.1,259.0 1567.8,378.6" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1582.1" y1="541.0" x2="1582.1" y2="417.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1577.9" y1="541.0" x2="1577.9" y2="417.0" stroke="#111" stroke-width="1.15"/>
+<polyline points="735.0,579.0 735.0,686.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="735.0,826.0 735.0,734.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<polyline points="1580.0,579.0 1580.0,687.0" fill="none" stroke="#111" stroke-width="1.25"/>
+<line x1="1582.1" y1="826.0" x2="1582.1" y2="733.0" stroke="#111" stroke-width="1.15"/>
+<line x1="1577.9" y1="826.0" x2="1577.9" y2="733.0" stroke="#111" stroke-width="1.15"/>
+<rect x="208.0" y="221.0" width="154" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="625.0" y="221.0" width="140" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1011.0" y="221.0" width="148" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1397.0" y="221.0" width="136" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="210.0" y="541.0" width="150" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="669.0" y="541.0" width="132" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="978.0" y="541.0" width="134" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1253.0" y="541.0" width="124" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1512.0" y="541.0" width="136" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="93.0" y="827.0" width="144" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="328.0" y="827.0" width="144" height="36" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="675.0" y="826.0" width="120" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1508.0" y="826.0" width="144" height="38" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<rect x="1512.0" y="830.0" width="136" height="30" fill="none" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="170" cy="148" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="280" cy="134" rx="49.0" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="390" cy="148" rx="34.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="600" cy="145" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="700" cy="132" rx="60.1" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="810" cy="145" rx="52.7" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1010" cy="145" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1135" cy="142" rx="45.300000000000004" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1355" cy="145" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1460" cy="132" rx="49.0" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1570" cy="145" rx="34.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1620" cy="215" rx="52.7" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="125" cy="498" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="95" cy="560" rx="71.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="112" cy="622" rx="63.800000000000004" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="620" cy="480" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="720" cy="468" rx="45.300000000000004" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="620" cy="638" rx="52.7" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="850" cy="638" rx="67.5" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="980" cy="650" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1050" cy="682" rx="34.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1130" cy="650" rx="52.7" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1245" cy="650" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1320" cy="685" rx="60.1" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1410" cy="648" rx="63.800000000000004" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1495" cy="485" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1650" cy="495" rx="34.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1455" cy="932" rx="45.300000000000004" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1580" cy="942" rx="41.6" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="1667" cy="902" rx="37.900000000000006" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="630" cy="932" rx="30" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="735" cy="942" rx="34.2" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<ellipse cx="840" cy="932" rx="37.900000000000006" ry="13.5" fill="#fff" stroke="#111" stroke-width="1.15"/>
+<polygon points="490,218 538,240 490,262 442,240" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="890,218 938,240 890,262 842,240" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1275,217 1329,240 1275,263 1221,240" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="285,378 333,400 285,422 237,400" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<circle cx="285" cy="710" r="14" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M -5,-7 A 7,7 0 0 0 -5,7" fill="none" stroke="#111" stroke-width="1.25" transform="translate(235.1,766.2) rotate(131.6)"/>
+<path d="M -5,-7 A 7,7 0 0 0 -5,7" fill="none" stroke="#111" stroke-width="1.25" transform="translate(332.8,766.2) rotate(49.6)"/>
+<polygon points="510,538 558,560 510,582 462,560" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="870,371 920,395 870,419 820,395" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1125,373 1171,395 1125,417 1079,395" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1355,371 1407,395 1355,419 1303,395" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1580,373 1628,395 1580,417 1532,395" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="735,686 789,710 735,734 681,710" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1580,687 1628,710 1580,733 1532,710" fill="#fff" stroke="#111" stroke-width="1.35"/>
+<polygon points="1580,691.5 1621.5,710 1580,728.5 1538.5,710" fill="none" stroke="#111" stroke-width="1.0"/>
+<text x="285" y="244.5" text-anchor="middle" class="ent">assignment_round</text>
+<text x="695" y="244.5" text-anchor="middle" class="ent">input_snapshot</text>
+<text x="1085" y="244.5" text-anchor="middle" class="ent">assignment_plan</text>
+<text x="1465" y="244.5" text-anchor="middle" class="ent">plan_version</text>
+<text x="285" y="564.5" text-anchor="middle" class="ent">teaching_demand</text>
+<text x="735" y="564.5" text-anchor="middle" class="ent">plan_demand</text>
+<text x="1045" y="564.5" text-anchor="middle" class="ent">export_record</text>
+<text x="1315" y="564.5" text-anchor="middle" class="ent">solver_run</text>
+<text x="1580" y="564.5" text-anchor="middle" class="ent">validation_run</text>
+<text x="165" y="849.5" text-anchor="middle" class="ent">standard_demand</text>
+<text x="400" y="849.5" text-anchor="middle" class="ent">intensive_demand</text>
+<text x="735" y="849.5" text-anchor="middle" class="ent">feedback</text>
+<text x="1580" y="849.5" text-anchor="middle" class="ent">validation_result</text>
+<text x="170" y="151.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="280" y="137.5" text-anchor="middle" class="attr">round_code</text>
+<text x="390" y="151.5" text-anchor="middle" class="attr">status</text>
+<text x="600" y="148.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="700" y="135.5" text-anchor="middle" class="attr">snapshot_hash</text>
+<text x="810" y="148.5" text-anchor="middle" class="attr">captured_at</text>
+<text x="1010" y="148.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="1135" y="145.5" text-anchor="middle" class="attr">plan_code</text>
+<text x="1355" y="148.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="1460" y="135.5" text-anchor="middle" class="attr">version_no</text>
+<text x="1570" y="148.5" text-anchor="middle" class="attr">status</text>
+<text x="1620" y="218.5" text-anchor="middle" class="attr">revision_no</text>
+<text x="125" y="501.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="95" y="563.5" text-anchor="middle" class="attr">periods_per_week</text>
+<text x="112" y="625.5" text-anchor="middle" class="attr">component_type</text>
+<text x="620" y="483.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="720" y="471.5" text-anchor="middle" class="attr">is_locked</text>
+<text x="620" y="641.5" text-anchor="middle" class="attr">lock_reason</text>
+<text x="850" y="641.5" text-anchor="middle" class="attr">assigned_source</text>
+<text x="980" y="653.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="1050" y="685.5" text-anchor="middle" class="attr">format</text>
+<text x="1130" y="653.5" text-anchor="middle" class="attr">exported_at</text>
+<text x="1245" y="653.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="1320" y="688.5" text-anchor="middle" class="attr">solver_status</text>
+<text x="1410" y="651.5" text-anchor="middle" class="attr">objective_json</text>
+<text x="1495" y="488.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="1650" y="498.5" text-anchor="middle" class="attr">passed</text>
+<text x="1455" y="935.5" text-anchor="middle" class="attr">rule_code</text>
+<text x="1580" y="945.5" text-anchor="middle" class="attr">severity</text>
+<text x="1667" y="905.5" text-anchor="middle" class="attr">message</text>
+<text x="630" y="935.5" text-anchor="middle" class="attr-pk" text-decoration="underline">id</text>
+<text x="735" y="945.5" text-anchor="middle" class="attr">status</text>
+<text x="840" y="935.5" text-anchor="middle" class="attr">content</text>
+<text x="490" y="244" text-anchor="middle" class="rel">captures</text>
+<text x="424.0" y="257.0" text-anchor="middle" class="card">1</text>
+<text x="556.0" y="257.0" text-anchor="middle" class="card">N</text>
+<text x="890" y="244" text-anchor="middle" class="rel">bases_on</text>
+<text x="824.0" y="257.0" text-anchor="middle" class="card">1</text>
+<text x="956.0" y="257.0" text-anchor="middle" class="card">N</text>
+<text x="1275" y="244" text-anchor="middle" class="rel">has_version</text>
+<text x="1203.0" y="257.0" text-anchor="middle" class="card">1</text>
+<text x="1347.0" y="257.0" text-anchor="middle" class="card">N</text>
+<text x="285" y="404" text-anchor="middle" class="rel">declares</text>
+<text x="298.0" y="364.0" text-anchor="middle" class="card">1</text>
+<text x="298.0" y="444.0" text-anchor="middle" class="card">N</text>
+<text x="285" y="714.5" text-anchor="middle" class="ent">d</text>
+<text x="239.7" y="801.9" text-anchor="middle" class="attr">STANDARD</text>
+<text x="326.9" y="801.6" text-anchor="middle" class="attr">INTENSIVE</text>
+<text x="510" y="564" text-anchor="middle" class="rel">maps_to</text>
+<text x="444.0" y="577.0" text-anchor="middle" class="card">1</text>
+<text x="576.0" y="577.0" text-anchor="middle" class="card">N</text>
+<text x="870" y="393" text-anchor="middle" class="rel">contains</text>
+<text x="870" y="406" text-anchor="middle" class="rel">rows</text>
+<text x="916.6" y="373.4" text-anchor="middle" class="card">1</text>
+<text x="834.4" y="421.9" text-anchor="middle" class="card">N</text>
+<text x="1125" y="399" text-anchor="middle" class="rel">exports</text>
+<text x="1159.5" y="369.0" text-anchor="middle" class="card">1</text>
+<text x="1096.8" y="427.4" text-anchor="middle" class="card">N</text>
+<text x="1355" y="393" text-anchor="middle" class="rel">executes</text>
+<text x="1355" y="406" text-anchor="middle" class="rel">CP-SAT</text>
+<text x="1367.6" y="358.7" text-anchor="middle" class="card">1</text>
+<text x="1332.9" y="435.0" text-anchor="middle" class="card">N</text>
+<text x="1580" y="399" text-anchor="middle" class="rel">validates</text>
+<text x="1567.5" y="360.4" text-anchor="middle" class="card">1</text>
+<text x="1593.0" y="439.0" text-anchor="middle" class="card">N</text>
+<text x="735" y="708" text-anchor="middle" class="rel">receives</text>
+<text x="735" y="721" text-anchor="middle" class="rel">feedback</text>
+<text x="748.0" y="672.0" text-anchor="middle" class="card">1</text>
+<text x="748.0" y="756.0" text-anchor="middle" class="card">N</text>
+<text x="1580" y="714" text-anchor="middle" class="rel">produces</text>
+<text x="1593.0" y="673.0" text-anchor="middle" class="card">1</text>
+<text x="1593.0" y="755.0" text-anchor="middle" class="card">N</text>
+</svg>

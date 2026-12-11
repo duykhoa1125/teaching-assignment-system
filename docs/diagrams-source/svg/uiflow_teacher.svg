@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 580">
+<defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #000000; }
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.2 L 9 5 L 1 8.8" fill="none" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+</defs>
+<text x="640.0" y="32" text-anchor="middle" font-size="19" font-weight="700">UI Flow Diagram — Teacher Portal (Routes &amp; Self-Service Navigation)</text>
+<rect x="45" y="200" width="245" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="45" y="200" width="245" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="56" cy="212" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="66" cy="212" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="77" y="216" font-size="10.2" font-weight="700">/login</text>
+<text x="167.5" y="242" text-anchor="middle" font-size="12.2" font-weight="700">Login &amp; Activation</text>
+<text x="57" y="260" font-size="10.5">• Sign in with login_name / email</text>
+<text x="57" y="275" font-size="10.5">• 1-time Personal Email Link</text>
+<text x="57" y="290" font-size="10.5">• Mandatory First Password Change</text>
+<text x="57" y="305" font-size="10.5">• Select Role (if multi-role)</text>
+<rect x="385" y="200" width="290" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="385" y="200" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="396" cy="212" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="406" cy="212" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="417" y="216" font-size="10.2" font-weight="700">/teacher</text>
+<text x="530.0" y="242" text-anchor="middle" font-size="12.2" font-weight="700">Teacher Portal Home</text>
+<text x="397" y="260" font-size="10.5">• Active Semester &amp; Round Selector</text>
+<text x="397" y="275" font-size="10.5">• Personal Assigned Classes &amp; Subjects</text>
+<text x="397" y="290" font-size="10.5">• Periods/Week Summary KPI Cards</text>
+<text x="397" y="305" font-size="10.5">• Read-Only Scoped to teacher_id</text>
+<rect x="800" y="75" width="420" height="124" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="800" y="75" width="420" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="811" cy="87" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="821" cy="87" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="832" y="91" font-size="10.2" font-weight="700">/teacher/load</text>
+<text x="1010.0" y="117" text-anchor="middle" font-size="12.2" font-weight="700">Personal Workload Breakdown</text>
+<text x="812" y="135" font-size="10.5">• Teaching Periods vs Standard Norm Quota</text>
+<text x="812" y="150" font-size="10.5">• Concurrent Duties &amp; Legal Reductions</text>
+<text x="812" y="165" font-size="10.5">• Overload / Underload Delta Indicator</text>
+<rect x="800" y="225" width="420" height="124" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="800" y="225" width="420" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="811" cy="237" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="821" cy="237" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="832" y="241" font-size="10.2" font-weight="700">/teacher/feedback</text>
+<text x="1010.0" y="267" text-anchor="middle" font-size="12.2" font-weight="700">Personal Feedback Submission</text>
+<text x="812" y="285" font-size="10.5">• Submit Feedback on Assigned Rows / Load</text>
+<text x="812" y="300" font-size="10.5">• Request Class Demand Adjustment (if open)</text>
+<text x="812" y="315" font-size="10.5">• Track Resolution Status &amp; Manager Response</text>
+<rect x="800" y="375" width="420" height="124" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="800" y="375" width="420" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="811" cy="387" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="821" cy="387" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="832" y="391" font-size="10.2" font-weight="700">/settings</text>
+<text x="1010.0" y="417" text-anchor="middle" font-size="12.2" font-weight="700">Account Self-Service &amp; Security</text>
+<text x="812" y="435" font-size="10.5">• 1-time Username Change (if eligible)</text>
+<text x="812" y="450" font-size="10.5">• Update Password (Revokes Other Sessions)</text>
+<text x="812" y="465" font-size="10.5">• Switch Active Role / Sign Out</text>
+<line x1="290" y1="265" x2="383" y2="265" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="336" y="255" text-anchor="middle" font-size="10.5">TEACHER</text>
+<line x1="675" y1="265" x2="740" y2="265" stroke="#000000" stroke-width="1.4"/>
+<line x1="740" y1="137" x2="740" y2="437" stroke="#000000" stroke-width="1.4"/>
+<line x1="740" y1="137" x2="798" y2="137" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="740" y1="287" x2="798" y2="287" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="740" y1="437" x2="798" y2="437" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<polyline points="1010,499 1010,535 167,535 167,332" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<rect x="490" y="525" width="215" height="18" fill="#FFFFFF"/>
+<text x="597" y="538" text-anchor="middle" font-size="10.2" font-style="italic">Sign Out / Session Expired (401)</text>
+</svg>
