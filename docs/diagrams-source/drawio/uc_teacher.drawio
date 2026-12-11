@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="diag_uc_teacher" name="uc_teacher">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="480" math="0" shadow="0">
+      <root>
+      <mxCell id="0"/>
+      <mxCell id="1" parent="0"/>
+      <mxCell id="2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;" vertex="1" parent="1">
+        <mxGeometry x="220.0" y="62.0" width="635.0" height="385.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="3" value="&lt;b&gt;UC-01&lt;/b&gt;&lt;br&gt;Log in / Log out &amp;amp;&lt;br&gt;Self-Service Account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;fontColor=#111111;" vertex="1" parent="1">
+        <mxGeometry x="365.0" y="111.0" width="350.0" height="68.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="4" value="&lt;b&gt;UC-17&lt;/b&gt;&lt;br&gt;View Personal Assignments&lt;br&gt;&amp;amp; Workload Summary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;fontColor=#111111;" vertex="1" parent="1">
+        <mxGeometry x="365.0" y="209.0" width="350.0" height="72.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="5" value="&lt;b&gt;UC-18&lt;/b&gt;&lt;br&gt;Submit &amp;amp; Track Personal&lt;br&gt;Feedback" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;fontColor=#111111;" vertex="1" parent="1">
+        <mxGeometry x="365.0" y="349.0" width="350.0" height="72.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="6" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;" vertex="1" parent="1">
+        <mxGeometry x="89.5" y="223.5" width="21.0" height="21.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="7" value="" style="endArrow=classic;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="118.0" y="260.0" as="sourcePoint"/>
+          <mxPoint x="365.0" y="145.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="8" value="" style="endArrow=classic;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="118.0" y="260.0" as="sourcePoint"/>
+          <mxPoint x="365.0" y="245.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="9" value="" style="endArrow=classic;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="118.0" y="260.0" as="sourcePoint"/>
+          <mxPoint x="365.0" y="385.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="10" value="" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;dashed=1;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="540.0" y="349.0" as="sourcePoint"/>
+          <mxPoint x="540.0" y="281.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="11" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.4;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="100.0" y="244.5" as="sourcePoint"/>
+          <mxPoint x="100.0" y="273.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="12" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.4;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="85.0" y="255.0" as="sourcePoint"/>
+          <mxPoint x="115.0" y="255.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="13" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.4;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="100.0" y="273.0" as="sourcePoint"/>
+          <mxPoint x="88.0" y="293.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="14" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1.4;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry">
+          <mxPoint x="100.0" y="273.0" as="sourcePoint"/>
+          <mxPoint x="112.0" y="293.0" as="targetPoint"/>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="15" value="&lt;b&gt;Teacher Use Case Diagram&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Arial;fontSize=18;fontColor=#000000;" vertex="1" parent="1">
+        <mxGeometry x="310.1" y="18.9" width="279.8" height="28.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="16" value="&lt;b&gt;TASS — Teacher Portal&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+        <mxGeometry x="232.0" y="72.7" width="194.3" height="24.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="17" value="&lt;i&gt;&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Arial;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+        <mxGeometry x="499.9" y="308.6" width="80.2" height="21.0" as="geometry"/>
+      </mxCell>
+      <mxCell id="18" value="&lt;b&gt;Teacher&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+        <mxGeometry x="63.6" y="298.7" width="72.8" height="24.0" as="geometry"/>
+      </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

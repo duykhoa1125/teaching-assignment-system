@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 1045">
+<defs>
+  <marker id="mSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+</defs>
+<text x="690.0" y="32" text-anchor="middle" font-size="18.5" font-weight="700" fill="#000000">Sequence Diagram — Authentication, CSRF Protection &amp; Session Validation (UC-01)</text>
+<line x1="105" y1="134" x2="105" y2="1015" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<circle cx="105" cy="63" r="8.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="71.5" x2="105" y2="90" stroke="#000000" stroke-width="1.3"/>
+<line x1="93" y1="78" x2="117" y2="78" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="90" x2="96" y2="102" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="90" x2="114" y2="102" stroke="#000000" stroke-width="1.3"/>
+<text x="105" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">User</text>
+<line x1="385" y1="134" x2="385" y2="1015" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<line x1="359" y1="62" x2="359" y2="98" stroke="#000000" stroke-width="1.4"/>
+<line x1="359" y1="80" x2="370" y2="80" stroke="#000000" stroke-width="1.4"/>
+<circle cx="388" cy="80" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="385" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">React Frontend</text>
+<text x="385" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">(Browser)</text>
+<line x1="685" y1="134" x2="685" y2="1015" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<circle cx="685" cy="82" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<polyline points="690,58 682,64 691,69" fill="none" stroke="#000000" stroke-width="1.4"/>
+<text x="685" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Spring Security &amp;</text>
+<text x="685" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">AuthController</text>
+<line x1="985" y1="134" x2="985" y2="1015" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<circle cx="985" cy="82" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<polyline points="990,58 982,64 991,69" fill="none" stroke="#000000" stroke-width="1.4"/>
+<text x="985" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">SessionRegistry &amp;</text>
+<text x="985" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">ValidationFilter</text>
+<line x1="1255" y1="134" x2="1255" y2="1015" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<path d="M 1234.0,66 A 21.0,6 0 0,0 1276.0,66 L 1276.0,96 A 21.0,6 0 0,1 1234.0,96 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<ellipse cx="1255" cy="66" rx="21.0" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="1255" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">PostgreSQL</text>
+<text x="1255" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">(user_account)</text>
+<rect x="40" y="360" width="1300" height="315" fill="none" stroke="#000000" stroke-width="1.2"/>
+<line x1="40" y1="430" x2="1340" y2="430" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,4"/>
+<line x1="40" y1="510" x2="1340" y2="510" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,4"/>
+<rect x="40" y="695" width="1300" height="115" fill="none" stroke="#000000" stroke-width="1.2"/>
+<rect x="40" y="830" width="1300" height="175" fill="none" stroke="#000000" stroke-width="1.2"/>
+<line x1="40" y1="930" x2="1340" y2="930" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,4"/>
+<rect x="379.5" y="160" width="11" height="835" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="679.5" y="175" width="11" height="50" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="679.5" y="290" width="11" height="375" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="679.5" y="740" width="11" height="55" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="979.5" y="535" width="11" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="979.5" y="865" width="11" height="130" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1249.5" y="315" width="11" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1249.5" y="880" width="11" height="52" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<polygon points="40,360 90,360 90,375 81,383 40,383" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="63" y="375" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000000">alt</text>
+<rect x="96" y="365" width="136.0" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="376" font-size="11.5" font-weight="700" fill="#000000">[Invalid CSRF Token]</text>
+<rect x="48" y="435" width="154.9" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="446" font-size="11.5" font-weight="700" fill="#000000">[Invalid credentials or</text>
+<rect x="48" y="449" width="123.39999999999999" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="460" font-size="11.5" font-weight="700" fill="#000000"> inactive account]</text>
+<rect x="48" y="515" width="161.2" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="526" font-size="11.5" font-weight="700" fill="#000000">[Valid credentials &amp;</text>
+<rect x="48" y="529" width="110.8" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="540" font-size="11.5" font-weight="700" fill="#000000"> active account]</text>
+<polygon points="40,695 90,695 90,710 81,718 40,718" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="63" y="710" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000000">opt</text>
+<rect x="96" y="700" width="129.7" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="711" font-size="11.5" font-weight="700" fill="#000000">[Multi-role account</text>
+<rect x="96" y="714" width="142.29999999999998" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="725" font-size="11.5" font-weight="700" fill="#000000"> selects active role]</text>
+<polygon points="40,830 90,830 90,845 81,853 40,853" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="63" y="845" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000000">alt</text>
+<rect x="96" y="835" width="129.7" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="846" font-size="11.5" font-weight="700" fill="#000000">[Protected API call</text>
+<rect x="96" y="849" width="79.3" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="860" font-size="11.5" font-weight="700" fill="#000000"> (/api/**)]</text>
+<rect x="48" y="935" width="129.7" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="946" font-size="11.5" font-weight="700" fill="#000000">[Session revoked or</text>
+<rect x="48" y="949" width="167.5" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="960" font-size="11.5" font-weight="700" fill="#000000"> account locked/disabled]</text>
+<line x1="110.5" y1="165" x2="379.5" y2="165" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="188.8" y="148" width="112.39999999999999" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="159" text-anchor="middle" font-size="11.5" fill="#000000">1. Open Login Page</text>
+<line x1="390.5" y1="185" x2="679.5" y2="185" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="470.1" y="168" width="129.8" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="179" text-anchor="middle" font-size="11.5" fill="#000000">2. GET /api/auth/csrf</text>
+<line x1="679.5" y1="220" x2="390.5" y2="220" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="446.9" y="203" width="176.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="214" text-anchor="middle" font-size="11.5" fill="#000000">3. 200 OK + Cookie XSRF-TOKEN</text>
+<line x1="110.5" y1="260" x2="379.5" y2="260" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="127.9" y="243" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="254" text-anchor="middle" font-size="11.5" fill="#000000">4. Submit login_name / email + password</text>
+<line x1="390.5" y1="295" x2="679.5" y2="295" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="464.3" y="278" width="141.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="289" text-anchor="middle" font-size="11.5" fill="#000000">5. POST /api/auth/login</text>
+<rect x="471.6" y="298" width="126.80000000000001" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="535.0" y="308" text-anchor="middle" font-size="10.6" fill="#222222">(Header: X-XSRF-TOKEN)</text>
+<line x1="690.5" y1="325" x2="1249.5" y2="325" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="821.0" y="308" width="298.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="970.0" y="319" text-anchor="middle" font-size="11.5" fill="#000000">6. Lookup user_account, roles &amp; manager_scopes</text>
+<line x1="1249.5" y1="350" x2="690.5" y2="350" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="847.1" y="333" width="245.79999999999998" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="970.0" y="344" text-anchor="middle" font-size="11.5" fill="#000000">7. UserAccount + credential_hash + status</text>
+<line x1="679.5" y1="408" x2="390.5" y2="408" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="438.2" y="391" width="193.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="402" text-anchor="middle" font-size="11.5" fill="#000000">8a. 403 Forbidden (CSRF_INVALID)</text>
+<line x1="679.5" y1="472" x2="390.5" y2="472" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="417.9" y="455" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="466" text-anchor="middle" font-size="11.5" fill="#000000">8b. 401 Unauthorized (Invalid / Locked)</text>
+<line x1="379.5" y1="496" x2="110.5" y2="496" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="159.8" y="479" width="170.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="490" text-anchor="middle" font-size="11.5" fill="#000000">9b. Show login error message</text>
+<line x1="690.5" y1="550" x2="979.5" y2="550" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="706.3" y="533" width="257.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="835.0" y="544" text-anchor="middle" font-size="11.5" fill="#000000">8c. Rotate sessionId &amp; register session</text>
+<line x1="979.5" y1="588" x2="690.5" y2="588" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="726.6" y="571" width="216.79999999999998" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="835.0" y="582" text-anchor="middle" font-size="11.5" fill="#000000">9c. Session registered (30m timeout)</text>
+<line x1="679.5" y1="624" x2="390.5" y2="624" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="449.8" y="607" width="170.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="618" text-anchor="middle" font-size="11.5" fill="#000000">10c. 200 AuthSessionResponse</text>
+<rect x="441.9" y="627" width="186.20000000000002" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="535.0" y="637" text-anchor="middle" font-size="10.6" fill="#222222">Cookie: TASS_SESSION + XSRF-TOKEN</text>
+<line x1="379.5" y1="660" x2="110.5" y2="660" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="159.8" y="643" width="170.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="654" text-anchor="middle" font-size="11.5" fill="#000000">11c. Redirect by active role</text>
+<line x1="110.5" y1="748" x2="379.5" y2="748" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="197.5" y="731" width="95.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="742" text-anchor="middle" font-size="11.5" fill="#000000">12. Switch role</text>
+<line x1="390.5" y1="756" x2="679.5" y2="756" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="444.0" y="739" width="182.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="750" text-anchor="middle" font-size="11.5" fill="#000000">13. POST /api/auth/select-role</text>
+<rect x="493.2" y="759" width="83.60000000000001" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="535.0" y="769" text-anchor="middle" font-size="10.6" fill="#222222">(X-XSRF-TOKEN)</text>
+<line x1="679.5" y1="790" x2="390.5" y2="790" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="429.5" y="773" width="211.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="535.0" y="784" text-anchor="middle" font-size="11.5" fill="#000000">14. 200 Updated AuthSessionResponse</text>
+<line x1="390.5" y1="872" x2="979.5" y2="872" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="515.7" y="855" width="338.59999999999997" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="685.0" y="866" text-anchor="middle" font-size="11.5" fill="#000000">15. Request /api/** (Cookie: TASS_SESSION + X-XSRF-TOKEN)</text>
+<line x1="990.5" y1="892" x2="1249.5" y2="892" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="1023.2" y="875" width="193.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1120.0" y="886" text-anchor="middle" font-size="11.5" fill="#000000">16. Verify SessionRegistry &amp;</text>
+<rect x="1064.7" y="895" width="110.60000000000001" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="1120.0" y="905" text-anchor="middle" font-size="10.6" fill="#222222">live account status</text>
+<line x1="1249.5" y1="922" x2="990.5" y2="922" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="1031.9" y="905" width="176.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1120.0" y="916" text-anchor="middle" font-size="11.5" fill="#000000">17a. Active account confirmed</text>
+<rect x="1051.2" y="925" width="137.60000000000002" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="1120.0" y="935" text-anchor="middle" font-size="10.6" fill="#222222">-> Forward to Controller</text>
+<line x1="979.5" y1="978" x2="390.5" y2="978" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="567.9" y="961" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="685.0" y="972" text-anchor="middle" font-size="11.5" fill="#000000">17b. 401 Unauthorized (SESSION_EXPIRED)</text>
+</svg>

@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1220" viewBox="0 0 1560 1220">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"/>
+          </marker>
+          <style>
+            .hdr { font: 700 15.5px "Segoe UI", Arial, sans-serif; fill: #111; }
+            .tname { font: 700 13px Consolas, "Segoe UI", monospace; fill: #111; }
+            .col { font: 400 11.5px Consolas, monospace; fill: #111; }
+            .col-pk { font: 700 11.5px Consolas, monospace; fill: #111; }
+          </style>
+        </defs>
+        <rect width="1560" height="1220" fill="#fff"/>
+        <text x="30" y="34" class="hdr">Relational Schema Mapping — Cluster 2: Teacher Profile (5 Sub-tables), Workload Sources &amp; Rules</text>
+<rect x="365" y="160" width="116" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="481" y="160" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="565" y="160" width="106" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="671" y="160" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="250" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="250" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="250" width="113" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="656" y="250" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="755" y="250" width="142" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="897" y="250" width="113" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1010" y="250" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1102" y="250" width="77" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="340" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="340" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="340" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="635" y="340" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="784" y="340" width="156" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="940" y="340" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="430" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="430" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="430" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="635" y="430" width="77" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="712" y="430" width="142" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="854" y="430" width="156" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1010" y="430" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="520" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="520" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="520" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="642" y="520" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="791" y="520" width="171" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="962" y="520" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1111" y="520" width="156" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="610" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="610" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="610" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="642" y="610" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="726" y="610" width="128" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="854" y="610" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1003" y="610" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="700" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="700" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="700" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="642" y="700" width="142" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="784" y="700" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="933" y="700" width="156" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="790" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="790" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="790" width="171" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="714" y="790" width="113" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="827" y="790" width="142" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="969" y="790" width="149" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="880" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="880" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="543" y="880" width="171" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="714" y="880" width="63" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="777" y="880" width="70" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="847" y="880" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="946" y="880" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="1030" y="880" width="63" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="990" width="86" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="451" y="990" width="113" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="564" y="990" width="92" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="656" y="990" width="135" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="791" y="990" width="63" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="365" y="1110" width="96" height="32" fill="#f0f0f0" stroke="#111" stroke-width="1.3"/>
+<rect x="461" y="1110" width="156" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="617" y="1110" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="701" y="1110" width="99" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<rect x="800" y="1110" width="84" height="32" fill="#ffffff" stroke="#111" stroke-width="1.3"/>
+<text x="353" y="180" text-anchor="end" class="tname">teacher</text>
+<text x="423.0" y="180" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="523.0" y="180" text-anchor="middle" class="col">school_id</text>
+<text x="618.0" y="180" text-anchor="middle" class="col">teacher_code</text>
+<text x="713.0" y="180" text-anchor="middle" class="col">full_name</text>
+<text x="353" y="270" text-anchor="end" class="tname">teacher_employment</text>
+<text x="408.0" y="270" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="270" text-anchor="middle" class="col">teacher_id</text>
+<text x="599.5" y="270" text-anchor="middle" class="col">department_id</text>
+<text x="705.5" y="270" text-anchor="middle" class="col">semester_id</text>
+<text x="826.0" y="270" text-anchor="middle" class="col">employment_status</text>
+<text x="953.5" y="270" text-anchor="middle" class="col">position_code</text>
+<text x="1056.0" y="270" text-anchor="middle" class="col">valid_from</text>
+<text x="1140.5" y="270" text-anchor="middle" class="col">valid_to</text>
+<text x="353" y="360" text-anchor="end" class="tname">teaching_qualification</text>
+<text x="408.0" y="360" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="360" text-anchor="middle" class="col">teacher_id</text>
+<text x="589.0" y="360" text-anchor="middle" class="col">subject_id</text>
+<text x="709.5" y="360" text-anchor="middle" class="col">education_level_id</text>
+<text x="862.0" y="360" text-anchor="middle" class="col">verification_status</text>
+<text x="986.0" y="360" text-anchor="middle" class="col">valid_from</text>
+<text x="353" y="450" text-anchor="end" class="tname">teaching_experience</text>
+<text x="408.0" y="450" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="450" text-anchor="middle" class="col">teacher_id</text>
+<text x="589.0" y="450" text-anchor="middle" class="col">subject_id</text>
+<text x="673.5" y="450" text-anchor="middle" class="col">grade_id</text>
+<text x="783.0" y="450" text-anchor="middle" class="col">experience_status</text>
+<text x="932.0" y="450" text-anchor="middle" class="col">years_of_experience</text>
+<text x="1056.0" y="450" text-anchor="middle" class="col">as_of_date</text>
+<text x="353" y="540" text-anchor="end" class="tname">teacher_workload_basis</text>
+<text x="408.0" y="540" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="540" text-anchor="middle" class="col">teacher_id</text>
+<text x="592.5" y="540" text-anchor="middle" class="col">semester_id</text>
+<text x="716.5" y="540" text-anchor="middle" class="col">education_level_id</text>
+<text x="876.5" y="540" text-anchor="middle" class="col">base_periods_per_week</text>
+<text x="1036.5" y="540" text-anchor="middle" class="col">rule_definition_id</text>
+<text x="1189.0" y="540" text-anchor="middle" class="col">verification_status</text>
+<text x="353" y="630" text-anchor="end" class="tname">teacher_duty</text>
+<text x="408.0" y="630" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="630" text-anchor="middle" class="col">teacher_id</text>
+<text x="592.5" y="630" text-anchor="middle" class="col">semester_id</text>
+<text x="684.0" y="630" text-anchor="middle" class="col">duty_type</text>
+<text x="790.0" y="630" text-anchor="middle" class="col">reduced_periods</text>
+<text x="928.5" y="630" text-anchor="middle" class="col">rule_definition_id</text>
+<text x="1049.0" y="630" text-anchor="middle" class="col">valid_from</text>
+<text x="353" y="720" text-anchor="end" class="tname">teacher_reduction</text>
+<text x="408.0" y="720" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="720" text-anchor="middle" class="col">teacher_id</text>
+<text x="592.5" y="720" text-anchor="middle" class="col">semester_id</text>
+<text x="713.0" y="720" text-anchor="middle" class="col">reduction_periods</text>
+<text x="858.5" y="720" text-anchor="middle" class="col">rule_definition_id</text>
+<text x="1011.0" y="720" text-anchor="middle" class="col">verification_status</text>
+<text x="353" y="810" text-anchor="end" class="tname">converted_activity</text>
+<text x="408.0" y="810" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="810" text-anchor="middle" class="col">teacher_id</text>
+<text x="628.5" y="810" text-anchor="middle" class="col">calculation_period_id</text>
+<text x="770.5" y="810" text-anchor="middle" class="col">activity_type</text>
+<text x="898.0" y="810" text-anchor="middle" class="col">converted_periods</text>
+<text x="1043.5" y="810" text-anchor="middle" class="col">rule_definition_id</text>
+<text x="353" y="900" text-anchor="end" class="tname">teacher_period_workload</text>
+<text x="408.0" y="900" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="497.0" y="900" text-anchor="middle" class="col">teacher_id</text>
+<text x="628.5" y="900" text-anchor="middle" class="col">calculation_period_id</text>
+<text x="745.5" y="900" text-anchor="middle" class="col">base_B</text>
+<text x="812.0" y="900" text-anchor="middle" class="col">fixed_F</text>
+<text x="896.5" y="900" text-anchor="middle" class="col">converted_C</text>
+<text x="988.0" y="900" text-anchor="middle" class="col">reduced_R</text>
+<text x="1061.5" y="900" text-anchor="middle" class="col">status</text>
+<text x="353" y="1010" text-anchor="end" class="tname">rule_set_version</text>
+<text x="408.0" y="1010" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="507.5" y="1010" text-anchor="middle" class="col">rule_set_code</text>
+<text x="610.0" y="1010" text-anchor="middle" class="col">version_no</text>
+<text x="723.5" y="1010" text-anchor="middle" class="col">institution_type</text>
+<text x="822.5" y="1010" text-anchor="middle" class="col">status</text>
+<text x="353" y="1130" text-anchor="end" class="tname">rule_definition</text>
+<text x="413.0" y="1130" text-anchor="middle" class="col-pk" text-decoration="underline">id</text>
+<text x="539.0" y="1130" text-anchor="middle" class="col">rule_set_version_id</text>
+<text x="659.0" y="1130" text-anchor="middle" class="col">rule_code</text>
+<text x="750.5" y="1130" text-anchor="middle" class="col">params_json</text>
+<text x="842.0" y="1130" text-anchor="middle" class="col">is_active</text>
+<polyline points="497.0,282.0 497.0,295.0 148.0,295.0 148.0,146.0 375.0,146.0 375.0,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,372.0 497.0,385.0 134.0,385.0 134.0,134.0 388.7,134.0 388.7,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,462.0 497.0,475.0 120.0,475.0 120.0,122.0 402.4,122.0 402.4,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,552.0 497.0,565.0 106.0,565.0 106.0,110.0 416.1,110.0 416.1,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,642.0 497.0,655.0 92.0,655.0 92.0,98.0 429.9,98.0 429.9,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,732.0 497.0,745.0 78.0,745.0 78.0,86.0 443.6,86.0 443.6,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,822.0 497.0,835.0 64.0,835.0 64.0,74.0 457.3,74.0 457.3,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="497.0,912.0 497.0,925.0 50.0,925.0 50.0,62.0 471.0,62.0 471.0,160.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="539.0,1142.0 539.0,1155.0 148.0,1155.0 148.0,976.0 408.0,976.0 408.0,990.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="1043.5,822.0 1043.5,835.0 1455.0,835.0 1455.0,1060.0 375.0,1060.0 375.0,1110.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="858.5,732.0 858.5,745.0 1472.0,745.0 1472.0,1072.0 400.3,1072.0 400.3,1110.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="928.5,642.0 928.5,655.0 1489.0,655.0 1489.0,1084.0 425.7,1084.0 425.7,1110.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+<polyline points="1036.5,552.0 1036.5,565.0 1506.0,565.0 1506.0,1096.0 451.0,1096.0 451.0,1110.0" fill="none" stroke="#111" stroke-width="1.25" marker-end="url(#arr)"/>
+</svg>

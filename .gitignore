@@ -113,10 +113,11 @@ $RECYCLE.BIN/
 !/docs/report.tex
 !/docs/report.pdf
 !/docs/images/
-/docs/images/*
-!/docs/images/hcmut.png
+!/docs/images/**
 !/docs/diagrams/
 !/docs/diagrams/**
+!/docs/diagrams-source/
+!/docs/diagrams-source/**
 !/docs/project.md
 !/docs/git-flow.md
 !/docs/DEVELOPMENT.md

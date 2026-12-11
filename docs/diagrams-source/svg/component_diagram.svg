@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 980">
+<defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #000000; }
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.2 L 9 5 L 1 8.8" fill="none" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+  <marker id="tri-hollow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+  <marker id="comp-diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 6.5 1 L 13 5 L 6.5 9 z" fill="#000000" stroke="#000000" stroke-width="1"/>
+  </marker>
+  <marker id="agg-diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 6.5 1 L 13 5 L 6.5 9 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+  </marker>
+</defs>
+<text x="710.0" y="34" text-anchor="middle" font-size="20" font-weight="700">UML Component Diagram — TASS System</text>
+<rect x="45" y="58" width="1330" height="185" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<rect x="45" y="58" width="335" height="28" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="58" y="77" font-size="13" font-weight="700">«subsystem» Web Client (React 19 SPA)</text>
+<rect x="75" y="104" width="285" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="336" y="112" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="332" y="115" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="332" y="123" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="208.5" y="124" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="208.5" y="143" text-anchor="middle" font-size="13" font-weight="700">Auth &amp; Session Client</text>
+<line x1="87" y1="153" x2="348" y2="153" stroke="#000000" stroke-width="0.8"/>
+<text x="217.5" y="171" text-anchor="middle" font-size="11">Login, Password, Role Switch</text>
+<text x="217.5" y="187" text-anchor="middle" font-size="11">SessionContext &amp; CSRF Header</text>
+<rect x="395" y="104" width="295" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="666" y="112" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="662" y="115" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="662" y="123" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="533.5" y="124" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="533.5" y="143" text-anchor="middle" font-size="13" font-weight="700">Admin &amp; Teacher Profile UI</text>
+<line x1="407" y1="153" x2="678" y2="153" stroke="#000000" stroke-width="0.8"/>
+<text x="542.5" y="171" text-anchor="middle" font-size="11">Accounts, Catalogs, Semesters</text>
+<text x="542.5" y="187" text-anchor="middle" font-size="11">TeacherDetailDrawer (5 sub-tables)</text>
+<rect x="725" y="104" width="305" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1006" y="112" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1002" y="115" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1002" y="123" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="868.5" y="124" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="868.5" y="143" text-anchor="middle" font-size="13" font-weight="700">Preparation &amp; Plan Workspace</text>
+<line x1="737" y1="153" x2="1018" y2="153" stroke="#000000" stroke-width="0.8"/>
+<text x="877.5" y="171" text-anchor="middle" font-size="11">Readiness, Demands, DRAFT Grid</text>
+<text x="877.5" y="187" text-anchor="middle" font-size="11">Locks, Workload, Checks, Solver UI</text>
+<rect x="1065" y="104" width="280" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1321" y="112" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="115" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="123" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="1196.0" y="124" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="1196.0" y="143" text-anchor="middle" font-size="13" font-weight="700">Teacher Portal &amp; API Client</text>
+<line x1="1077" y1="153" x2="1333" y2="153" stroke="#000000" stroke-width="0.8"/>
+<text x="1205.0" y="171" text-anchor="middle" font-size="11">Personal Schedule &amp; Load View</text>
+<text x="1205.0" y="187" text-anchor="middle" font-size="11">TanStack Query / MSW Dual-Mode</text>
+<rect x="45" y="295" width="1330" height="340" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<rect x="45" y="295" width="390" height="28" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="58" y="314" font-size="13" font-weight="700">«subsystem» TASS Backend (Spring Boot 3.5 / Java 17)</text>
+<rect x="75" y="342" width="420" height="102" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="471" y="350" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="467" y="353" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="467" y="361" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="276.0" y="362" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="276.0" y="381" text-anchor="middle" font-size="13" font-weight="700">Security &amp; RBAC Filter Chain</text>
+<line x1="87" y1="391" x2="483" y2="391" stroke="#000000" stroke-width="0.8"/>
+<text x="285.0" y="409" text-anchor="middle" font-size="11">TassSessionValidationFilter · SpaCsrfTokenRequestHandler</text>
+<text x="285.0" y="425" text-anchor="middle" font-size="11">AccessPolicyService (school_id, manager_scope, active_role)</text>
+<rect x="540" y="342" width="805" height="102" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1321" y="350" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="353" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="361" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="933.5" y="362" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="933.5" y="381" text-anchor="middle" font-size="13" font-weight="700">REST API Controller Layer (31 Controllers · 71 OpenAPI Endpoints)</text>
+<line x1="552" y1="391" x2="1333" y2="391" stroke="#000000" stroke-width="0.8"/>
+<text x="942.5" y="409" text-anchor="middle" font-size="11">Auth/Admin · Catalogs &amp; TeacherProfile (5 sub-tables) · Readiness · Demands · Plan/Edit/Lock · SolverRun</text>
+<rect x="75" y="488" width="290" height="122" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="341" y="496" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="337" y="499" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="337" y="507" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="211.0" y="508" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="211.0" y="527" text-anchor="middle" font-size="13" font-weight="700">Account &amp; Catalog Service</text>
+<line x1="87" y1="537" x2="353" y2="537" stroke="#000000" stroke-width="0.8"/>
+<text x="220.0" y="555" text-anchor="middle" font-size="11">UserAccount, Role, Scope CRUD</text>
+<text x="220.0" y="571" text-anchor="middle" font-size="11">Schools, Grades, Subjects, Teachers</text>
+<text x="220.0" y="587" text-anchor="middle" font-size="11">5 Teacher Profile Sub-table Services</text>
+<rect x="395" y="488" width="305" height="122" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="676" y="496" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="672" y="499" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="672" y="507" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="538.5" y="508" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="538.5" y="527" text-anchor="middle" font-size="13" font-weight="700">Readiness &amp; Snapshot Service</text>
+<line x1="407" y1="537" x2="688" y2="537" stroke="#000000" stroke-width="0.8"/>
+<text x="547.5" y="555" text-anchor="middle" font-size="11">RoundReadinessServiceImpl</text>
+<text x="547.5" y="571" text-anchor="middle" font-size="11">InputSnapshot Builder &amp; SHA-256</text>
+<text x="547.5" y="587" text-anchor="middle" font-size="11">Source Revision Token Tracking</text>
+<rect x="730" y="488" width="300" height="122" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1006" y="496" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1002" y="499" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1002" y="507" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="871.0" y="508" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="871.0" y="527" text-anchor="middle" font-size="13" font-weight="700">Plan &amp; Validation Service</text>
+<line x1="742" y1="537" x2="1018" y2="537" stroke="#000000" stroke-width="0.8"/>
+<text x="880.0" y="555" text-anchor="middle" font-size="11">AssignmentPlan &amp; PlanVersion</text>
+<text x="880.0" y="571" text-anchor="middle" font-size="11">Single/Batch Edit &amp; Lock (CAS)</text>
+<text x="880.0" y="587" text-anchor="middle" font-size="11">PlanValidationEvaluator (BR-01..09)</text>
+<rect x="1060" y="488" width="285" height="122" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1321" y="496" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="499" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="1317" y="507" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="1193.5" y="508" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="1193.5" y="527" text-anchor="middle" font-size="13" font-weight="700">Solver Coordinator &amp; Applier</text>
+<line x1="1072" y1="537" x2="1333" y2="537" stroke="#000000" stroke-width="0.8"/>
+<text x="1202.5" y="555" text-anchor="middle" font-size="11">SolverRunCoordinator (Async Queue)</text>
+<text x="1202.5" y="571" text-anchor="middle" font-size="11">DbWorkloadPreparer · SnapshotMapper</text>
+<text x="1202.5" y="587" text-anchor="middle" font-size="11">SolverResultApplier (FOR UPDATE)</text>
+<rect x="45" y="700" width="455" height="130" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="476" y="708" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="472" y="711" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="472" y="719" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="263.5" y="720" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="263.5" y="739" text-anchor="middle" font-size="13" font-weight="700">Optimization Engine (tass-cpsat)</text>
+<line x1="57" y1="749" x2="488" y2="749" stroke="#000000" stroke-width="0.8"/>
+<text x="272.5" y="767" text-anchor="middle" font-size="11">Contract: tass-solver/2 (Canonical JSON + Hash)</text>
+<text x="272.5" y="783" text-anchor="middle" font-size="11">Google OR-Tools CP-SAT 9.14 (5-Stage Lexicographic)</text>
+<text x="272.5" y="799" text-anchor="middle" font-size="11">Independent Post-Checker (Loads, Locks, Hard Rules)</text>
+<rect x="550" y="700" width="420" height="130" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="946" y="708" width="16" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="942" y="711" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<rect x="942" y="719" width="8" height="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+<text x="751.0" y="720" text-anchor="middle" font-size="10.8" font-style="italic">«component»</text>
+<text x="751.0" y="739" text-anchor="middle" font-size="13" font-weight="700">Persistence &amp; Migration Layer</text>
+<line x1="562" y1="749" x2="958" y2="749" stroke="#000000" stroke-width="0.8"/>
+<text x="760.0" y="767" text-anchor="middle" font-size="11">30 Spring Data JPA &amp; JdbcTemplate Repositories</text>
+<text x="760.0" y="783" text-anchor="middle" font-size="11">Flyway Migrations (V1: 48 tables, V2: Auth, R__seed)</text>
+<text x="760.0" y="799" text-anchor="middle" font-size="11">Optimistic Revision CAS &amp; Row-Level Locking</text>
+<path d="M 1040 718 C 1040 705 1375 705 1375 718 L 1375 814 C 1375 827 1040 827 1040 814 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<ellipse cx="1207.5" cy="718" rx="167.5" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="1207.5" y="750" text-anchor="middle" font-size="11" font-style="italic">«database»</text>
+<text x="1207.5" y="770" text-anchor="middle" font-size="14" font-weight="700">PostgreSQL 16</text>
+<text x="1207.5" y="792" text-anchor="middle" font-size="11">48 Relational Tables + JSONB Snapshots</text>
+<text x="1207.5" y="810" text-anchor="middle" font-size="11">Triggers, CHECK Constraints &amp; Indexes</text>
+<line x1="465" y1="243" x2="465" y2="340" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open-arr)"/>
+<text x="475" y="276" font-size="11.2">HTTPS / REST (Cookie + CSRF)</text>
+<line x1="942" y1="243" x2="942" y2="340" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open-arr)"/>
+<text x="952" y="276" font-size="11.2">JSON / OpenAPI 3 (/api/**)</text>
+<line x1="495" y1="393" x2="538" y2="393" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="942" y1="444" x2="942" y2="466" stroke="#000000" stroke-width="1.2"/>
+<line x1="220" y1="466" x2="1202" y2="466" stroke="#000000" stroke-width="1.2"/>
+<line x1="220" y1="466" x2="220" y2="486" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<line x1="547" y1="466" x2="547" y2="486" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<line x1="880" y1="466" x2="880" y2="486" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<line x1="1202" y1="466" x2="1202" y2="486" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<polyline points="1202,610 1202,664 272,664 272,698" fill="none" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open-arr)"/>
+<rect x="290" y="653" width="290" height="20" fill="#FFFFFF"/>
+<text x="296" y="667" font-size="11">«use» SolverRunEngine / tass-solver/2 (JNI)</text>
+<line x1="220" y1="610" x2="220" y2="646" stroke="#000000" stroke-width="1.2"/>
+<line x1="547" y1="610" x2="547" y2="646" stroke="#000000" stroke-width="1.2"/>
+<line x1="880" y1="610" x2="880" y2="646" stroke="#000000" stroke-width="1.2"/>
+<line x1="220" y1="646" x2="880" y2="646" stroke="#000000" stroke-width="1.2"/>
+<line x1="760" y1="646" x2="760" y2="698" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open-arr)"/>
+<rect x="768" y="672" width="142" height="18" fill="#FFFFFF"/>
+<text x="772" y="685" font-size="11">«use» Repositories</text>
+<line x1="970" y1="765" x2="1038" y2="765" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1004" y="756" text-anchor="middle" font-size="11">JDBC</text>
+<text x="1004" y="782" text-anchor="middle" font-size="10.5">:5432</text>
+<polyline points="1150,610 1150,646 880,646" fill="none" stroke="#000000" stroke-width="1.2"/>
+<line x1="45" y1="868" x2="1375" y2="868" stroke="#000000" stroke-width="0.9"/>
+<line x1="65" y1="895" x2="125" y2="895" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open-arr)"/>
+<text x="135" y="899" font-size="11.5">Dependency / Service Call</text>
+<line x1="340" y1="895" x2="400" y2="895" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="410" y="899" font-size="11.5">Direct Pipeline / Data Connection</text>
+</svg>

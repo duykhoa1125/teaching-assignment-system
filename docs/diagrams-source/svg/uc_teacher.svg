@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480">
+<defs>
+  <marker id="mSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#000000"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+  </marker>
+</defs>
+<text x="450.0" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#000000">Teacher Use Case Diagram</text>
+<rect x="220" y="62" width="635" height="385" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="236" y="86" font-size="13.5" font-weight="700" fill="#000000">TASS — Teacher Portal</text>
+<line x1="118" y1="260" x2="365" y2="145" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<line x1="118" y1="260" x2="365" y2="245" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<line x1="118" y1="260" x2="365" y2="385" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<polyline points="540.0,349.0 540.0,281.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="505.0" y="308.0" width="70.0" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="540.0" y="319.0" text-anchor="middle" font-size="10.8" font-style="italic" fill="#000000">&lt;&lt;extend&gt;&gt;</text>
+<ellipse cx="540" cy="145" rx="175" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<text x="540" y="134.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">UC-01</text>
+<text x="540" y="149.0" text-anchor="middle" font-size="12" fill="#000000">Log in / Log out &amp;</text>
+<text x="540" y="164.0" text-anchor="middle" font-size="12" fill="#000000">Self-Service Account</text>
+<ellipse cx="540" cy="245" rx="175" ry="36" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<text x="540" y="234.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">UC-17</text>
+<text x="540" y="249.0" text-anchor="middle" font-size="12" fill="#000000">View Personal Assignments</text>
+<text x="540" y="264.0" text-anchor="middle" font-size="12" fill="#000000">&amp; Workload Summary</text>
+<ellipse cx="540" cy="385" rx="175" ry="36" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<text x="540" y="374.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">UC-18</text>
+<text x="540" y="389.0" text-anchor="middle" font-size="12" fill="#000000">Submit &amp; Track Personal</text>
+<text x="540" y="404.0" text-anchor="middle" font-size="12" fill="#000000">Feedback</text>
+<circle cx="100" cy="234" r="10.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<line x1="100" y1="244.5" x2="100" y2="273" stroke="#000000" stroke-width="1.35"/>
+<line x1="85" y1="255" x2="115" y2="255" stroke="#000000" stroke-width="1.35"/>
+<line x1="100" y1="273" x2="88" y2="293" stroke="#000000" stroke-width="1.35"/>
+<line x1="100" y1="273" x2="112" y2="293" stroke="#000000" stroke-width="1.35"/>
+<text x="100" y="312" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Teacher</text>
+</svg>

@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1140">
+<defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #000000; }
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.2 L 9 5 L 1 8.8" fill="none" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+  <marker id="tri-hollow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+  <marker id="comp-diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 6.5 1 L 13 5 L 6.5 9 z" fill="#000000" stroke="#000000" stroke-width="1"/>
+  </marker>
+  <marker id="agg-diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 6.5 1 L 13 5 L 6.5 9 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+  </marker>
+</defs>
+<text x="760.0" y="34" text-anchor="middle" font-size="20" font-weight="700">UML Class Diagram — Core Domain Entities &amp; Orchestration Services</text>
+<rect x="40" y="64" width="305" height="214" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="64" width="305" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="192.5" y="84" text-anchor="middle" font-size="13" font-weight="700">UserAccount</text>
+<text x="49" y="111" font-size="10.8">- id : Long</text>
+<text x="49" y="127" font-size="10.8">- schoolId : Long</text>
+<text x="49" y="143" font-size="10.8">- teacherId : Long</text>
+<text x="49" y="159" font-size="10.8">- loginName : String</text>
+<text x="49" y="175" font-size="10.8">- email : String</text>
+<text x="49" y="191" font-size="10.8">- status : AccountStatus</text>
+<text x="49" y="207" font-size="10.8">- mustChangePassword : boolean</text>
+<line x1="40" y1="218" x2="345" y2="218" stroke="#000000" stroke-width="1.1"/>
+<text x="49" y="235" font-size="10.8">+ linkEmailOnce(email) : void</text>
+<text x="49" y="251" font-size="10.8">+ changePassword(hash) : void</text>
+<text x="49" y="267" font-size="10.8">+ isActive() : boolean</text>
+<rect x="410" y="64" width="300" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="410" y="64" width="300" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="560.0" y="84" text-anchor="middle" font-size="13" font-weight="700">Teacher</text>
+<text x="419" y="111" font-size="10.8">- id : Long</text>
+<text x="419" y="127" font-size="10.8">- schoolId : Long</text>
+<text x="419" y="143" font-size="10.8">- teacherCode : String</text>
+<text x="419" y="159" font-size="10.8">- fullName : String</text>
+<text x="419" y="175" font-size="10.8">- employments : List&lt;Employment&gt;</text>
+<text x="419" y="191" font-size="10.8">- qualifications : List&lt;Qualification&gt;</text>
+<text x="419" y="207" font-size="10.8">- workloadBases : List&lt;WorkloadBasis&gt;</text>
+<line x1="410" y1="218" x2="710" y2="218" stroke="#000000" stroke-width="1.1"/>
+<text x="419" y="235" font-size="10.8">+ getProfile(semesterId) : Profile</text>
+<text x="419" y="251" font-size="10.8">+ getEffectiveTargetLoad() : BigDecimal</text>
+<rect x="780" y="64" width="315" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="780" y="64" width="315" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="937.5" y="84" text-anchor="middle" font-size="13" font-weight="700">AssignmentRound</text>
+<text x="789" y="111" font-size="10.8">- id : Long</text>
+<text x="789" y="127" font-size="10.8">- semesterId : Long</text>
+<text x="789" y="143" font-size="10.8">- roundCode : String</text>
+<text x="789" y="159" font-size="10.8">- status : String</text>
+<text x="789" y="175" font-size="10.8">- sourceRevisionToken : String</text>
+<text x="789" y="191" font-size="10.8">- scopeConfirmedAt : Instant</text>
+<text x="789" y="207" font-size="10.8">- opensAt / closesAt : Instant</text>
+<line x1="780" y1="218" x2="1095" y2="218" stroke="#000000" stroke-width="1.1"/>
+<text x="789" y="235" font-size="10.8">+ evaluateReadiness() : Readiness</text>
+<text x="789" y="251" font-size="10.8">+ bumpSourceToken() : String</text>
+<rect x="1165" y="64" width="315" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1165" y="64" width="315" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="1322.5" y="84" text-anchor="middle" font-size="13" font-weight="700">TeachingDemand</text>
+<text x="1174" y="111" font-size="10.8">- id : Long</text>
+<text x="1174" y="127" font-size="10.8">- semesterId : Long</text>
+<text x="1174" y="143" font-size="10.8">- classId : Long</text>
+<text x="1174" y="159" font-size="10.8">- subjectId : Long</text>
+<text x="1174" y="175" font-size="10.8">- periodsPerWeek : BigDecimal</text>
+<text x="1174" y="191" font-size="10.8">- demandType : DemandType</text>
+<text x="1174" y="207" font-size="10.8">- status : DemandStatus</text>
+<line x1="1165" y1="218" x2="1480" y2="218" stroke="#000000" stroke-width="1.1"/>
+<text x="1174" y="235" font-size="10.8">+ isActive() : boolean</text>
+<text x="1174" y="251" font-size="10.8">+ matchesScope(round) : boolean</text>
+<rect x="40" y="368" width="305" height="182" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="368" width="305" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="192.5" y="388" text-anchor="middle" font-size="13" font-weight="700">AssignmentPlan</text>
+<text x="49" y="415" font-size="10.8">- id : Long</text>
+<text x="49" y="431" font-size="10.8">- roundId : Long</text>
+<text x="49" y="447" font-size="10.8">- planCode : String</text>
+<text x="49" y="463" font-size="10.8">- currentVersionId : Long</text>
+<text x="49" y="479" font-size="10.8">- createdBy : Long</text>
+<text x="49" y="495" font-size="10.8">- createdAt : Instant</text>
+<line x1="40" y1="506" x2="345" y2="506" stroke="#000000" stroke-width="1.1"/>
+<text x="49" y="523" font-size="10.8">+ getCurrentVersion() : PlanVersion</text>
+<text x="49" y="539" font-size="10.8">+ switchCurrentVersion(v) : void</text>
+<rect x="410" y="368" width="320" height="214" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="410" y="368" width="320" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="570.0" y="388" text-anchor="middle" font-size="13" font-weight="700">PlanVersion</text>
+<text x="419" y="415" font-size="10.8">- id : Long</text>
+<text x="419" y="431" font-size="10.8">- planId : Long</text>
+<text x="419" y="447" font-size="10.8">- versionNo : int</text>
+<text x="419" y="463" font-size="10.8">- status : PlanVersionStatus</text>
+<text x="419" y="479" font-size="10.8">- revisionNo : long</text>
+<text x="419" y="495" font-size="10.8">- inputSnapshotId : Long</text>
+<text x="419" y="511" font-size="10.8">- sourceVersionId : Long</text>
+<line x1="410" y1="522" x2="730" y2="522" stroke="#000000" stroke-width="1.1"/>
+<text x="419" y="539" font-size="10.8">+ incrementRevision() : long</text>
+<text x="419" y="555" font-size="10.8">+ isDraft() : boolean</text>
+<text x="419" y="571" font-size="10.8">+ verifyCas(expectedRev) : void</text>
+<rect x="795" y="368" width="310" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="795" y="368" width="310" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="950.0" y="388" text-anchor="middle" font-size="13" font-weight="700">InputSnapshot</text>
+<text x="804" y="415" font-size="10.8">- id : Long</text>
+<text x="804" y="431" font-size="10.8">- roundId : Long</text>
+<text x="804" y="447" font-size="10.8">- ruleSetVersionId : Long</text>
+<text x="804" y="463" font-size="10.8">- optimizationConfigId : Long</text>
+<text x="804" y="479" font-size="10.8">- sourceRevisionToken : String</text>
+<text x="804" y="495" font-size="10.8">- payloadJson : JsonNode</text>
+<text x="804" y="511" font-size="10.8">- contentHash : String</text>
+<line x1="795" y1="522" x2="1105" y2="522" stroke="#000000" stroke-width="1.1"/>
+<text x="804" y="539" font-size="10.8">+ isFreshFor(token) : boolean</text>
+<text x="804" y="555" font-size="10.8">+ verifyHash() : boolean</text>
+<rect x="1170" y="368" width="310" height="214" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1170" y="368" width="310" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="1325.0" y="388" text-anchor="middle" font-size="13" font-weight="700">PlanDemand</text>
+<text x="1179" y="415" font-size="10.8">- id : Long</text>
+<text x="1179" y="431" font-size="10.8">- planVersionId : Long</text>
+<text x="1179" y="447" font-size="10.8">- demandId : Long</text>
+<text x="1179" y="463" font-size="10.8">- periodsPerWeekSnapshot : BigDecimal</text>
+<text x="1179" y="479" font-size="10.8">- teacherId : Long</text>
+<text x="1179" y="495" font-size="10.8">- isLocked : boolean</text>
+<text x="1179" y="511" font-size="10.8">- unassignedReasonCode : String</text>
+<line x1="1170" y1="522" x2="1480" y2="522" stroke="#000000" stroke-width="1.1"/>
+<text x="1179" y="539" font-size="10.8">+ assign(teacherId) : void</text>
+<text x="1179" y="555" font-size="10.8">+ lock(actorId, reason) : void</text>
+<text x="1179" y="571" font-size="10.8">+ unassign(code, text) : void</text>
+<rect x="40" y="690" width="325" height="214" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="690" width="325" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="202.5" y="710" text-anchor="middle" font-size="13" font-weight="700">SolverRun</text>
+<text x="49" y="737" font-size="10.8">- id : Long</text>
+<text x="49" y="753" font-size="10.8">- planVersionId : Long</text>
+<text x="49" y="769" font-size="10.8">- inputSnapshotId : Long</text>
+<text x="49" y="785" font-size="10.8">- baseRevisionNo : long</text>
+<text x="49" y="801" font-size="10.8">- appliedRevisionNo : Long</text>
+<text x="49" y="817" font-size="10.8">- status : SolverRunStatus</text>
+<text x="49" y="833" font-size="10.8">- solverInputHash : String</text>
+<line x1="40" y1="844" x2="365" y2="844" stroke="#000000" stroke-width="1.1"/>
+<text x="49" y="861" font-size="10.8">+ markRunning() : void</text>
+<text x="49" y="877" font-size="10.8">+ markApplied(newRev) : void</text>
+<text x="49" y="893" font-size="10.8">+ markStaleOrCancelled() : void</text>
+<rect x="420" y="690" width="315" height="182" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="420" y="690" width="315" height="30" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="577.5" y="710" text-anchor="middle" font-size="13" font-weight="700">ValidationRun</text>
+<text x="429" y="737" font-size="10.8">- id : Long</text>
+<text x="429" y="753" font-size="10.8">- planVersionId : Long</text>
+<text x="429" y="769" font-size="10.8">- inputSnapshotId : Long</text>
+<text x="429" y="785" font-size="10.8">- revisionNo : long</text>
+<text x="429" y="801" font-size="10.8">- overallStatus : CheckStatus</text>
+<text x="429" y="817" font-size="10.8">- sourceRevisionToken : String</text>
+<line x1="420" y1="828" x2="735" y2="828" stroke="#000000" stroke-width="1.1"/>
+<text x="429" y="845" font-size="10.8">+ getViolations() : List&lt;Result&gt;</text>
+<text x="429" y="861" font-size="10.8">+ isFresh(ver, token) : boolean</text>
+<rect x="795" y="690" width="315" height="180" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="795" y="690" width="315" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="952.5" y="706" text-anchor="middle" font-size="10.5" font-style="italic">«service»</text>
+<text x="952.5" y="724" text-anchor="middle" font-size="13" font-weight="700">SolverRunCoordinator</text>
+<text x="804" y="751" font-size="10.8">- executor : ThreadPoolExecutor</text>
+<text x="804" y="767" font-size="10.8">- queueCapacity : int</text>
+<text x="804" y="783" font-size="10.8">- engine : SolverRunEngine</text>
+<text x="804" y="799" font-size="10.8">- applier : SolverResultApplier</text>
+<line x1="795" y1="810" x2="1110" y2="810" stroke="#000000" stroke-width="1.1"/>
+<text x="804" y="827" font-size="10.8">+ submitRun(verId, actor) : Run</text>
+<text x="804" y="843" font-size="10.8">+ cancelRun(runId) : void</text>
+<text x="804" y="859" font-size="10.8">+ executeAsync(runId) : void</text>
+<rect x="1175" y="690" width="305" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1175" y="690" width="305" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="1327.5" y="706" text-anchor="middle" font-size="10.5" font-style="italic">«interface»</text>
+<text x="1327.5" y="724" text-anchor="middle" font-size="13" font-weight="700">SolverRunEngine</text>
+<line x1="1175" y1="758" x2="1480" y2="758" stroke="#000000" stroke-width="1.1"/>
+<text x="1184" y="775" font-size="10.8">+ solve(input) : SolverCandidate</text>
+<text x="1184" y="791" font-size="10.8">+ schemaVersion() : String</text>
+<rect x="1175" y="868" width="305" height="132" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1175" y="868" width="305" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="1327.5" y="884" text-anchor="middle" font-size="10.5" font-style="italic">«strategy»</text>
+<text x="1327.5" y="902" text-anchor="middle" font-size="13" font-weight="700">CpSatSolverEngine</text>
+<text x="1184" y="929" font-size="10.8">- timeLimitSec : int</text>
+<text x="1184" y="945" font-size="10.8">- numWorkers : int</text>
+<line x1="1175" y1="956" x2="1480" y2="956" stroke="#000000" stroke-width="1.1"/>
+<text x="1184" y="973" font-size="10.8">+ solve5Stage(input) : Candidate</text>
+<text x="1184" y="989" font-size="10.8">+ postCheck(cand) : CheckReport</text>
+<rect x="40" y="965" width="325" height="116" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="965" width="325" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="202.5" y="981" text-anchor="middle" font-size="10.5" font-style="italic">«service»</text>
+<text x="202.5" y="999" text-anchor="middle" font-size="13" font-weight="700">AssignmentPlanService</text>
+<text x="49" y="1026" font-size="10.8">- snapshotBuilder : SnapshotMapper</text>
+<line x1="40" y1="1037" x2="365" y2="1037" stroke="#000000" stroke-width="1.1"/>
+<text x="49" y="1054" font-size="10.8">+ createWorkingPlan(roundId) : Plan</text>
+<text x="49" y="1070" font-size="10.8">+ refreshSnapshot(verId, rev) : Ver</text>
+<rect x="420" y="965" width="315" height="116" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="420" y="965" width="315" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="577.5" y="981" text-anchor="middle" font-size="10.5" font-style="italic">«service»</text>
+<text x="577.5" y="999" text-anchor="middle" font-size="13" font-weight="700">PlanAssignmentService</text>
+<text x="429" y="1026" font-size="10.8">- validator : ValidationEvaluator</text>
+<line x1="420" y1="1037" x2="735" y2="1037" stroke="#000000" stroke-width="1.1"/>
+<text x="429" y="1054" font-size="10.8">+ editRow(verId, demandId, rev)</text>
+<text x="429" y="1070" font-size="10.8">+ batchUpdate(verId, ops, rev)</text>
+<rect x="795" y="965" width="315" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="795" y="965" width="315" height="44" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+<text x="952.5" y="981" text-anchor="middle" font-size="10.5" font-style="italic">«service»</text>
+<text x="952.5" y="999" text-anchor="middle" font-size="13" font-weight="700">SolverResultApplier</text>
+<text x="804" y="1026" font-size="10.8">- jdbcTemplate : JdbcTemplate</text>
+<line x1="795" y1="1037" x2="1110" y2="1037" stroke="#000000" stroke-width="1.1"/>
+<text x="804" y="1054" font-size="10.8">+ applyAtomicForUpdate(runId, cand)</text>
+<line x1="345" y1="145" x2="410" y2="145" stroke="#000000" stroke-width="1.2"/>
+<text x="352" y="138" font-size="10.5">0..1</text>
+<text x="385" y="138" font-size="10.5">0..1</text>
+<text x="377" y="160" text-anchor="middle" font-size="10">links</text>
+<line x1="940" y1="262" x2="940" y2="368" stroke="#000000" stroke-width="1.2"/>
+<text x="948" y="280" font-size="10.5">1</text>
+<text x="948" y="358" font-size="10.5">0..*</text>
+<text x="948" y="318" font-size="10">captures</text>
+<polyline points="825,262 825,312 192,312 192,368" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="808" y="280" font-size="10.5">1</text>
+<text x="198" y="358" font-size="10.5">0..1</text>
+<rect x="465" y="302" width="108" height="18" fill="#FFFFFF"/>
+<text x="519" y="315" text-anchor="middle" font-size="10">has working plan</text>
+<line x1="345" y1="468" x2="410" y2="468" stroke="#000000" stroke-width="1.2" marker-start="url(#comp-diamond)"/>
+<text x="360" y="458" font-size="10.5">1</text>
+<text x="386" y="458" font-size="10.5">1..*</text>
+<line x1="730" y1="468" x2="793" y2="468" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<text x="736" y="458" font-size="10.5">0..*</text>
+<text x="776" y="458" font-size="10.5">1</text>
+<text x="762" y="484" text-anchor="middle" font-size="10">uses</text>
+<polyline points="695,582 695,634 1280,634 1280,582" fill="none" stroke="#000000" stroke-width="1.2" marker-start="url(#comp-diamond)"/>
+<text x="706" y="604" font-size="10.5">1</text>
+<text x="1288" y="604" font-size="10.5">1..*</text>
+<rect x="930" y="624" width="100" height="18" fill="#FFFFFF"/>
+<text x="980" y="637" text-anchor="middle" font-size="10">contains rows</text>
+<line x1="1322" y1="262" x2="1322" y2="368" stroke="#000000" stroke-width="1.2"/>
+<text x="1330" y="280" font-size="10.5">1</text>
+<text x="1330" y="358" font-size="10.5">0..*</text>
+<text x="1330" y="318" font-size="10">snapshotted in</text>
+<polyline points="560,262 560,336 1220,336 1220,368" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="568" y="280" font-size="10.5">0..1</text>
+<text x="1228" y="358" font-size="10.5">0..*</text>
+<rect x="1005" y="326" width="90" height="18" fill="#FFFFFF"/>
+<text x="1050" y="339" text-anchor="middle" font-size="10">assigned to</text>
+<polyline points="465,582 465,642 202,642 202,690" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="448" y="602" font-size="10.5">1</text>
+<text x="208" y="680" font-size="10.5">0..*</text>
+<rect x="285" y="632" width="84" height="18" fill="#FFFFFF"/>
+<text x="327" y="645" text-anchor="middle" font-size="10">solver runs</text>
+<line x1="575" y1="582" x2="575" y2="690" stroke="#000000" stroke-width="1.2"/>
+<text x="583" y="602" font-size="10.5">1</text>
+<text x="583" y="680" font-size="10.5">0..*</text>
+<text x="583" y="648" font-size="10">validated by</text>
+<line x1="1110" y1="742" x2="1173" y2="742" stroke="#000000" stroke-width="1.2" marker-end="url(#open-arr)"/>
+<text x="1142" y="734" text-anchor="middle" font-size="10">invokes</text>
+<line x1="1327" y1="868" x2="1327" y2="804" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#tri-hollow)"/>
+<text x="1337" y="840" font-size="10.2" font-style="italic">«implements»</text>
+<line x1="952" y1="870" x2="952" y2="963" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<text x="960" y="924" font-size="10">delegates atomic apply</text>
+<polyline points="860,870 860,924 280,924 280,906" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<rect x="372" y="914" width="128" height="18" fill="#FFFFFF"/>
+<text x="436" y="927" text-anchor="middle" font-size="10">«manages» SolverRun</text>
+<polyline points="120,965 120,942 20,942 20,468 38,468" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<line x1="575" y1="965" x2="575" y2="874" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<text x="583" y="950" font-size="10">evaluates</text>
+</svg>

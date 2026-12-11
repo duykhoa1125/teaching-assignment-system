@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 1035">
+<defs>
+  <marker id="mSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+</defs>
+<text x="730.0" y="32" text-anchor="middle" font-size="18.5" font-weight="700" fill="#000000">Sequence Diagram — Data Readiness Check &amp; Plan Snapshot Initialization (UC-07 / UC-11)</text>
+<line x1="105" y1="134" x2="105" y2="1005" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<circle cx="105" cy="63" r="8.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="71.5" x2="105" y2="90" stroke="#000000" stroke-width="1.3"/>
+<line x1="93" y1="78" x2="117" y2="78" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="90" x2="96" y2="102" stroke="#000000" stroke-width="1.3"/>
+<line x1="105" y1="90" x2="114" y2="102" stroke="#000000" stroke-width="1.3"/>
+<text x="105" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Academic</text>
+<text x="105" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Manager</text>
+<line x1="385" y1="134" x2="385" y2="1005" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<line x1="359" y1="62" x2="359" y2="98" stroke="#000000" stroke-width="1.4"/>
+<line x1="359" y1="80" x2="370" y2="80" stroke="#000000" stroke-width="1.4"/>
+<circle cx="388" cy="80" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="385" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Preparation &amp;</text>
+<text x="385" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Workspace UI</text>
+<line x1="700" y1="134" x2="700" y2="1005" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<circle cx="700" cy="82" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<polyline points="705,58 697,64 706,69" fill="none" stroke="#000000" stroke-width="1.4"/>
+<text x="700" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Readiness &amp; Plan</text>
+<text x="700" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Controllers</text>
+<line x1="1020" y1="134" x2="1020" y2="1005" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="942.0" y="62" width="156" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="1020" y="78.5" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Readiness &amp;</text>
+<text x="1020" y="93.5" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">Snapshot Service</text>
+<line x1="1340" y1="134" x2="1340" y2="1005" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<path d="M 1319.0,66 A 21.0,6 0 0,0 1361.0,66 L 1361.0,96 A 21.0,6 0 0,1 1319.0,96 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<ellipse cx="1340" cy="66" rx="21.0" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="1340" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">PostgreSQL</text>
+<text x="1340" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">(Plan &amp; Input DB)</text>
+<rect x="40" y="360" width="1380" height="420" fill="none" stroke="#000000" stroke-width="1.2"/>
+<line x1="40" y1="450" x2="1420" y2="450" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,4"/>
+<rect x="40" y="800" width="1380" height="195" fill="none" stroke="#000000" stroke-width="1.2"/>
+<rect x="379.5" y="160" width="11" height="822" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="694.5" y="185" width="11" height="160" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1014.5" y="205" width="11" height="120" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1334.5" y="235" width="11" height="53" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="694.5" y="505" width="11" height="260" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1014.5" y="525" width="11" height="220" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1334.5" y="605" width="11" height="95" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="694.5" y="845" width="11" height="135" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1014.5" y="875" width="11" height="87" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1334.5" y="902" width="11" height="44" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<polygon points="40,360 90,360 90,375 81,383 40,383" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="63" y="375" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000000">alt</text>
+<rect x="96" y="365" width="205.29999999999998" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="376" font-size="11.5" font-weight="700" fill="#000000">[Blocking data issues detected]</text>
+<rect x="48" y="455" width="192.7" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="466" font-size="11.5" font-weight="700" fill="#000000">[All required scopes, demands</text>
+<rect x="48" y="469" width="199.0" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="51" y="480" font-size="11.5" font-weight="700" fill="#000000"> &amp; teacher profiles ready]</text>
+<polygon points="40,800 90,800 90,815 81,823 40,823" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="63" y="815" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000000">opt</text>
+<rect x="96" y="805" width="186.4" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="816" font-size="11.5" font-weight="700" fill="#000000">[Source data updated later —</text>
+<rect x="96" y="819" width="180.1" height="14" fill="#FFFFFF" opacity="0.96"/>
+<text x="99" y="830" font-size="11.5" font-weight="700" fill="#000000"> Refresh Snapshot on DRAFT]</text>
+<line x1="110.5" y1="165" x2="379.5" y2="165" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="165.60000000000002" y="148" width="158.79999999999998" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="159" text-anchor="middle" font-size="11.5" fill="#000000">1. Select assignment round</text>
+<line x1="390.5" y1="190" x2="694.5" y2="190" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="410.9" y="173" width="263.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="184" text-anchor="middle" font-size="11.5" fill="#000000">2. GET /api/assignment-rounds/{id}/readiness</text>
+<line x1="705.5" y1="212" x2="1014.5" y2="212" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="740.0" y="195" width="240.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="206" text-anchor="middle" font-size="11.5" fill="#000000">3. evaluateReadiness(roundId, principal)</text>
+<line x1="1025.5" y1="242" x2="1334.5" y2="242" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="1065.8" y="225" width="228.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="236" text-anchor="middle" font-size="11.5" fill="#000000">4. Load scopes, applicability, demands</text>
+<rect x="1105.8" y="245" width="148.4" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="1180.0" y="255" text-anchor="middle" font-size="10.6" fill="#222222">&amp; teacher profile rows</text>
+<line x1="1334.5" y1="282" x2="1025.5" y2="282" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="1062.9" y="265" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="276" text-anchor="middle" font-size="11.5" fill="#000000">5. Input records + workload &amp; quals</text>
+<line x1="1014.5" y1="314" x2="705.5" y2="314" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="771.9" y="297" width="176.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="308" text-anchor="middle" font-size="11.5" fill="#000000">6. ReadinessResult (issues[])</text>
+<line x1="694.5" y1="340" x2="390.5" y2="340" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="460.2" y="323" width="164.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="334" text-anchor="middle" font-size="11.5" fill="#000000">7. 200 OK ReadinessResponse</text>
+<line x1="379.5" y1="418" x2="110.5" y2="418" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="139.5" y="401" width="211.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="412" text-anchor="middle" font-size="11.5" fill="#000000">8a. Display missing class-subject /</text>
+<rect x="168.1" y="421" width="153.8" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="245.0" y="431" text-anchor="middle" font-size="10.6" fill="#222222">component / workload issues</text>
+<line x1="110.5" y1="506" x2="379.5" y2="506" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="127.9" y="489" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="245.0" y="500" text-anchor="middle" font-size="11.5" fill="#000000">8b. Initialize Plan (config + rule_set)</text>
+<line x1="390.5" y1="516" x2="694.5" y2="516" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="419.6" y="499" width="245.79999999999998" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="510" text-anchor="middle" font-size="11.5" fill="#000000">9b. POST /api/assignment-rounds/{id}/plan</text>
+<line x1="705.5" y1="538" x2="1014.5" y2="538" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="725.5" y="521" width="269.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="532" text-anchor="middle" font-size="11.5" fill="#000000">10b. createWorkingPlan(roundId, cfg, ruleSet)</text>
+<path d="M 1025.5,554 L 1060,554 L 1060,586 L 1026.5,586" fill="none" stroke="#000000" stroke-width="1.2" marker-end="url(#mSolid)"/>
+<rect x="1066" y="556" width="224.2" height="15" fill="#FFFFFF" opacity="0.96"/>
+<text x="1070" y="567" font-size="11.5" fill="#000000">11b. Build immutable InputSnapshot</text>
+<rect x="1066" y="571" width="236.79999999999998" height="15" fill="#FFFFFF" opacity="0.96"/>
+<text x="1070" y="582" font-size="11.5" fill="#000000">&amp; compute source_token / SHA-256</text>
+<line x1="1025.5" y1="615" x2="1334.5" y2="615" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="1068.7" y="598" width="222.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="609" text-anchor="middle" font-size="11.5" fill="#000000">12b. BEGIN TX: INSERT input_snapshot,</text>
+<rect x="1035.6" y="618" width="288.8" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="1180.0" y="628" text-anchor="middle" font-size="10.6" fill="#222222">assignment_plan, plan_version (rev=1), plan_demand[]</text>
+<line x1="1334.5" y1="690" x2="1025.5" y2="690" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="1062.9" y="673" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="684" text-anchor="middle" font-size="11.5" fill="#000000">13b. COMMIT TX -> PlanVersion (rev = 1)</text>
+<line x1="1014.5" y1="726" x2="705.5" y2="726" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="748.7" y="709" width="222.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="720" text-anchor="middle" font-size="11.5" fill="#000000">14b. Created PlanSummary + DRAFT rows</text>
+<line x1="694.5" y1="756" x2="390.5" y2="756" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="422.5" y="739" width="240.0" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="750" text-anchor="middle" font-size="11.5" fill="#000000">15b. 201 Created -> Open DRAFT Workspace</text>
+<line x1="390.5" y1="852" x2="694.5" y2="852" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="396.4" y="835" width="292.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="846" text-anchor="middle" font-size="11.5" fill="#000000">16. POST /api/plan-versions/{id}/refresh-snapshot</text>
+<rect x="487.2" y="855" width="110.60000000000001" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="542.5" y="865" text-anchor="middle" font-size="10.6" fill="#222222">(expected_revision)</text>
+<line x1="705.5" y1="882" x2="1014.5" y2="882" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="737.1" y="865" width="245.79999999999998" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="876" text-anchor="middle" font-size="11.5" fill="#000000">17. Rebuild snapshot &amp; validate locks</text>
+<line x1="1025.5" y1="908" x2="1334.5" y2="908" stroke="#000000" stroke-width="1.25" marker-end="url(#mSolid)"/>
+<rect x="1065.8" y="891" width="228.4" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="902" text-anchor="middle" font-size="11.5" fill="#000000">18. Atomic TX: update snapshot + rev++</text>
+<rect x="1103.1" y="911" width="153.8" height="13" fill="#FFFFFF" opacity="0.94"/>
+<text x="1180.0" y="921" text-anchor="middle" font-size="10.6" fill="#222222">(rollback on lock conflict)</text>
+<line x1="1334.5" y1="938" x2="1025.5" y2="938" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="1091.9" y="921" width="176.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="1180.0" y="932" text-anchor="middle" font-size="11.5" fill="#000000">19a. COMMIT / Conflict status</text>
+<line x1="1014.5" y1="954" x2="705.5" y2="954" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="763.2" y="937" width="193.6" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="860.0" y="948" text-anchor="middle" font-size="11.5" fill="#000000">19b. Refreshed DRAFT or Conflict</text>
+<line x1="694.5" y1="972" x2="390.5" y2="972" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#mOpen)"/>
+<rect x="425.4" y="955" width="234.2" height="14" fill="#FFFFFF" opacity="0.95"/>
+<text x="542.5" y="966" text-anchor="middle" font-size="11.5" fill="#000000">20. 200 Refreshed DRAFT or 409 Conflict</text>
+</svg>

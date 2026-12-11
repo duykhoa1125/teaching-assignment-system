@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 860">
+<defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #000000; }
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1.2 L 9 5 L 1 8.8" fill="none" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+</defs>
+<text x="730.0" y="32" text-anchor="middle" font-size="19" font-weight="700">UI Flow Diagram — Academic Manager Workspace (Preparation, Optimization &amp; Review)</text>
+<rect x="40" y="120" width="235" height="118" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="120" width="235" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="51" cy="132" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="61" cy="132" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="72" y="136" font-size="10.2" font-weight="700">/login</text>
+<text x="157.5" y="162" text-anchor="middle" font-size="12.2" font-weight="700">Login &amp; Role Select</text>
+<text x="52" y="180" font-size="10.5">• Authenticate (CSRF + Cookie)</text>
+<text x="52" y="195" font-size="10.5">• Switch Active Role (if multi-role)</text>
+<text x="52" y="210" font-size="10.5">• Resolve manager_scope</text>
+<rect x="40" y="330" width="235" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="330" width="235" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="51" cy="342" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="61" cy="342" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="72" y="346" font-size="10.2" font-weight="700">/</text>
+<text x="157.5" y="372" text-anchor="middle" font-size="12.2" font-weight="700">Overview Dashboard</text>
+<text x="52" y="390" font-size="10.5">• Active Round &amp; Plan Status KPIs</text>
+<text x="52" y="405" font-size="10.5">• Coverage &amp; Unassigned Summary</text>
+<text x="52" y="420" font-size="10.5">• Workload Distribution Preview</text>
+<text x="52" y="435" font-size="10.5">• Quick Jump to Preparation / Plan</text>
+<rect x="40" y="565" width="235" height="118" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="40" y="565" width="235" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="51" cy="577" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="61" cy="577" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="72" y="581" font-size="10.2" font-weight="700">/settings</text>
+<text x="157.5" y="607" text-anchor="middle" font-size="12.2" font-weight="700">Profile &amp; Settings</text>
+<text x="52" y="625" font-size="10.5">• Switch Active Role / Password</text>
+<text x="52" y="640" font-size="10.5">• Logout &amp; Revoke Session</text>
+<text x="52" y="655" font-size="10.5">• Access Guards (/forbidden)</text>
+<rect x="350" y="80" width="290" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="350" y="80" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="361" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="371" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="382" y="96" font-size="10.2" font-weight="700">/preparation</text>
+<text x="495.0" y="122" text-anchor="middle" font-size="12.2" font-weight="700">Data Preparation &amp; Readiness</text>
+<text x="362" y="140" font-size="10.5">• Select Assignment Round</text>
+<text x="362" y="155" font-size="10.5">• Configure Subject Scopes</text>
+<text x="362" y="170" font-size="10.5">• Run Readiness Check (ready = true)</text>
+<text x="362" y="185" font-size="10.5">• Initialize DRAFT Working Plan</text>
+<rect x="350" y="275" width="290" height="126" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="350" y="275" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="361" cy="287" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="371" cy="287" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="382" y="291" font-size="10.2" font-weight="700">/demands</text>
+<text x="495.0" y="317" text-anchor="middle" font-size="12.2" font-weight="700">Teaching Demands</text>
+<text x="362" y="335" font-size="10.5">• Class-Subject Applicability Matrix</text>
+<text x="362" y="350" font-size="10.5">• Required Demand Components</text>
+<text x="362" y="365" font-size="10.5">• Periods/Week CRUD &amp; Confirm</text>
+<rect x="350" y="465" width="290" height="126" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="350" y="465" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="361" cy="477" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="371" cy="477" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="382" y="481" font-size="10.2" font-weight="700">/teachers</text>
+<text x="495.0" y="507" text-anchor="middle" font-size="12.2" font-weight="700">Teacher Profiles &amp; Norms</text>
+<text x="362" y="525" font-size="10.5">• Filter Qualified Teachers in Scope</text>
+<text x="362" y="540" font-size="10.5">• Edit Qualifications &amp; Experience</text>
+<text x="362" y="555" font-size="10.5">• Manage Workload Basis &amp; Duties</text>
+<rect x="730" y="80" width="325" height="160" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="730" y="80" width="325" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="741" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="751" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="762" y="96" font-size="10.2" font-weight="700">/assignment</text>
+<text x="892.5" y="122" text-anchor="middle" font-size="12.2" font-weight="700">Assignment Workspace (DRAFT)</text>
+<text x="742" y="140" font-size="10.5">• Class × Subject Assignment Grid</text>
+<text x="742" y="155" font-size="10.5">• Manual Single &amp; Batch Edit (CAS)</text>
+<text x="742" y="170" font-size="10.5">• Lock / Unlock Assignments + Reason</text>
+<text x="742" y="185" font-size="10.5">• Unassign with Reason Code</text>
+<text x="742" y="200" font-size="10.5">• Refresh InputSnapshot on Change</text>
+<rect x="730" y="305" width="325" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="730" y="305" width="325" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="741" cy="317" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="751" cy="317" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="762" y="321" font-size="10.2" font-weight="700">/solver-runs</text>
+<text x="892.5" y="347" text-anchor="middle" font-size="12.2" font-weight="700">CP-SAT Solver Runs</text>
+<text x="742" y="365" font-size="10.5">• Trigger Async Run (HTTP 202)</text>
+<text x="742" y="380" font-size="10.5">• Poll Status (QUEUED → APPLIED)</text>
+<text x="742" y="395" font-size="10.5">• Cancel Run / Inspect Result Summary</text>
+<text x="742" y="410" font-size="10.5">• View Lexicographic Metrics (Z..E_chg)</text>
+<rect x="730" y="500" width="325" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="730" y="500" width="325" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="741" cy="512" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="751" cy="512" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="762" y="516" font-size="10.2" font-weight="700">/checks</text>
+<text x="892.5" y="542" text-anchor="middle" font-size="12.2" font-weight="700">Validation Center</text>
+<text x="742" y="560" font-size="10.5">• Trigger Plan Validation Run</text>
+<text x="742" y="575" font-size="10.5">• Inspect Hard/Soft Rule Violations</text>
+<text x="742" y="590" font-size="10.5">• Drill Down to Conflicting Rows</text>
+<text x="742" y="605" font-size="10.5">• Verify BR-09 Export Readiness</text>
+<rect x="1130" y="80" width="290" height="130" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1130" y="80" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="1141" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="1151" cy="92" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="1162" y="96" font-size="10.2" font-weight="700">/workload &amp; /statistics</text>
+<text x="1275.0" y="122" text-anchor="middle" font-size="12.2" font-weight="700">Workload &amp; Statistics</text>
+<text x="1142" y="140" font-size="10.5">• Teacher Load vs Target Quota</text>
+<text x="1142" y="155" font-size="10.5">• Overload / Underload Delta Table</text>
+<text x="1142" y="170" font-size="10.5">• Department &amp; Grade Coverage Charts</text>
+<rect x="1130" y="275" width="290" height="126" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1130" y="275" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="1141" cy="287" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="1151" cy="287" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="1162" y="291" font-size="10.2" font-weight="700">/feedback</text>
+<text x="1275.0" y="317" text-anchor="middle" font-size="12.2" font-weight="700">Teacher Feedback Review</text>
+<text x="1142" y="335" font-size="10.5">• Open Plan for Teacher Feedback</text>
+<text x="1142" y="350" font-size="10.5">• Review &amp; Resolve Feedback Items</text>
+<text x="1142" y="365" font-size="10.5">• Create Next DRAFT Version</text>
+<rect x="1130" y="465" width="290" height="126" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+<rect x="1130" y="465" width="290" height="24" rx="3" fill="#EAEAEA" stroke="#000000" stroke-width="1.1"/>
+<circle cx="1141" cy="477" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<circle cx="1151" cy="477" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+<text x="1162" y="481" font-size="10.2" font-weight="700">/history &amp; /documents</text>
+<text x="1275.0" y="507" text-anchor="middle" font-size="12.2" font-weight="700">History &amp; Published Docs</text>
+<text x="1142" y="525" font-size="10.5">• Compare PlanVersion History</text>
+<text x="1142" y="540" font-size="10.5">• Export Proposal PDF Document</text>
+<text x="1142" y="555" font-size="10.5">• Inspect Source Imports (/sources)</text>
+<line x1="157" y1="238" x2="157" y2="328" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="166" y="286" font-size="10">MANAGER</text>
+<line x1="157" y1="460" x2="157" y2="563" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open-arr)"/>
+<line x1="275" y1="395" x2="312" y2="395" stroke="#000000" stroke-width="1.4"/>
+<line x1="312" y1="145" x2="312" y2="528" stroke="#000000" stroke-width="1.4"/>
+<line x1="312" y1="145" x2="348" y2="145" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="312" y1="338" x2="348" y2="338" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="312" y1="528" x2="348" y2="528" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="640" y1="145" x2="728" y2="145" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="684" y="135" text-anchor="middle" font-size="10" font-weight="700">Init Plan</text>
+<polyline points="640,338 684,338 684,185 642,185" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,3" marker-end="url(#open-arr)"/>
+<polyline points="640,528 684,528 684,338" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,3"/>
+<line x1="875" y1="240" x2="875" y2="303" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<text x="866" y="276" text-anchor="end" font-size="10">Run CP-SAT</text>
+<line x1="910" y1="305" x2="910" y2="242" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<text x="918" y="276" font-size="10">Apply DRAFT</text>
+<line x1="892" y1="435" x2="892" y2="498" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="900" y="470" font-size="10">Validate</text>
+<polyline points="730,565 702,565 702,205 728,205" fill="none" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,3" marker-end="url(#open-arr)"/>
+<line x1="1055" y1="145" x2="1128" y2="145" stroke="#000000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="1092" y1="145" x2="1092" y2="528" stroke="#000000" stroke-width="1.3"/>
+<line x1="1092" y1="338" x2="1128" y2="338" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="1092" y1="528" x2="1128" y2="528" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="40" y="705" width="1380" height="36" fill="#F2F2F2" stroke="#000000" stroke-width="1.0"/>
+<text x="730" y="728" text-anchor="middle" font-size="11.5">Sidebar Navigation allows direct switching across Preparation, Optimization, Validation, Analytics, and Archive screens within the active Assignment Round context.</text>
+</svg>
